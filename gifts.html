@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gift Something Cool — Framed Art & Photo Frame Gifts | PosterPanti</title>
+<meta name="description" content="Birthday, anniversary, housewarming, Diwali and Rakhi gifts — A4 framed art and custom photo frames from PosterPanti, shipped across India.">
+<!--seo--><link rel="canonical" href="https://posterpanti.com/gifts.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="PosterPanti">
+<meta property="og:title" content="Gift Something Cool — Framed Art & Photo Frame Gifts | PosterPanti"><meta property="og:description" content="Birthday, anniversary, housewarming, Diwali and Rakhi gifts — A4 framed art and custom photo frames from PosterPanti, shipped across India.">
+<meta property="og:url" content="https://posterpanti.com/gifts.html"><meta property="og:image" content="https://posterpanti.com/assets/img/hero-art.webp">
+<meta name="twitter:card" content="summary_large_image"><!--/seo-->
+<meta name="theme-color" content="#0046E8">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="gifts">
+<main>
+  <section class="phero shop-hero" style="--c:var(--lime)">
+    <div class="wrap shop-hero-grid">
+      <div>
+        <div class="crumbs"><a href="index.html">Home</a> / Gift guide</div>
+        <h1 class="display">Gift something cool.</h1>
+        <p>Framed art and photo frames that end up on the wall, not in a drawer. Sorted by occasion and by person.</p>
+        <div class="hero-facts"><span id="gfPrice"></span><span>Gift note at checkout</span><span>Ships to their door</span></div>
+      </div>
+      <img src="assets/img/cat-custom.webp" alt="A custom photo collage frame on a yellow shelf">
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head"><div><div class="eyebrow" style="color:var(--blue)">Shop by occasion</div><h2 class="display" style="margin-top:8px">What are we celebrating?</h2></div></div>
+      <div class="occasions" id="occ"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><div><div class="eyebrow" style="color:var(--blue)">Shop by person</div><h2 class="display" style="margin-top:8px">A gift for every kind of person.</h2></div><a class="link" href="custom.html">Design a photo frame <span class="i-arrow"></span></a></div>
+      <div class="giftp">
+        <a href="custom.html#collage6"><img src="assets/img/gift-bestie.webp" alt="For your bestie" loading="lazy"></a>
+        <a href="custom.html#single"><img src="assets/img/gift-human.webp" alt="For your favourite human" loading="lazy"></a>
+        <a href="custom.html#collage9"><img src="assets/img/gift-family.webp" alt="For the family wall" loading="lazy"></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background:var(--cream)">
+    <div class="wrap">
+      <div class="sec-head"><div><h2 class="display">Our favourite gifts.</h2><p class="sec-sub">Designs people love giving — tap one to see it up close.</p></div><a class="link" href="shop.html#gift">See all gift picks <span class="i-arrow"></span></a></div>
+      <div class="chips" id="gTabs" style="margin-bottom:24px">
+        <button class="chip on" data-t="gift">Best for gifting</button><button class="chip" data-t="funny">For the funny one</button><button class="chip" data-t="desi">For the chai lover</button><button class="chip" data-t="abstract">For a new home</button>
+      </div>
+      <div class="grid" id="ggrid"></div>
+    </div>
+  </section>
+
+  <section class="section personal">
+    <div class="wrap">
+      <div class="pic"><img src="assets/img/custom-hero.webp" alt="Photo collage frame reading 'Our kind of chaos'" loading="lazy" style="transform:none;box-shadow:none"></div>
+      <div>
+        <div class="eyebrow">The most personal gift</div>
+        <h2 class="display" style="font-size:clamp(44px,5.4vw,80px);margin-top:14px">Put your people on their wall.</h2>
+        <p style="font-size:18px;max-width:480px">Upload photos, add a line only they'll get, and preview it live before you order. From <b id="cFrom"></b>.</p>
+        <a href="custom.html" class="btn btn-blue">Create a photo frame <span class="i-arrow"></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head"><h2 class="display">Gifting, made easy.</h2></div>
+      <div class="promises">
+        <div class="promise"><span class="i-gift"></span><b>Add a gift note</b><span>Write your message at checkout and we'll put it in the box.</span></div>
+        <div class="promise"><span class="i-truck"></span><b>Ship it to them</b><span>Enter their address at checkout — we deliver across India.</span></div>
+        <div class="promise"><span class="i-box"></span><b>Packed safe</b><span>Wrapped and boxed so it arrives looking gift-ready.</span></div>
+        <div class="promise"><span class="i-whatsapp"></span><b>Need it by a date?</b><span>Message us before ordering and we'll tell you honestly if it'll make it.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap faq-home" style="align-items:start">
+      <div class="faq-left"><div class="eyebrow" style="color:var(--blue)">Gifting questions</div><h2 class="display">Before you gift.</h2><p>More answers on our <a href="about.html#faq" style="text-decoration:underline;font-weight:600">FAQ page</a>.</p></div>
+      <div class="faq-list" id="gfaq"></div>
+    </div>
+  </section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  const I = PP_ICONS, $ = s => document.querySelector(s);
+  document.querySelectorAll(".i-arrow").forEach(e => e.outerHTML = I.arrow);
+  ["gift","truck","box","whatsapp"].forEach(k => document.querySelectorAll(".i-" + k).forEach(e => e.outerHTML = I[k].replace("<svg", '<svg style="width:42px;height:42px;margin-bottom:14px"')));
+  const minCustom = Math.min(...Object.values(PP_LAYOUTS).map(l => l.price.a4));
+  $("#gfPrice").textContent = "Framed art " + PP_money(PP_AV_SIZES[0].price);
+  $("#cFrom").textContent = PP_money(minCustom);
+  const occ = [
+    ["cake","Birthdays","custom.html#collage6","var(--yellow)",""],["rings","Anniversaries","custom.html#collage9","var(--pink)",""],
+    ["house","Housewarming","shop.html#abstract","var(--coral)","#fff"],["diya","Diwali & festive","shop.html#desi","var(--lime)",""],
+    ["rakhi","Rakhi & siblings","custom.html#polaroid4","var(--purple)",""],["smile","Just because","shop.html#funny","var(--blue)","#fff"]];
+  $("#occ").innerHTML = occ.map(o => `<a class="occ" href="${o[2]}" style="--c:${o[3]};${o[4] ? "color:" + o[4] : ""}">${I[o[0]]}<b>${o[1]}</b></a>`).join("");
+  const show = t => {
+    const list = PP_PRODUCTS.filter(p => t === "gift" || t === "desi" ? p.tags.includes(t) : p.cat === t).slice(0, 8);
+    $("#ggrid").innerHTML = list.map(PP_CARD).join("");
+    document.querySelectorAll("#gTabs .chip").forEach(c => c.classList.toggle("on", c.dataset.t === t));
+  };
+  $("#gTabs").onclick = e => { const b = e.target.closest("[data-t]"); if (b) show(b.dataset.t); };
+  show("gift");
+  const gq = [
+    ["Can I send it straight to the person?", "Yes. Just enter their name and address in the delivery details at checkout, and add your message in the gift note box."],
+    PP_FAQ[1], PP_FAQ[3]
+  ];
+  $("#gfaq").innerHTML = gq.map((f, i) => `<details class="acc" ${i === 0 ? "open" : ""}><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join("");
+})();
+</script>
+</body>
+</html>

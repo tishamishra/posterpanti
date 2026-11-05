@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact Us — PosterPanti</title>
+<meta name="description" content="Contact PosterPanti — WhatsApp, email and business details for orders, custom frames, bulk orders and support.">
+<!--seo--><link rel="canonical" href="https://posterpanti.com/contact.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="PosterPanti">
+<meta property="og:title" content="Contact Us — PosterPanti"><meta property="og:description" content="Contact PosterPanti — WhatsApp, email and business details for orders, custom frames, bulk orders and support.">
+<meta property="og:url" content="https://posterpanti.com/contact.html"><meta property="og:image" content="https://posterpanti.com/assets/img/hero-art.webp">
+<meta name="twitter:card" content="summary_large_image"><!--/seo-->
+<meta name="theme-color" content="#0046E8">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="contact">
+<main>
+  <section class="phero" style="--c:var(--yellow);--t:var(--ink)">
+    <div class="wrap">
+      <div class="crumbs"><a href="index.html">Home</a> / Contact us</div>
+      <h1 class="display">Say hello.</h1>
+      <p>Questions about an order, a custom frame or a bulk gift? We usually reply within one working day.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="contact-cards" style="grid-template-columns:repeat(4,1fr)">
+        <a class="ccard" data-href="whatsapp" href="https://wa.me/91XXXXXXXXXX"><span class="i-whatsapp"></span><b>WhatsApp</b><span>Fastest reply · <span data-c="phone">+91 XXXXX XXXXX</span></span></a>
+        <a class="ccard" data-href="email" href="mailto:hello@posterpanti.com"><span class="i-mail"></span><b>Email</b><span><span data-c="email">hello@posterpanti.com</span></span></a>
+        <a class="ccard" data-href="insta" href="https://instagram.com/posterpanti"><span class="i-insta"></span><b>Instagram</b><span>@<span data-c="instagram">posterpanti</span></span></a>
+        <div class="ccard"><span class="i-house"></span><b>Business hours</b><span><span data-c="hours">Mon–Sat, 10 am – 7 pm IST</span></span></div>
+      </div>
+    </div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="wrap about-grid" style="align-items:start">
+      <form class="panelbox" id="cform" novalidate>
+        <h3>Send us a message</h3>
+        <div class="form-grid">
+          <div class="field"><label for="cn">Your name</label><input class="input" id="cn" required autocomplete="name"></div>
+          <div class="field"><label for="cp">Mobile number</label><input class="input" id="cp" inputmode="numeric" maxlength="10" autocomplete="tel-national"></div>
+          <div class="field full"><label for="ct">What's it about?</label><select class="input" id="ct"><option>An order I placed</option><option>Custom photo frame</option><option>Bulk / office order</option><option>Cancellation or refund</option><option>Something else</option></select></div>
+          <div class="field full"><label for="cm">Message</label><textarea class="input" id="cm" required maxlength="1000" placeholder="Tell us what you need — add your order details if it's about an order."></textarea></div>
+        </div>
+        <p id="cerr" style="color:#b4301b;font-weight:600;display:none"></p>
+        <button class="btn btn-blue">Continue on WhatsApp</button>
+        <div id="cdone" style="margin-top:14px"></div>
+      </form>
+      <div>
+        <div class="panelbox" style="box-shadow:none">
+          <h3>Business details</h3>
+          <p style="margin:0 0 6px"><b><span data-c="legalName">PosterPanti</span></b></p>
+          <p style="margin:0 0 6px"><span data-c="address">Ambala, Haryana, India</span></p>
+          <p style="margin:0 0 6px">Email: <span data-c="email">hello@posterpanti.com</span></p>
+          <p style="margin:0">Phone: <span data-c="phone">+91 XXXXX XXXXX</span></p>
+        </div>
+        <div class="panelbox" style="box-shadow:none">
+          <h3>Quick links</h3>
+          <ul style="margin:0;padding-left:18px;display:grid;gap:6px">
+            <li><a href="about.html#faq">FAQs</a></li><li><a href="shipping.html">Shipping &amp; delivery</a></li><li><a href="returns.html">Returns, refunds &amp; cancellation</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="terms.html">Terms &amp; conditions</a></li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.querySelectorAll("[data-c]").forEach(el => { const k = el.dataset.c, v = PP_CONFIG[k]; if (v != null) el.textContent = (k === "freeShippingAbove" || k === "shippingFee") ? PP_money(v) : v; });
+document.querySelectorAll("[data-href]").forEach(el => { const k = el.dataset.href; el.href = k === "whatsapp" ? "https://wa.me/" + PP_CONFIG.whatsapp : k === "email" ? "mailto:" + PP_CONFIG.email : "https://instagram.com/" + PP_CONFIG.instagram; });
+
+["whatsapp","mail","insta","house"].forEach(k => document.querySelectorAll(".i-" + k).forEach(e => e.outerHTML = PP_ICONS[k].replace("<svg", '<svg style="width:34px;height:34px;margin-bottom:10px"')));
+document.getElementById("cform").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  if (!v("cn") || !v("cm")) { const er = document.getElementById("cerr"); er.textContent = "Please add your name and a message."; er.style.display = "block"; return; }
+  document.getElementById("cerr").style.display = "none";
+  const msg = `Hi PosterPanti! I'm ${v("cn")}${v("cp") ? " (" + v("cp") + ")" : ""}.\nTopic: ${v("ct")}\n\n${v("cm")}`;
+  const wa = "https://wa.me/" + PP_CONFIG.whatsapp + "?text=" + encodeURIComponent(msg);
+  const mail = "mailto:" + PP_CONFIG.email + "?subject=" + encodeURIComponent(v("ct")) + "&body=" + encodeURIComponent(msg);
+  document.getElementById("cdone").innerHTML = `<div class="notice">Your message is ready. <a class="btn btn-blue btn-sm" style="margin-top:10px" href="${wa}" target="_blank" rel="noopener">Send on WhatsApp</a> <a class="btn btn-outline btn-sm" style="margin-top:10px" href="${mail}">Send by email</a></div>`;
+});
+</script>
+</body>
+</html>

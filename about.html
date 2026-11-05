@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Story & FAQs — PosterPanti</title>
+<meta name="description" content="The story behind PosterPanti — A4 framed art with desi soul — plus answers to common questions.">
+<!--seo--><link rel="canonical" href="https://posterpanti.com/about.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="PosterPanti">
+<meta property="og:title" content="Our Story & FAQs — PosterPanti"><meta property="og:description" content="The story behind PosterPanti — A4 framed art with desi soul — plus answers to common questions.">
+<meta property="og:url" content="https://posterpanti.com/about.html"><meta property="og:image" content="https://posterpanti.com/assets/img/hero-art.webp">
+<meta name="twitter:card" content="summary_large_image"><!--/seo-->
+<meta name="theme-color" content="#0046E8">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="about">
+<main>
+  <section class="phero" style="--c:var(--blue);--t:#fff">
+    <div class="wrap">
+      <div class="crumbs"><a href="index.html">Home</a> / Our story</div>
+      <h1 class="display">Big wall energy.<br>Desi soul.</h1>
+      <p>A small Indian studio making framed art that sounds like us.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap about-grid">
+      <img src="assets/img/cat-statement.webp" alt="Statement art — Good People Good Chai and Same Same Different Day" style="border-radius:var(--r-lg)" loading="lazy">
+      <div>
+        <div class="eyebrow">Our story</div>
+        <h2 class="display" style="font-size:clamp(42px,5vw,72px);margin:12px 0 18px">Walls deserve better.</h2>
+        <p style="font-size:18px">PosterPanti started with a simple problem: Indian homes are full of personality, but the walls were stuck with the same three boring prints. So we started making our own — loud colours, chai jokes, dogs in sunglasses and words that actually sound like us.</p>
+        <p style="font-size:18px">Every design is made in-house and sent out as A4 framed art, ready to hang or stand. And when nothing in the shop says it quite right, our custom photo frames let you put your own people and your own words up on the wall.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px"><a class="btn btn-blue" href="shop.html">Shop framed art</a><a class="btn btn-outline" href="contact.html">Contact us</a></div>
+      </div>
+    </div>
+  </section>
+  <section class="section" style="background:var(--cream)">
+    <div class="wrap">
+      <div class="sec-head"><div><h2 class="display">How we work.</h2><p class="sec-sub">Simple, honest and a little bit fun.</p></div></div>
+      <div class="promises">
+        <div class="promise"><span class="i-brush"></span><b>Designed in-house</b><span>Every design starts as an idea over chai.</span></div>
+        <div class="promise"><span class="i-frame"></span><b>One size, done right</b><span>Everything is A4 and comes framed — no guessing.</span></div>
+        <div class="promise"><span class="i-box"></span><b>Packed with care</b><span>Wrapped and boxed so it arrives in one piece.</span></div>
+        <div class="promise"><span class="i-heart"></span><b>Fixed if it goes wrong</b><span>Damaged in transit? We replace it. <a href="returns.html" style="text-decoration:underline">Policy</a></span></div>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="faq">
+    <div class="wrap faq-home" style="align-items:start">
+      <div class="faq-left"><div class="eyebrow" style="color:var(--blue)">FAQs</div><h2 class="display">Good questions.<br><span class="uline">Straight answers.</span></h2><p>Still stuck? <a href="contact.html" style="text-decoration:underline;font-weight:600">Contact us</a>.</p>
+        <ul style="padding-left:18px;display:grid;gap:6px"><li><a href="shipping.html">Shipping &amp; delivery policy</a></li><li><a href="returns.html">Returns, refunds &amp; cancellation</a></li></ul></div>
+      <div class="faq-list" id="faqList"></div>
+    </div>
+  </section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.querySelectorAll("[data-c]").forEach(el => { const k = el.dataset.c, v = PP_CONFIG[k]; if (v != null) el.textContent = (k === "freeShippingAbove" || k === "shippingFee") ? PP_money(v) : v; });
+document.querySelectorAll("[data-href]").forEach(el => { const k = el.dataset.href; el.href = k === "whatsapp" ? "https://wa.me/" + PP_CONFIG.whatsapp : k === "email" ? "mailto:" + PP_CONFIG.email : "https://instagram.com/" + PP_CONFIG.instagram; });
+
+["brush","frame","box","heart"].forEach(k => document.querySelectorAll(".i-" + k).forEach(e => e.outerHTML = PP_ICONS[k].replace("<svg", '<svg style="width:42px;height:42px;margin-bottom:14px"')));
+document.getElementById("faqList").innerHTML = PP_FAQ.map((f, i) => `<details class="acc" ${i === 0 ? "open" : ""}><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join("");
+if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(() => t.scrollIntoView(), 80); }
+</script>
+</body>
+</html>

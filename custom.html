@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Photo Frames — Make It Personal | PosterPanti</title>
+<meta name="description" content="Design a custom A4 photo collage frame with your own photos and words. Birthday, anniversary and bestie gifts — printed, framed and shipped across India.">
+<!--seo--><link rel="canonical" href="https://posterpanti.com/custom.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="PosterPanti">
+<meta property="og:title" content="Custom Photo Frames — Make It Personal | PosterPanti"><meta property="og:description" content="Design a custom A4 photo collage frame with your own photos and words. Birthday, anniversary and bestie gifts — printed, framed and shipped across India.">
+<meta property="og:url" content="https://posterpanti.com/custom.html"><meta property="og:image" content="https://posterpanti.com/assets/img/hero-art.webp">
+<meta name="twitter:card" content="summary_large_image"><!--/seo-->
+<meta name="theme-color" content="#0046E8">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="custom">
+<main>
+  <section class="chero">
+    <div class="wrap">
+      <div class="crumbs"><a href="index.html">Home</a> / Custom Photo Frames</div>
+      <div class="chero-grid">
+        <div>
+          <div class="display" style="color:var(--blue);font-size:clamp(20px,2vw,28px)">Made personal. Made by you.</div>
+          <h1 class="display">Your people.<br>Your moments.<br>Your frame.</h1>
+          <p>Turn camera-roll favourites into something worth putting on the wall.</p>
+          <a href="#build" class="btn btn-blue" id="goBuild">Create my photo frame <span class="i-arrow"></span></a>
+          <div class="occ-line">Birthdays · Anniversaries · Rakhi · Just because</div>
+        </div>
+        <img src="assets/img/custom-hero.webp" alt="Custom photo collage frame reading 'Our kind of chaos' next to a 'You + Me' photo frame">
+      </div>
+      <div class="csteps">
+        <div><span class="i-up"></span><div><b>01 Upload your photos</b><span>Pick the moments you love.</span></div></div>
+        <div><span class="i-grid"></span><div><b>02 Make it yours</b><span>Choose a layout and add your words.</span></div></div>
+        <div><span class="i-eye"></span><div><b>03 Preview your frame</b><span>See every detail live before you order.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap builder" id="build">
+    <div class="stage" id="stage">
+      <div class="cframe" id="cframe"><div class="canvas" id="canvas"></div></div>
+    </div>
+
+    <div>
+      <div class="panelbox">
+        <h3><span class="n">1</span>Pick a layout</h3>
+        <div class="layouts" id="layouts"></div>
+      </div>
+      <div class="panelbox">
+        <h3><span class="n">2</span>Add your photos <small id="pcount" style="font-weight:500;color:var(--muted);margin-left:auto"></small></h3>
+        <label class="drop" id="drop" for="file">
+          <span id="upIcon"></span>
+          <b>Tap to upload or drop photos here</b><br><small style="color:var(--muted)">JPG or PNG · tip: tap any photo in the preview to swap it</small>
+        </label>
+        <input type="file" id="file" accept="image/*" multiple class="sr">
+        <input type="file" id="file1" accept="image/*" class="sr">
+        <div class="uploads" id="uploads"></div>
+      </div>
+      <div class="panelbox">
+        <h3><span class="n">3</span>Add your words</h3>
+        <div class="field"><label for="heading">Main message <small style="color:var(--muted);font-weight:500">(<span id="hcount">0</span>/40)</small></label><input class="input" id="heading" maxlength="40"></div>
+        <div class="field"><label>Colour theme</label><div class="themes" id="themes"></div></div>
+      </div>
+      <div class="panelbox">
+        <h3><span class="n">4</span>Size &amp; frame</h3>
+        <p style="margin:-6px 0 12px;color:var(--muted);font-size:14px">Every custom frame is printed A4 and delivered framed.</p>
+        <div class="opts" id="sizes" style="margin-bottom:14px"></div>
+        <div class="opts" id="fins"></div>
+        <div class="total-bar"><div><small style="color:var(--muted)">Total</small><div class="t" id="total"></div></div>
+          <button class="btn btn-blue" id="add">Add to bag <span id="ar"></span></button></div>
+        <p id="warn" style="font-size:14px;color:#b4301b;margin:12px 0 0;display:none"></p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <h2 class="display" style="font-size:clamp(36px,4.4vw,64px);margin-bottom:24px">A gift for every kind of person.</h2>
+      <div class="giftp">
+        <a href="#collage6" data-l="collage6" data-t="lavender"><img src="assets/img/gift-bestie.webp" alt="For your bestie" loading="lazy"></a>
+        <a href="#single" data-l="single" data-t="pink"><img src="assets/img/gift-human.webp" alt="For your favourite human" loading="lazy"></a>
+        <a href="#collage9" data-l="collage9" data-t="cobalt"><img src="assets/img/gift-family.webp" alt="For the family wall" loading="lazy"></a>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  const I = PP_ICONS, $ = s => document.querySelector(s), L = PP_LAYOUTS, T = PP_THEMES, esc = PP_esc;
+  $("#upIcon").outerHTML = I.upload; $("#ar").outerHTML = I.arrow;
+  document.querySelectorAll(".i-arrow").forEach(e => e.outerHTML = I.arrow);
+  const ic = {
+    "i-up": '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="3" y="6" width="34" height="28" rx="3"/><circle cx="14" cy="15" r="3.5"/><path d="m4 31 11-10 8 7 5-4 9 7"/><circle cx="36" cy="36" r="9" fill="#fff"/><path d="M36 41v-9m-4 4 4-4 4 4" stroke-linecap="round"/></svg>',
+    "i-grid": '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="5" y="7" width="38" height="34" rx="3"/><path d="M24 7v34M5 24h19"/></svg>',
+    "i-eye": '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M3 28s8-12 21-12 21 12 21 12-8 12-21 12S3 28 3 28Z"/><circle cx="24" cy="28" r="5"/><path d="M24 4v6M12 7l3 5M36 7l-3 5"/></svg>'
+  };
+  Object.entries(ic).forEach(([k, v]) => document.querySelectorAll("." + k).forEach(e => e.outerHTML = v));
+  $("#goBuild").onclick = e => { e.preventDefault(); $("#build").scrollIntoView({ behavior: "smooth" }); };
+  const st = { layout: "collage9", size: PP_AV_SIZES[0].id, fin: PP_AV_FIN[0].id, theme: "pink", heading: "", photos: [] };
+  // read #collage9-a3-black
+  const hp = location.hash.slice(1).split("-");
+  if (L[hp[0]]) st.layout = hp[0];
+  if (PP_AV_SIZES.some(x => x.id === hp[1])) st.size = hp[1];
+  if (PP_AV_FIN.some(x => x.id === hp[2])) st.fin = hp[2];
+  st.heading = L[st.layout].heading;
+
+  const heart = (x, y, s, r) => `<svg class="doodle" style="left:${x}%;top:${y}%;width:${s}cqw;transform:rotate(${r}deg)" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M20 34S5 25.5 5 15a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 10.5-15 19-15 19Z"/></svg>`;
+  const solid = (x, y, s, r) => `<svg class="doodle" style="left:${x}%;top:${y}%;width:${s}cqw;transform:rotate(${r}deg)" viewBox="0 0 40 40"><path d="M20 34S5 25.5 5 15a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 10.5-15 19-15 19Z" fill="currentColor"/></svg>`;
+
+  function draw(){
+    const lay = L[st.layout], th = T[st.theme], cv = $("#canvas");
+    cv.style.setProperty("--ar", lay.ar); cv.style.setProperty("--paper", th.paper); cv.style.setProperty("--note", th.note); cv.style.setProperty("--accent", th.accent);
+    $("#stage").style.background = th.stage;
+    $("#cframe").className = "cframe " + st.fin;
+    $("#cframe").style.maxWidth = lay.ar < 1 ? "420px" : "720px";
+    const [tl, tt, tw, th2] = lay.text, len = Math.max(6, st.heading.length);
+    const fs = Math.min(tw / Math.sqrt(len) * (lay.ar < 1 ? 2.1 : 1.95), 11);
+    let html = `<div class="ctext" style="left:${tl}%;top:${tt}%;width:${tw}%;height:${th2}%;font-size:${fs}cqw">${esc(st.heading || " ")}</div>`;
+    html += lay.slots.map((s, i) => `<button class="cslot" data-slot="${i}" aria-label="Photo ${i+1}" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}%;height:${s[3]}%;transform:rotate(${s[4]}deg);border:0;cursor:pointer"><div class="ph" style="${st.photos[i] ? `background-image:url(${st.photos[i].full})` : ""}">${st.photos[i] ? "" : I.photo}</div></button>`).join("");
+    html += solid(tl + tw - 7, tt + 3, 3.4, 12) + heart(tl + 2, tt + th2 - 13, 3.6, -14) + solid(tl + 4, tt + 4, 2.4, -8);
+    if (st.layout !== "single") html += heart(1, 88, 3, 10) + solid(47, 90, 2.2, -6);
+    cv.innerHTML = html;
+    // panel state
+    $("#layouts").querySelectorAll(".layout-btn").forEach(b => b.classList.toggle("on", b.dataset.l === st.layout));
+    $("#themes").querySelectorAll(".theme-dot").forEach(b => b.classList.toggle("on", b.dataset.t === st.theme));
+    $("#sizes").querySelectorAll(".opt-btn").forEach(b => b.classList.toggle("on", b.dataset.s === st.size));
+    $("#fins").querySelectorAll(".opt-btn").forEach(b => b.classList.toggle("on", b.dataset.f === st.fin));
+    const n = lay.slots.length, have = st.photos.slice(0, n).filter(Boolean).length;
+    $("#pcount").textContent = `${have} / ${n} photos`;
+    $("#uploads").innerHTML = st.photos.map((p, i) => p ? `<div class="u" style="background-image:url(${p.thumb});${i >= n ? "opacity:.35" : ""}" title="${i >= n ? "Not used in this layout" : "Photo " + (i+1)}"><button data-rm="${i}" aria-label="Remove photo">×</button></div>` : "").join("");
+    $("#total").textContent = PP_money(lay.price[st.size]);
+    $("#hcount").textContent = st.heading.length;
+    $("#warn").style.display = "none";
+  }
+
+  // layout buttons (mini SVG previews)
+  $("#layouts").innerHTML = Object.entries(L).map(([k, l]) => {
+    const w = 100, h = Math.round(100 / l.ar);
+    const r = l.slots.map(s => `<rect x="${s[0]}" y="${s[1]*h/100}" width="${s[2]}" height="${s[3]*h/100}" fill="#cfc7bd" transform="rotate(${s[4]} ${s[0]+s[2]/2} ${(s[1]+s[3]/2)*h/100})"/>`).join("");
+    const t = `<rect x="${l.text[0]}" y="${l.text[1]*h/100}" width="${l.text[2]}" height="${l.text[3]*h/100}" fill="#FF9EC7"/>`;
+    return `<button class="layout-btn" data-l="${k}"><svg viewBox="0 0 ${w} ${h}" style="background:#fff;border:1px solid #e6e1da;max-height:84px">${t}${r}</svg>${l.name}</button>`;
+  }).join("");
+  $("#layouts").onclick = e => { const b = e.target.closest("[data-l]"); if (!b) return; const prev = L[st.layout].heading; st.layout = b.dataset.l; if (!st.heading || st.heading === prev) { st.heading = L[st.layout].heading; $("#heading").value = st.heading; } draw(); };
+
+  $("#themes").innerHTML = Object.entries(T).map(([k, t]) => `<button class="theme-dot" data-t="${k}" style="background:linear-gradient(135deg,${t.note} 50%,${t.accent} 50%)" aria-label="${k} theme"></button>`).join("");
+  $("#themes").onclick = e => { const b = e.target.closest("[data-t]"); if (b) { st.theme = b.dataset.t; draw(); } };
+
+  $("#sizes").innerHTML = PP_AV_SIZES.map(s => `<button class="opt-btn" data-s="${s.id}"><b>${s.label}</b><small>${s.dims}</small></button>`).join("");
+  $("#sizes").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { st.size = b.dataset.s; draw(); } };
+  $("#fins").innerHTML = PP_AV_FIN.map(f => `<button class="opt-btn swatch-btn" data-f="${f.id}"><i style="background:${f.swatch}"></i><b style="font-size:15px">${f.label}</b></button>`).join("");
+  $("#fins").onclick = e => { const b = e.target.closest("[data-f]"); if (b) { st.fin = b.dataset.f; draw(); } };
+
+  $("#heading").value = st.heading;
+  $("#heading").addEventListener("input", e => { st.heading = e.target.value; draw(); });
+
+  // photos
+  function load(file){
+    return new Promise(res => {
+      const fr = new FileReader();
+      fr.onload = () => { const img = new Image(); img.onload = () => {
+        const mk = max => { const r = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", .82); };
+        res({ full: mk(1400), thumb: mk(160), name: file.name, w: img.width, h: img.height });
+      }; img.onerror = () => res(null); img.src = fr.result; };
+      fr.onerror = () => res(null); fr.readAsDataURL(file);
+    });
+  }
+  async function addFiles(files, at){
+    const imgs = (await Promise.all([...files].filter(f => f.type.startsWith("image/")).map(load))).filter(Boolean);
+    if (at != null && imgs[0]) st.photos[at] = imgs[0];
+    else imgs.forEach(im => { const free = st.photos.findIndex(p => !p); if (free >= 0 && free < L[st.layout].slots.length) st.photos[free] = im; else st.photos.push(im); });
+    const small = imgs.filter(i => Math.min(i.w, i.h) < 600).length;
+    draw();
+    if (small) PP_TOAST(`${small} photo${small > 1 ? "s look" : " looks"} a bit small — it may print soft.`);
+  }
+  $("#file").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+  let target = null;
+  $("#file1").onchange = e => { addFiles(e.target.files, target); e.target.value = ""; };
+  $("#canvas").addEventListener("click", e => { const b = e.target.closest("[data-slot]"); if (!b) return; target = Number(b.dataset.slot); $("#file1").click(); });
+  $("#uploads").onclick = e => { const b = e.target.closest("[data-rm]"); if (!b) return; st.photos[Number(b.dataset.rm)] = undefined; while (st.photos.length && !st.photos[st.photos.length - 1]) st.photos.pop(); draw(); };
+  const drop = $("#drop");
+  ["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", e => addFiles(e.dataTransfer.files));
+
+  let warned = false;
+  $("#add").onclick = () => {
+    const lay = L[st.layout], n = lay.slots.length, used = st.photos.slice(0, n), have = used.filter(Boolean).length;
+    if (!have) { $("#warn").textContent = "Add at least one photo to continue."; $("#warn").style.display = "block"; return; }
+    if (have < n && !warned) { warned = true; $("#warn").textContent = `You've added ${have} of ${n} photos. Tap “Add to bag” again to continue — we'll message you for the rest before printing.`; $("#warn").style.display = "block"; return; }
+    const prod = lay.product ? PP_byId(lay.product) : null;
+    PP_CART.add({ id: "custom-" + st.layout, name: (prod ? prod.name : "Custom Frame — " + lay.name), img: prod ? prod.img : "assets/img/p-another-year.webp",
+      size: st.size, finish: st.fin, price: lay.price[st.size],
+      custom: { layout: st.layout, heading: st.heading, theme: st.theme, photos: have, thumb: used.find(Boolean).thumb } });
+    warned = false;
+  };
+  window.addEventListener("hashchange", () => { const k = location.hash.slice(1).split("-")[0]; if (L[k] && k !== st.layout) { const prev = L[st.layout].heading; st.layout = k; if (!st.heading || st.heading === prev) { st.heading = L[k].heading; $("#heading").value = st.heading; } draw(); } });
+  document.querySelector(".giftp").onclick = e => {
+    const a = e.target.closest("[data-l]"); if (!a) return; e.preventDefault();
+    const prev = L[st.layout].heading; st.layout = a.dataset.l; st.theme = a.dataset.t;
+    if (!st.heading || st.heading === prev) { st.heading = L[st.layout].heading; $("#heading").value = st.heading; }
+    draw(); $("#build").scrollIntoView({ behavior: "smooth" });
+  };
+  draw();
+})();
+</script>
+</body>
+</html>

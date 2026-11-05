@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipping & Delivery Policy — PosterPanti</title>
+<meta name="description" content="How PosterPanti ships A4 framed art and custom photo frames across India — dispatch times, delivery times, charges and tracking.">
+<!--seo--><link rel="canonical" href="https://posterpanti.com/shipping.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="PosterPanti">
+<meta property="og:title" content="Shipping & Delivery Policy — PosterPanti"><meta property="og:description" content="How PosterPanti ships A4 framed art and custom photo frames across India — dispatch times, delivery times, charges and tracking.">
+<meta property="og:url" content="https://posterpanti.com/shipping.html"><meta property="og:image" content="https://posterpanti.com/assets/img/hero-art.webp">
+<meta name="twitter:card" content="summary_large_image"><!--/seo-->
+<meta name="theme-color" content="#0046E8">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="policy">
+<main>
+  <section class="phero" style="--c:var(--cream);--t:var(--ink)">
+    <div class="wrap">
+      <div class="crumbs"><a href="index.html">Home</a> / Shipping & Delivery Policy</div>
+      <h1 class="display">Shipping & Delivery Policy</h1>
+      <p>When your framed art leaves us, how long it takes, and what it costs.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap policy">
+      <aside class="policy-nav"><b>On this page</b><ul><li><a href="#where">Where we ship</a></li><li><a href="#dispatch">Dispatch times</a></li><li><a href="#delivery">Delivery times</a></li><li><a href="#charges">Shipping charges</a></li><li><a href="#tracking">Tracking your order</a></li><li><a href="#address">Wrong address or failed delivery</a></li><li><a href="#damage">Damaged in transit</a></li></ul>
+        <div class="policy-help"><b>Questions?</b><span>Email <a data-href="email" href="mailto:hello@posterpanti.com"><span data-c="email">hello@posterpanti.com</span></a> or <a href="contact.html">contact us</a>.</span></div></aside>
+      <article class="prose">
+        <p class="updated">Last updated: <span data-c="policyUpdated">3 November 2026</span></p>
+
+        <h2 id="where">Where we ship</h2>
+        <p>We ship to most serviceable pincodes across India through our courier partners. If a pincode can't be served, we'll contact you and offer a full refund.</p>
+        <h2 id="dispatch">Dispatch times</h2>
+        <ul><li><b>Framed art:</b> dispatched within 2–4 working days of your order.</li>
+        <li><b>Custom photo frames:</b> dispatched within 3–5 working days, after we've checked your photos and you've approved any changes we suggest.</li>
+        <li>Working days are Monday to Saturday, excluding public holidays. Orders placed after 5 pm IST are processed from the next working day.</li></ul>
+        <h2 id="delivery">Delivery times</h2>
+        <p>After dispatch, delivery usually takes 3–7 working days depending on your location. Remote areas may take longer. These are estimates — courier delays, weather or festivals can affect them.</p>
+        <h2 id="charges">Shipping charges</h2>
+        <ul><li>Free shipping on orders of <span data-c="freeShippingAbove">₹999</span> or more.</li><li>A flat shipping fee of <span data-c="shippingFee">₹79</span> applies to orders below that. The exact charge is shown in your bag before you pay.</li></ul>
+        <h2 id="tracking">Tracking your order</h2>
+        <p>Once your order is dispatched, we'll share the tracking details by WhatsApp, SMS or email. For any delivery question, <a href="contact.html">contact us</a> with your order details.</p>
+        <h2 id="address">Wrong address or failed delivery</h2>
+        <p>Please double-check your address and phone number at checkout. If a parcel is returned to us because of an incorrect address or because the recipient wasn't reachable after repeated attempts, we can re-ship it once you pay the re-shipping charge.</p>
+        <h2 id="damage">Damaged in transit</h2>
+        <p>If your parcel arrives damaged, please follow the steps in our <a href="returns.html">Returns, Refunds &amp; Cancellation Policy</a> — we'll replace it or refund you.</p>
+
+      </article>
+    </div>
+  </section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.querySelectorAll("[data-c]").forEach(el => { const k = el.dataset.c, v = PP_CONFIG[k]; if (v != null) el.textContent = (k === "freeShippingAbove" || k === "shippingFee") ? PP_money(v) : v; });
+document.querySelectorAll("[data-href]").forEach(el => { const k = el.dataset.href; el.href = k === "whatsapp" ? "https://wa.me/" + PP_CONFIG.whatsapp : k === "email" ? "mailto:" + PP_CONFIG.email : "https://instagram.com/" + PP_CONFIG.instagram; });
+
+</script>
+</body>
+</html>

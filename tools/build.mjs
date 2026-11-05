@@ -1,0 +1,135 @@
+/* =========================================================
+   PosterPanti — build static product pages + sitemap
+   Run after you add/edit products in assets/js/data.js:
+
+       node tools/build.mjs
+
+   Creates:  art/<product-id>.html   (one SEO page per product)
+             sitemap.xml, robots.txt
+             canonical + social tags on the main pages
+   ========================================================= */
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const win = {};
+vm.runInNewContext(fs.readFileSync(path.join(ROOT, "assets/js/data.js"), "utf8"), { window: win });
+const { PP_CONFIG: C, PP_PRODUCTS, PP_CATEGORIES, PP_SIZES, PP_FINISHES, PP_LAYOUTS } = win;
+const SITE = C.siteUrl.replace(/\/$/, "");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = n => "₹" + Number(n).toLocaleString("en-IN");
+const size = PP_SIZES.find(s => s.available !== false) || PP_SIZES[0];
+const fins = PP_FINISHES.filter(f => f.available !== false);
+const priceOf = p => p.custom ? p.price[size.id] ?? p.price.a4 : size.price;
+const today = new Date().toISOString().slice(0, 10);
+const template = fs.readFileSync(path.join(ROOT, "tools/product-template.html"), "utf8");
+
+fs.mkdirSync(path.join(ROOT, "art"), { recursive: true });
+for (const f of fs.readdirSync(path.join(ROOT, "art"))) if (f.endsWith(".html")) fs.unlinkSync(path.join(ROOT, "art", f));
+
+for (const p of PP_PRODUCTS) {
+  const cat = PP_CATEGORIES.find(c => c.id === p.cat);
+  const url = `${SITE}/art/${p.id}.html`, img = `${SITE}/${p.img}`, price = priceOf(p);
+  const title = `${p.name} — A4 Framed Wall Art | PosterPanti`;
+  const desc = `${p.desc} A4 framed art, ready to hang. ${money(price)}, shipped across India.`.slice(0, 300);
+  const V = p.variants || null;
+  const offer = (u) => ({ "@type": "Offer", url: u, priceCurrency: "INR", price: String(price), availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition",
+      seller: { "@type": "Organization", name: C.legalName || "PosterPanti" } });
+  const main = V ? {
+    "@context": "https://schema.org", "@type": "ProductGroup", name: p.name, productGroupID: p.id, description: p.desc, url,
+    brand: { "@type": "Brand", name: "PosterPanti" }, category: cat.name, variesBy: ["https://schema.org/color"],
+    hasVariant: V.map(v => ({ "@type": "Product", name: `${p.name} — ${v.label}`, sku: `${p.id}-${v.id}`, color: v.label, image: `${SITE}/${v.img}`,
+      size: `${size.label} (${size.dims})`, offers: offer(`${url}#${v.id}`) }))
+  } : null;
+  const ld = [main || {
+    "@context": "https://schema.org", "@type": "Product", name: p.name, sku: p.id, description: p.desc,
+    image: [img], category: cat.name, brand: { "@type": "Brand", name: "PosterPanti" },
+    size: `${size.label} (${size.dims})`, material: "Framed print",
+    offers: offer(url)
+  }, {
+    "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE + "/" },
+      { "@type": "ListItem", position: 2, name: cat.name, item: `${SITE}/shop.html#${cat.id}` },
+      { "@type": "ListItem", position: 3, name: p.name, item: url }]
+  }];
+  const crumbs = `<a href="index.html">Home</a> / <a href="shop.html#${cat.id}">${esc(cat.name)}</a> / ${esc(p.name)}`;
+  // crawlable product content — product.js upgrades it to the interactive version
+  const pdp = `
+      <div class="gallery"><div class="thumbs"></div><div class="main-img"><img src="${p.img}" alt="${esc(p.name)} — A4 framed art" width="900" height="1125"></div></div>
+      <div class="pinfo">
+        <a class="cat-link" href="shop.html#${cat.id}" style="--c:${cat.color};--t:${cat.text}">${esc(cat.name)}</a>
+        <h1>${esc(p.name)}</h1>
+        <div class="price"><span>${money(price)}</span><small>A4 · framed · incl. all taxes</small></div>
+        <p class="desc">${esc(p.desc)}</p>
+        ${V ? `<p><b>Available in ${V.length} colours:</b> ${V.map(v => esc(v.label)).join(", ")}</p>` : ""}
+        <div class="fixed-opts"><div><small>Size</small><b>${size.label} · ${esc(size.dims)}</b></div><div><small>Frame</small><b>${p.custom ? "Your photos &amp; words" : esc(fins.map(f => f.label).join(" / "))}</b></div></div>
+        ${p.custom ? `<a class="btn btn-blue btn-block" href="custom.html#${p.custom}">Personalise this frame</a>` : `<a class="btn btn-blue btn-block" href="cart.html">Add to bag</a>`}
+        <details class="acc" open><summary>Details</summary><ul><li>A4 artwork (21 × 29.7 cm), delivered in a frame</li><li>Hang it on a wall or stand it on a shelf or desk</li><li>Designed in India by PosterPanti</li></ul></details>
+      </div>`;
+  const head = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="product">
+<meta property="og:site_name" content="PosterPanti">
+<meta property="og:title" content="${esc(p.name)} — A4 Framed Art">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${img}">
+<meta property="product:price:amount" content="${price}">
+<meta property="product:price:currency" content="INR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0046E8">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+</head>
+<body data-page="shop" data-product="${p.id}">
+`;
+  const body = template.replace("{{PDP}}", pdp).replace("{{CRUMBS}}", crumbs);
+  fs.writeFileSync(path.join(ROOT, "art", p.id + ".html"),
+    head + body + `<script src="assets/js/data.js"></script>\n<script src="assets/js/app.js"></script>\n<script src="assets/js/product.js"></script>\n</body>\n</html>\n`);
+}
+
+// canonical + social tags on main pages
+const MAIN = ["index.html", "shop.html", "custom.html", "gifts.html", "about.html", "contact.html", "shipping.html", "returns.html", "privacy.html", "terms.html"];
+for (const f of MAIN) {
+  const fp = path.join(ROOT, f); let h = fs.readFileSync(fp, "utf8");
+  h = h.replace(/\n<!--seo-->[\s\S]*?<!--\/seo-->/, "");
+  const u = f === "index.html" ? SITE + "/" : `${SITE}/${f}`;
+  const t = (h.match(/<title>([^<]*)<\/title>/) || [])[1] || "PosterPanti";
+  const d = (h.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "";
+  h = h.replace(/<meta property="og:[^>]*>\n/g, "");
+  const tags = `\n<!--seo--><link rel="canonical" href="${u}">\n<meta property="og:type" content="website"><meta property="og:site_name" content="PosterPanti">\n<meta property="og:title" content="${t}"><meta property="og:description" content="${d}">\n<meta property="og:url" content="${u}"><meta property="og:image" content="${SITE}/assets/img/hero-art.webp">\n<meta name="twitter:card" content="summary_large_image"><!--/seo-->`;
+  h = h.replace(/(<meta name="description"[^>]*>)/, `$1${tags}`);
+  if (f === "index.html" && !h.includes('"@type":"Organization"')) {
+    h = h.replace("</head>", `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "PosterPanti", url: SITE + "/", logo: SITE + "/assets/img/logo.webp", sameAs: [`https://instagram.com/${C.instagram}`] })}</script>\n</head>`);
+  }
+  fs.writeFileSync(fp, h);
+}
+
+// sitemap + robots
+const urls = [[SITE + "/", "1.0"], ...MAIN.slice(1).map(f => [`${SITE}/${f}`, ["shop.html", "custom.html", "gifts.html"].includes(f) ? "0.9" : "0.4"]),
+  ...PP_PRODUCTS.map(p => [`${SITE}/art/${p.id}.html`, "0.8"])];
+fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(([u, pr]) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`).join("\n")}
+</urlset>
+`);
+fs.writeFileSync(path.join(ROOT, "robots.txt"), `User-agent: *
+Allow: /
+Disallow: /cart.html
+Disallow: /product.html
+Disallow: /tools/
+
+Sitemap: ${SITE}/sitemap.xml
+`);
+console.log(`Built ${PP_PRODUCTS.length} product pages, sitemap (${urls.length} URLs), robots.txt`);

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* on the live server this page is shown for any missing URL, so load files from the site root */
+if (!/404\.html$/.test(location.pathname)) document.write('<base href="/">');</script>
+<title>Oops! This page took a chai break — PosterPanti</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0046E8">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.e404{background:var(--yellow);position:relative;overflow:hidden;padding:clamp(40px,6vw,80px) 0 clamp(56px,7vw,96px);text-align:center}
+.e404::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:#e9c93a}
+.digits{display:flex;align-items:flex-start;justify-content:center;gap:clamp(8px,2.4vw,36px);font-family:var(--display);font-size:clamp(150px,26vw,340px);line-height:.8;color:var(--ink);position:relative;z-index:1;user-select:none}
+.digits .d{transform:rotate(var(--r));text-shadow:.04em .04em 0 var(--blue)}
+.hang{position:relative;width:.62em;height:.95em;margin-top:-.08em}
+.nail{position:absolute;left:50%;top:0;width:.06em;height:.06em;background:#5a3b1e;border-radius:50%;transform:translateX(-50%);box-shadow:0 .01em 0 rgba(0,0,0,.3);z-index:3}
+.swing{position:absolute;left:0;right:0;top:.03em;bottom:0;transform-origin:50% 0;animation:swing 2.6s ease-in-out infinite;cursor:pointer}
+.swing.fixed{animation:none;transform:rotate(0deg);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.swing.drop{animation:drop .9s cubic-bezier(.5,0,.75,0) forwards}
+.string{position:absolute;left:50%;top:0;width:.36em;height:.17em;transform:translateX(-50%)}
+.pframe{position:absolute;left:0;right:0;top:.15em;bottom:0;background:#141414;padding:.035em;box-shadow:.05em .07em .08em rgba(0,0,0,.28)}
+.pframe .art{width:100%;height:100%;background:var(--pink);display:grid;place-items:center;overflow:hidden;position:relative}
+.face{width:58%}
+.pframe .tag{position:absolute;bottom:6%;left:0;right:0;font-family:var(--hand);font-size:.075em;color:var(--ink);line-height:1}
+@keyframes swing{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(11deg)}}
+@keyframes drop{0%{transform:rotate(14deg)}25%{transform:rotate(-20deg) translateY(.02em)}100%{transform:rotate(38deg) translateY(1.4em);opacity:0}}
+.e404 h1{font-size:clamp(42px,6.4vw,96px);margin:clamp(26px,3vw,40px) 0 14px;position:relative;z-index:1}
+.e404 p.lead{font-size:clamp(17px,1.6vw,21px);max-width:620px;margin:0 auto 28px;position:relative;z-index:1}
+.e404 .ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative;z-index:2}
+.fixmsg{min-height:28px;margin:22px 0 0;font-weight:700;font-size:17px;position:relative;z-index:1}
+.fixmsg button{border:0;background:none;text-decoration:underline;font-weight:800;font-size:17px;color:var(--blue);padding:0}
+.flo{position:absolute;z-index:0;animation:float 6s ease-in-out infinite}
+.flo svg{width:100%;height:100%}
+@keyframes float{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-16px) rotate(calc(var(--r,0deg) + 8deg))}}
+.lost-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,1.6vw,26px)}
+@media (max-width:900px){.lost-grid{grid-template-columns:repeat(2,1fr)}.flo.hide-m{display:none}}
+@media (prefers-reduced-motion:reduce){.swing{animation:none;transform:rotate(-6deg)}.flo{animation:none}}
+</style>
+</head>
+<body data-page="404">
+<main>
+  <section class="e404">
+    <div class="flo" style="left:6%;top:14%;width:70px;height:70px;--r:-12deg"><svg viewBox="0 0 100 100"><path d="M50 2 61 30 92 22 74 49 96 72 64 72 58 98 42 76 14 90 22 60 2 42 34 34Z" fill="#D7F23A"/></svg></div>
+    <div class="flo hide-m" style="right:8%;top:18%;width:96px;height:96px;--r:10deg;animation-delay:-2s"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#FFD21F" stroke="#0E0B0C" stroke-width="3"/><ellipse cx="36" cy="40" rx="6" ry="9" fill="#111"/><ellipse cx="64" cy="40" rx="6" ry="9" fill="#111"/><path d="M27 60 Q50 82 73 60" stroke="#111" stroke-width="6" fill="none" stroke-linecap="round"/></svg></div>
+    <div class="flo hide-m" style="left:12%;bottom:22%;width:60px;height:60px;--r:20deg;animation-delay:-4s"><svg viewBox="0 0 100 100"><path d="M50 92S8 66 8 36a21 21 0 0 1 42-10 21 21 0 0 1 42 10c0 30-42 56-42 56Z" fill="#FF9EC7"/></svg></div>
+    <div class="flo" style="right:14%;bottom:26%;width:54px;height:54px;--r:-6deg;animation-delay:-1s"><svg viewBox="0 0 24 24" fill="#0046E8"><path d="M12 1.5c.5 5.6 2.9 8 10.5 10.5-7.6 2.5-10 4.9-10.5 10.5C11.5 16.9 9.1 14.5 1.5 12 9.1 9.5 11.5 7.1 12 1.5Z"/></svg></div>
+
+    <div class="wrap">
+      <div class="digits" aria-label="404">
+        <span class="d" style="--r:-6deg">4</span>
+        <div class="hang" aria-hidden="true">
+          <span class="nail"></span>
+          <div class="swing" id="swing" title="Straighten me">
+            <svg class="string" viewBox="0 0 36 17" preserveAspectRatio="none"><path d="M18 1 2 16M18 1l16 15" stroke="#5a3b1e" stroke-width="1.4" fill="none"/></svg>
+            <div class="pframe"><div class="art">
+              <svg class="face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#FFD21F" stroke="#0E0B0C" stroke-width="3"/><g fill="#0E0B0C"><circle cx="35" cy="42" r="6"/><circle cx="65" cy="42" r="6"/></g><path d="M28 28l13-6M72 28l-13-6" stroke="#0E0B0C" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="70" rx="10" ry="8" fill="#0E0B0C"/></svg>
+              <span class="tag">oops.</span>
+            </div></div>
+          </div>
+        </div>
+        <span class="d" style="--r:5deg">4</span>
+      </div>
+      <h1 class="display">This page took a chai break.</h1>
+      <p class="lead">The link is broken, the page moved, or it never existed. Even our walls need a day off sometimes. Let's get you back to the good stuff.</p>
+      <div class="ctas">
+        <a href="index.html" class="btn btn-blue">Take me home <span class="i-arrow"></span></a>
+        <a href="shop.html" class="btn btn-outline">Shop framed art</a>
+      </div>
+      <p class="fixmsg" id="fixmsg">Psst — that frame's crooked. <button type="button" id="fixBtn">Straighten it?</button></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head"><div><h2 class="display">While you're here…</h2><p class="sec-sub">A few walls that aren't empty.</p></div><a class="link" href="shop.html">Shop all <span class="i-arrow"></span></a></div>
+      <div class="lost-grid" id="lost"></div>
+    </div>
+  </section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  document.querySelectorAll(".i-arrow").forEach(e => e.outerHTML = PP_ICONS.arrow);
+  const pool = PP_PRODUCTS.filter(p => !p.custom).sort(() => Math.random() - .5).slice(0, 4);
+  document.getElementById("lost").innerHTML = pool.map(PP_CARD).join("");
+  const sw = document.getElementById("swing"), msg = document.getElementById("fixmsg");
+  const lines = [
+    "Perfect! …wait for it.",
+    "Thoda adjust kar lo. 😅",
+    "It has a mind of its own.",
+    "Okay, it's modern art now.",
+    "You're very committed. We respect that."
+  ];
+  let n = 0, t;
+  function fix(){
+    clearTimeout(t);
+    if (n >= lines.length) {
+      sw.classList.remove("fixed"); sw.classList.add("drop");
+      msg.innerHTML = 'Annnnd it fell. 🙈 Better get a new one — <a href="shop.html" style="color:var(--blue);text-decoration:underline">shop framed art</a>.';
+      return;
+    }
+    sw.classList.add("fixed");
+    msg.innerHTML = `${lines[n]} <button type="button" id="fixBtn">${n === lines.length - 1 ? "One last try?" : "Fix it again"}</button>`;
+    n++;
+    document.getElementById("fixBtn").onclick = fix;
+    t = setTimeout(() => sw.classList.remove("fixed"), 1400);
+  }
+  document.getElementById("fixBtn").onclick = fix;
+  sw.addEventListener("click", fix);
+})();
+</script>
+</body>
+</html>

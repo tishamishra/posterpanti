@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>PosterPanti</title>
+<script>
+  var id = location.hash.slice(1).replace(/[^a-z0-9-]/gi, "");
+  location.replace(id ? "art/" + id + ".html" : "shop.html");
+</script></head>
+<body><p><a href="shop.html">Shop framed art</a></p></body></html>

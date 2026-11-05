@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop A4 Framed Wall Art — PosterPanti</title>
+<meta name="description" content="Shop ready-to-hang A4 framed art: statement, funny, desi and abstract designs, plus custom photo frames. Shipped across India by PosterPanti.">
+<!--seo--><link rel="canonical" href="https://posterpanti.com/shop.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="PosterPanti">
+<meta property="og:title" content="Shop A4 Framed Wall Art — PosterPanti"><meta property="og:description" content="Shop ready-to-hang A4 framed art: statement, funny, desi and abstract designs, plus custom photo frames. Shipped across India by PosterPanti.">
+<meta property="og:url" content="https://posterpanti.com/shop.html"><meta property="og:image" content="https://posterpanti.com/assets/img/hero-art.webp">
+<meta name="twitter:card" content="summary_large_image"><!--/seo-->
+<meta name="theme-color" content="#0046E8">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="shop">
+<main>
+  <section class="phero shop-hero" id="phero">
+    <div class="wrap shop-hero-grid">
+      <div>
+        <div class="crumbs"><a href="index.html">Home</a> / <span id="crumb">Framed art</span></div>
+        <h1 class="display" id="title">All framed art</h1>
+        <p id="blurb"></p>
+        <div class="hero-facts"><span id="factPrice"></span><span>A4 · 21 × 29.7 cm</span><span>Comes framed</span></div>
+      </div>
+      <img id="heroImg" src="assets/img/cat-statement.webp" alt="">
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:32px">
+    <div class="wrap">
+      <div class="toolbar">
+        <div class="chips" id="chips" role="tablist" aria-label="Filter"></div>
+        <div style="display:flex;align-items:center;gap:14px">
+          <span class="count" id="count"></span>
+          <label class="sr" for="sort">Sort</label>
+          <select id="sort" class="select">
+            <option value="featured">Featured</option>
+            <option value="new">Newest first</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+            <option value="az">Name: A–Z</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <!-- what you get -->
+  <section class="section" style="background:var(--cream)">
+    <div class="wrap">
+      <div class="sec-head"><div><div class="eyebrow" style="color:var(--blue)">Every single piece</div><h2 class="display" style="margin-top:8px">What comes in the box.</h2></div></div>
+      <div class="includes" id="includes"></div>
+    </div>
+  </section>
+
+  <!-- gallery wall -->
+  <section class="section">
+    <div class="wrap gwall">
+      <div class="gwall-art" aria-hidden="true" id="gwallArt"></div>
+      <div>
+        <div class="eyebrow" style="color:var(--blue)">Gallery wall maths</div>
+        <h2 class="display" style="font-size:clamp(42px,5vw,76px);margin:10px 0 16px">One frame is cute.<br>Three is a statement.</h2>
+        <p style="font-size:18px;margin:0 0 22px;max-width:520px">A4 frames are made for mixing. Pick one bold type piece, one funny one and one abstract — line them up above a desk or bed and your wall's done.</p>
+        <ol class="mini-steps"><li><b>Pick a hero</b> — the design you love most goes in the middle.</li><li><b>Add two friends</b> — repeat one colour so they feel like a set.</li><li><b>Hang with a gap</b> — about 5–8 cm between frames looks neat.</li></ol>
+        <a href="#grid" class="btn btn-blue" id="toGrid">Start picking <span class="i-arrow"></span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- browse other personalities -->
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2 class="display">Pick another personality.</h2></div>
+      <div class="cats" id="otherCats"></div>
+    </div>
+  </section>
+
+  <!-- coming soon -->
+  <section class="section waitlist">
+    <div class="wrap">
+      <div>
+        <span class="price-pill" style="background:var(--yellow)">Coming soon</span>
+        <h2 class="display" id="csTitle">Silk posters are on the way.</h2>
+        <p>Bigger sizes, silky finish, same PosterPanti attitude. Join the newsletter and you'll hear first.</p>
+      </div>
+      <div><a href="#nemail" class="btn btn-yellow" id="notifyBtn">Get notified first</a></div>
+    </div>
+  </section>
+
+  <section class="section" id="recentWrap" style="display:none">
+    <div class="wrap">
+      <div class="sec-head"><h2 class="display">Recently viewed.</h2></div>
+      <div class="grid" id="recent"></div>
+    </div>
+  </section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  const $ = s => document.querySelector(s), I = PP_ICONS;
+  document.querySelectorAll(".i-arrow").forEach(e => e.outerHTML = I.arrow);
+  const filters = [
+    {id:"", name:"All", title:"All framed art", blurb:"Every design, framed and ready. Pick your personality.", c:"#FDE351", t:"#0E0B0C", img:"assets/img/cat-statement.webp"},
+    ...PP_CATEGORIES.map(c => ({id:c.id, name:c.name, title:c.name, blurb:c.blurb, c:c.color, t:c.text, img:c.img})),
+    {id:"desi", name:"Desi Edit", title:"The desi edit", blurb:"Chai, jugaad and ghar ka khana — the things we all live by, framed.", c:"#FF9EC7", t:"#0E0B0C", tag:true, img:"assets/img/p-chai-break.webp"},
+    {id:"gift", name:"Gift picks", title:"Gift picks", blurb:"Our favourite designs to give — they end up on the wall, not in a drawer.", c:"#D7F23A", t:"#0E0B0C", tag:true, img:"assets/img/gift-bestie.webp"},
+    {id:"new", name:"New in", title:"New in", blurb:"Fresh off the press.", c:"#D7F23A", t:"#0E0B0C", tag:true, img:"assets/img/p-social-battery.webp"},
+    {id:"bathroom", name:"Bathroom Art", title:"Bathroom art", blurb:"Small room, big laughs.", c:"#B88CFF", t:"#140a2b", tag:true, hidden:true, img:"assets/img/p-sit-relax-scroll.webp"}
+  ];
+  const chips = $("#chips");
+  chips.innerHTML = filters.filter(f => !f.hidden).map(f => `<button class="chip" role="tab" data-f="${f.id}" style="--c:${f.c}">${f.id ? "<i></i>" : ""}${f.name}</button>`).join("");
+  chips.addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) location.hash = b.dataset.f; });
+  $("#sort").addEventListener("change", render);
+  $("#toGrid").onclick = e => { e.preventDefault(); $("#grid").scrollIntoView({ behavior: "smooth", block: "start" }); };
+
+  $("#includes").innerHTML = PP_INCLUDES.map(([ic, t, d]) => `<div class="promise">${I[ic]}<b>${t}</b><span>${d}</span></div>`).join("");
+  const art = ["p-thoda-adjust","p-bad-decisions","p-sunny-waves"];
+  $("#gwallArt").innerHTML = art.map((a, i) => `<div class="gw-frame" style="--r:${[-2,1,2.5][i]}deg"><img src="assets/img/${a}.webp" alt="" loading="lazy"></div>`).join("");
+  $("#csTitle").textContent = PP_COMING_SOON + " are on the way.";
+  $("#notifyBtn").onclick = e => { e.preventDefault(); const n = $("#nemail"); n.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => n.focus({ preventScroll: true }), 500); };
+
+  function render(){
+    const h = decodeURIComponent(location.hash.slice(1));
+    let list = PP_PRODUCTS.slice(), f = filters.find(x => x.id === h) || filters[0], search = null;
+    if (h.startsWith("search-")) {
+      search = h.slice(7).replace(/-/g, " ");
+      const words = search.split(" ").filter(Boolean);
+      list = list.filter(p => words.every(w => PP_FIND(w).includes(p)));
+      f = {title:`“${search}”`, blurb:`${list.length} result${list.length === 1 ? "" : "s"} for your search.`, c:"#0046E8", t:"#fff", name:"Search", img:"assets/img/cat-funny.webp"};
+    } else if (f.id) list = list.filter(p => f.tag ? p.tags.includes(f.id) : p.cat === f.id);
+    const s = $("#sort").value;
+    if (s === "new") list.sort((a, b) => b.tags.includes("new") - a.tags.includes("new"));
+    if (s === "low") list.sort((a, b) => PP_from(a) - PP_from(b));
+    if (s === "high") list.sort((a, b) => PP_from(b) - PP_from(a));
+    if (s === "az") list.sort((a, b) => a.name.localeCompare(b.name));
+    const ph = $("#phero"); ph.style.setProperty("--c", f.c); ph.style.setProperty("--t", f.t);
+    $("#title").textContent = f.title; $("#blurb").textContent = f.blurb; $("#crumb").textContent = f.name === "All" ? "Framed art" : f.name;
+    $("#heroImg").src = f.img; $("#heroImg").alt = f.title;
+    $("#factPrice").textContent = f.id === "custom" ? "From " + PP_money(Math.min(...Object.values(PP_LAYOUTS).map(l => l.price.a4))) : PP_money(PP_AV_SIZES[0].price) + " each";
+    document.title = (f.name === "All" ? "Shop A4 Framed Wall Art" : f.title.replace(/[“”]/g, "")) + " — PosterPanti";
+    chips.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", !search && c.dataset.f === (f.id || "")));
+    $("#count").textContent = list.length + (list.length === 1 ? " design" : " designs");
+    $("#grid").innerHTML = list.length ? list.map(PP_CARD).join("") :
+      `<div class="empty" style="grid-column:1/-1"><b style="font-size:20px">Nothing here (yet).</b><p style="color:var(--muted)">Try another word — or design your own custom frame.</p><a class="btn btn-blue btn-sm" href="custom.html">Make it personal</a></div>`;
+    $("#otherCats").innerHTML = PP_CATEGORIES.map(c => `
+      <a class="cat-card" href="${c.id === "custom" ? "custom.html" : "shop.html#" + c.id}" style="--c:${c.color};--t:${c.text}">
+        <div class="img"><img src="${c.img}" alt="${c.name}" loading="lazy"></div>
+        <div class="lbl">${c.name}<span class="arrow-circle">${I.arrow}</span></div></a>`).join("");
+    const rec = PP_RECENT.get();
+    $("#recentWrap").style.display = rec.length ? "" : "none";
+    $("#recent").innerHTML = rec.slice(0, 4).map(PP_CARD).join("");
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", render);
+  render();
+})();
+</script>
+</body>
+</html>

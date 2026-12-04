@@ -14,11 +14,20 @@ window.PP_CONFIG = {
   phone: "+91 XXXXX XXXXX",                 // <-- display phone number
   email: "hello@posterpanti.com",           // <-- support email
   hours: "Mon–Sat, 10 am – 7 pm IST",
+  gstin: "",                                // <-- GSTIN (agar registered ho). Empty = nahi dikhega
+  grievanceName: "",                        // <-- Grievance Officer ka naam (E-Commerce Rules 2020 — compulsory)
+  grievanceEmail: "hello@posterpanti.com",  // <-- Grievance Officer email
+  grievancePhone: "+91 XXXXX XXXXX",        // <-- Grievance Officer phone
   instagram: "posterpanti",
   freeShippingAbove: 999,
   shippingFee: 79,
   currency: "₹",
-  policyUpdated: "3 November 2026"
+  policyUpdated: "3 November 2026",
+  trackApi: "/api/track",                   // order-tracking lookup. Empty = tracking page falls back to WhatsApp
+  reviewApi: "/api/reviews",                // customer reviews (held for approval). Empty = reviews hidden
+  orderApi: "/api/orders",                  // checkout saves each order here so it can be tracked. Empty = not saved
+  payApi: "/api/pay",                       // Razorpay online payments (keys live on the server in .env). Empty = online payment off
+  subscribeApi: "/api/subscribe",           // newsletter sign-ups are saved here. Empty = shows "opens soon"
 };
 
 /* Right now PosterPanti sells A4 framed art only.
@@ -56,6 +65,9 @@ window.PP_CATEGORIES = [
    Colour variations: add  variants: [{ id, label, swatch, img }]  — the first one is the default.
    All variations live on ONE product page; each opens with its own #id, e.g. art/thoda-adjust-kar-lo.html#pink */
 window.PP_PRODUCTS = [
+  { id: "please-seat-yourself", name: "Please Seat Yourself", cat: "funny", tags: ["bathroom","gift","new"], top: true, img: "assets/img/p-seat-yourself.webp", art: "assets/img/a-seat-yourself.webp",
+    gallery: ["assets/img/p-seat-yourself-2.webp","assets/img/p-seat-yourself-3.webp","assets/img/p-seat-yourself-4.webp"],
+    desc: "A very polite goose with very clear washroom manners. The funniest way to tell guests where to sit — and a guaranteed smile above the cistern." },
   { id: "chai-break", name: "Chai Break", cat: "abstract", tags: ["desi","gift","new"], img: "assets/img/p-chai-break.webp",
     desc: "A riot of colour for every chai lover — street-stall vibes, a cutting glass and a little sign that says good chai, better days." },
   { id: "good-people-good-chai", name: "Good People, Good Chai", cat: "statement", tags: ["desi","gift"], img: "assets/img/p-good-people.webp",

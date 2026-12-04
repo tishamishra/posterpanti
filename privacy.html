@@ -12,8 +12,8 @@
 <meta name="twitter:card" content="summary_large_image"><!--/seo-->
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
+<link rel="stylesheet" href="assets/css/style.css?v=2524c968">
 </head>
 <body data-page="policy">
 <main>
@@ -36,7 +36,7 @@
         <h2 id="collect">Information we collect</h2>
         <ul><li><b>Order details:</b> your name, phone number, email, delivery address and any gift note you add.</li>
         <li><b>Custom frame content:</b> the photos and text you upload to make a custom photo frame.</li>
-        <li><b>Payment information:</b> payments are processed by our payment partner. We don't see or store your full card, UPI or bank details.</li>
+        <li><b>Payment information:</b> payments are processed by our payment partner, Razorpay. We don't see or store your full card, UPI or bank details.</li>
         <li><b>Usage data:</b> basic information such as pages visited, device and browser type, used to keep the website working and improve it.</li>
         <li><b>On your device:</b> we use your browser's local storage to remember your bag, recently viewed items and saved address. This stays on your device.</li></ul>
         <h2 id="use">How we use it</h2>
@@ -55,6 +55,8 @@
         <p>You can ask us to access, correct or delete your personal information, or to stop sending you marketing messages, by emailing <a data-href="email" href="mailto:hello@posterpanti.com"><span data-c="email">hello@posterpanti.com</span></a>. We may keep some order records where the law requires it.</p>
         <h2 id="changes">Changes to this policy</h2>
         <p>We may update this policy from time to time. The "last updated" date above shows the latest version.</p>
+        <h2 id="grievance">Grievance Officer</h2>
+        <p>In line with the Consumer Protection (E-Commerce) Rules, 2020 and the IT Rules, 2011, our Grievance Officer is: <span data-c="grievanceName"></span> · Email: <a data-href="grievanceEmail" href="mailto:hello@posterpanti.com"><span data-c="grievanceEmail">hello@posterpanti.com</span></a> · Phone: <span data-c="grievancePhone">+91 XXXXX XXXXX</span>. We acknowledge every complaint within 48 hours and resolve it within one month of receiving it.</p>
         <h2 id="contact">Contact</h2>
         <p><span data-c="legalName">PosterPanti</span>, <span data-c="address">Ambala, Haryana, India</span>. Email: <a data-href="email" href="mailto:hello@posterpanti.com"><span data-c="email">hello@posterpanti.com</span></a> · Phone: <span data-c="phone">+91 XXXXX XXXXX</span></p>
 
@@ -62,11 +64,11 @@
     </div>
   </section>
 </main>
-<script src="assets/js/data.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/data.js?v=a61a6669"></script>
+<script src="assets/js/app.js?v=7d186008"></script>
 <script>
 document.querySelectorAll("[data-c]").forEach(el => { const k = el.dataset.c, v = PP_CONFIG[k]; if (v != null) el.textContent = (k === "freeShippingAbove" || k === "shippingFee") ? PP_money(v) : v; });
-document.querySelectorAll("[data-href]").forEach(el => { const k = el.dataset.href; el.href = k === "whatsapp" ? "https://wa.me/" + PP_CONFIG.whatsapp : k === "email" ? "mailto:" + PP_CONFIG.email : "https://instagram.com/" + PP_CONFIG.instagram; });
+document.querySelectorAll("[data-href]").forEach(el => { const k = el.dataset.href; el.href = k === "whatsapp" ? "https://wa.me/" + PP_CONFIG.whatsapp : /email$/i.test(k) ? "mailto:" + PP_CONFIG[k] : "https://instagram.com/" + PP_CONFIG.instagram; });
 
 </script>
 </body>

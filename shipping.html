@@ -12,8 +12,8 @@
 <meta name="twitter:card" content="summary_large_image"><!--/seo-->
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
+<link rel="stylesheet" href="assets/css/style.css?v=2524c968">
 </head>
 <body data-page="policy">
 <main>
@@ -43,7 +43,7 @@
         <h2 id="charges">Shipping charges</h2>
         <ul><li>Free shipping on orders of <span data-c="freeShippingAbove">₹999</span> or more.</li><li>A flat shipping fee of <span data-c="shippingFee">₹79</span> applies to orders below that. The exact charge is shown in your bag before you pay.</li></ul>
         <h2 id="tracking">Tracking your order</h2>
-        <p>Once your order is dispatched, we'll share the tracking details by WhatsApp, SMS or email. For any delivery question, <a href="contact.html">contact us</a> with your order details.</p>
+        <p>Once your order is dispatched, we'll share the tracking details by WhatsApp, SMS or email. You can also check your order any time on our <a href="track.html">Track your order</a> page using your order ID and mobile number. For any delivery question, <a href="contact.html">contact us</a> with your order details.</p>
         <h2 id="address">Wrong address or failed delivery</h2>
         <p>Please double-check your address and phone number at checkout. If a parcel is returned to us because of an incorrect address or because the recipient wasn't reachable after repeated attempts, we can re-ship it once you pay the re-shipping charge.</p>
         <h2 id="damage">Damaged in transit</h2>
@@ -53,11 +53,11 @@
     </div>
   </section>
 </main>
-<script src="assets/js/data.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/data.js?v=a61a6669"></script>
+<script src="assets/js/app.js?v=7d186008"></script>
 <script>
 document.querySelectorAll("[data-c]").forEach(el => { const k = el.dataset.c, v = PP_CONFIG[k]; if (v != null) el.textContent = (k === "freeShippingAbove" || k === "shippingFee") ? PP_money(v) : v; });
-document.querySelectorAll("[data-href]").forEach(el => { const k = el.dataset.href; el.href = k === "whatsapp" ? "https://wa.me/" + PP_CONFIG.whatsapp : k === "email" ? "mailto:" + PP_CONFIG.email : "https://instagram.com/" + PP_CONFIG.instagram; });
+document.querySelectorAll("[data-href]").forEach(el => { const k = el.dataset.href; el.href = k === "whatsapp" ? "https://wa.me/" + PP_CONFIG.whatsapp : /email$/i.test(k) ? "mailto:" + PP_CONFIG[k] : "https://instagram.com/" + PP_CONFIG.instagram; });
 
 </script>
 </body>

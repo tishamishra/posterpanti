@@ -158,6 +158,7 @@
     <button class="icon-btn close" aria-label="Close menu">${I.close}</button>
     <a href="index.html"><img src="assets/img/logo.webp" alt="PosterPanti" style="height:40px;margin-bottom:18px"></a>
     ${navItems.map(n => `<a class="big" href="${n[0]}">${n[1]}</a>`).join("")}
+    <a class="big" href="track.html">Track order</a>
     <a class="big" href="contact.html">Contact</a>
     <div class="search" style="width:100%;margin-top:18px">${I.search}<input id="q2" type="search" placeholder="Search framed art..." aria-label="Search"></div>
   </div></div>`;
@@ -175,10 +176,10 @@
         <p><b>Art with personality. Gifts with a story.</b><br>Designed and printed in India — find something that feels like you.</p>
         <div class="socials"><a href="https://instagram.com/${C.instagram}" aria-label="Instagram">${I.insta}</a><a href="https://wa.me/${C.whatsapp}" aria-label="WhatsApp">${I.whatsapp}</a><a href="contact.html" aria-label="Contact">${I.mail}</a></div></div>
       <div><h4>Shop</h4><ul><li><a href="shop.html">All framed art</a></li><li><a href="shop.html#statement">Statement art</a></li><li><a href="shop.html#funny">Funny wall art</a></li><li><a href="shop.html#abstract">Abstract art</a></li><li><a href="shop.html#desi">Desi edit</a></li><li><a href="custom.html">Custom photo frames</a></li><li><a href="gifts.html">Gift guide</a></li></ul></div>
-      <div><h4>Need a hand?</h4><ul><li><a href="contact.html">Contact us</a></li><li><a href="about.html#faq">FAQs</a></li><li><a href="shipping.html">Shipping &amp; delivery</a></li><li><a href="returns.html">Returns, refunds &amp; cancellation</a></li><li><a href="cart.html">Your bag</a></li></ul></div>
+      <div><h4>Need a hand?</h4><ul><li><a href="contact.html">Contact us</a></li><li><a href="about.html#faq">FAQs</a></li><li><a href="track.html">Track your order</a></li><li><a href="shipping.html">Shipping &amp; delivery</a></li><li><a href="returns.html">Returns, refunds &amp; cancellation</a></li><li><a href="cart.html">Your bag</a></li></ul></div>
       <div><h4>The brand</h4><ul><li><a href="about.html">Our story</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="terms.html">Terms &amp; conditions</a></li><li><a href="https://instagram.com/${C.instagram}">Instagram @${C.instagram}</a></li></ul></div>
     </div>
-    <div class="bottom"><span>© ${new Date().getFullYear()} PosterPanti. All rights reserved.</span><span>India · English &nbsp;|&nbsp; <a href="#" id="toTop">Back to top ↑</a></span></div>
+    <div class="bottom"><span>© ${new Date().getFullYear()} ${esc(C.legalName || "PosterPanti")} · ${esc(C.address)}${C.gstin ? " · GSTIN " + esc(C.gstin) : ""}</span><span>India · English &nbsp;|&nbsp; <a href="#" id="toTop">Back to top ↑</a></span></div>
   </div><a href="index.html" class="wordmark" aria-label="PosterPanti home"><span class="wm-en" data-t="POSTER">POSTER</span><span class="wm-hi">पंती</span></a></footer>
   <div class="drawer" id="drawer" aria-hidden="true"><div class="scrim"></div><aside class="panel" role="dialog" aria-label="Your bag">
     <div class="dh"><h3>Your bag</h3><button class="icon-btn" id="drawerClose" aria-label="Close bag">${I.close}</button></div>
@@ -210,7 +211,14 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDrawer(); $("#mnav").classList.remove("open"); $("#sr").classList.remove("open"); } });
 
   // newsletter
-  $("#newsForm").addEventListener("submit", e => { e.preventDefault(); e.target.reset(); window.PP_TOAST("You're on the list! ✨"); });
+  $("#newsForm").addEventListener("submit", async e => {
+    e.preventDefault(); const f = e.target, email = f.querySelector("input").value.trim();
+    if (!C.subscribeApi) { window.PP_TOAST("Newsletter sign-up opens soon — follow us on Instagram meanwhile."); return; }
+    try {
+      const r = await fetch(C.subscribeApi, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+      if (r.ok) { f.reset(); window.PP_TOAST("You're on the list! ✨"); } else window.PP_TOAST(r.status === 400 ? "Please check that email address." : "Couldn't sign you up right now. Try again later.");
+    } catch (_) { window.PP_TOAST("Couldn't sign you up right now. Try again later."); }
+  });
   $("#toTop").addEventListener("click", e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); });
 
   /* ---------- search ---------- */

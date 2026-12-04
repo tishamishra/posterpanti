@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track Your Order — PosterPanti</title>
+<meta name="description" content="Track your PosterPanti order — enter your order ID and mobile number to see where your framed art is.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0046E8">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
+<link rel="stylesheet" href="assets/css/style.css?v=2524c968">
+</head>
+<body data-page="track">
+<main>
+  <section class="phero" style="--c:var(--lime);--t:var(--ink)">
+    <div class="wrap">
+      <div class="crumbs"><a href="index.html">Home</a> / Track order</div>
+      <h1 class="display">Where's my art?</h1>
+      <p>Enter your order ID and the mobile number you ordered with. You'll find the order ID in your WhatsApp order message.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap about-grid" style="align-items:start">
+      <div>
+        <form class="panelbox" id="tform" novalidate>
+          <h3>Track your order</h3>
+          <div class="form-grid">
+            <div class="field full"><label for="oid">Order ID</label><input class="input" id="oid" placeholder="e.g. PP241124-7K3F" autocomplete="off" autocapitalize="characters" maxlength="20"></div>
+            <div class="field full"><label for="ph">Mobile number</label><input class="input" id="ph" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit number used on the order"></div>
+          </div>
+          <p id="terr" style="color:#b4301b;font-weight:600;display:none"></p>
+          <button class="btn btn-blue" id="tgo">Track order</button>
+        </form>
+        <div id="recent" style="margin-top:14px"></div>
+        <div id="result" style="margin-top:20px" aria-live="polite"></div>
+      </div>
+
+      <div>
+        <div class="panelbox" style="box-shadow:none">
+          <h3>Got a courier tracking number?</h3>
+          <p style="margin:0 0 12px;color:var(--muted)">If we've sent you an AWB / tracking number, you can track it directly with the courier.</p>
+          <div class="form-grid">
+            <div class="field"><label for="cr">Courier</label><select class="input" id="cr"></select></div>
+            <div class="field"><label for="awb">Tracking number (AWB)</label><input class="input" id="awb" autocomplete="off" placeholder="Tracking number"></div>
+          </div>
+          <button class="btn btn-outline btn-sm" id="cgo" type="button">Track with courier</button>
+        </div>
+        <div class="panelbox" style="box-shadow:none">
+          <h3>Need a hand?</h3>
+          <p style="margin:0 0 12px;color:var(--muted)">Can't find your order ID or something looks off? Message us with your name and mobile number.</p>
+          <a class="btn btn-outline btn-sm" id="waHelp" href="contact.html">Ask on WhatsApp</a>
+          <p style="margin:12px 0 0;font-size:14px;color:var(--muted)">Dispatch and delivery times are in our <a href="shipping.html" style="text-decoration:underline">shipping policy</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/js/data.js?v=a61a6669"></script>
+<script src="assets/js/app.js?v=7d186008"></script>
+<script>
+(function(){
+  const $ = s => document.querySelector(s), C = PP_CONFIG, esc = PP_esc;
+  const STAGES = [
+    ["placed", "Order placed", "We've got your order."],
+    ["confirmed", "Confirmed", "Payment / details confirmed."],
+    ["printing", "Printing & framing", "Your art is being printed and framed."],
+    ["dispatched", "Dispatched", "Handed to the courier."],
+    ["delivered", "Delivered", "Reached you. Hang it up!"]
+  ];
+  const COURIERS = [
+    ["delhivery", "Delhivery", a => "https://www.delhivery.com/track/package/" + encodeURIComponent(a)],
+    ["shiprocket", "Shiprocket", a => "https://shiprocket.co/tracking/" + encodeURIComponent(a)],
+    ["other", "Other courier / not sure", a => "https://t.17track.net/en#nums=" + encodeURIComponent(a)]
+  ];
+  $("#cr").innerHTML = COURIERS.map(c => `<option value="${c[0]}">${c[1]}</option>`).join("");
+  $("#cgo").onclick = () => {
+    const a = $("#awb").value.trim(); if (!a) { $("#awb").focus(); return; }
+    window.open(COURIERS.find(c => c[0] === $("#cr").value)[2](a), "_blank", "noopener");
+  };
+
+  const q = new URLSearchParams(location.search);
+  if (q.get("order")) $("#oid").value = q.get("order").toUpperCase();
+  if (q.get("phone")) $("#ph").value = q.get("phone").replace(/\D/g, "").slice(-10);
+
+  // orders placed from this browser (saved by the checkout page)
+  const recent = PP_store.get("pp_orders", []);
+  if (recent.length) {
+    $("#recent").innerHTML = `<small style="color:var(--muted)">Your recent orders on this device:</small><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">` +
+      recent.slice(0, 5).map(o => `<button type="button" class="btn btn-outline btn-sm" data-o="${esc(o.id)}" data-p="${esc(o.phone)}">${esc(o.id)}</button>`).join("") + `</div>`;
+    $("#recent").addEventListener("click", e => {
+      const b = e.target.closest("[data-o]"); if (!b) return;
+      $("#oid").value = b.dataset.o; $("#ph").value = b.dataset.p; $("#tform").requestSubmit();
+    });
+  }
+
+  function whatsappHelp(id, phone) {
+    const msg = `Hi PosterPanti! I'd like an update on my order.${id ? "\nOrder ID: " + id : ""}${phone ? "\nMobile: " + phone : ""}`;
+    return `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(msg)}`;
+  }
+  $("#waHelp").href = whatsappHelp("", "");
+
+  function fmt(t) { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); }
+
+  function showOrder(o) {
+    const idx = Math.max(0, STAGES.findIndex(s => s[0] === o.status));
+    const cancelled = o.status === "cancelled";
+    const steps = STAGES.map((s, i) => `<li class="${i < idx ? "done" : i === idx ? "now" : ""}"><b>${s[1]}</b><span>${s[2]}</span></li>`).join("");
+    const events = (o.events || []).map(e => `<li><b>${esc(e.text)}</b><span>${esc(fmt(e.time))}</span></li>`).join("");
+    const trackUrl = o.trackUrl || (o.awb ? COURIERS.find(c => c[1].toLowerCase() === String(o.courier || "").toLowerCase())?.[2](o.awb) : "");
+    $("#result").innerHTML = `<div class="panelbox" style="box-shadow:none">
+      <h3>Order ${esc(o.id)}</h3>
+      ${cancelled ? `<div class="notice"><b>This order was cancelled.</b> Refunds are explained in our <a href="returns.html" style="text-decoration:underline">returns policy</a>.</div>` : `<ol class="tl">${steps}</ol>`}
+      ${o.eta && !cancelled ? `<p style="margin:14px 0 0"><b>Expected delivery:</b> ${esc(o.eta)}</p>` : ""}
+      ${o.awb ? `<p style="margin:10px 0 0"><b>${esc(o.courier || "Courier")}</b> · Tracking no. <b>${esc(o.awb)}</b> ${trackUrl ? `<a class="btn btn-blue btn-sm" style="margin-left:6px" href="${esc(trackUrl)}" target="_blank" rel="noopener">Live courier tracking</a>` : ""}</p>` : ""}
+      ${events ? `<ul class="tl-events">${events}</ul>` : ""}
+    </div>`;
+  }
+
+  function showFallback(id, phone, why) {
+    $("#result").innerHTML = `<div class="notice"><b>${why}</b><br>Message us on WhatsApp with your order ID and we'll send you the latest status.<br><br>
+      <a class="btn btn-blue btn-sm" href="${whatsappHelp(id, phone)}" target="_blank" rel="noopener">${PP_ICONS.whatsapp.replace("<svg", '<svg width="18" height="18"')} Ask on WhatsApp</a></div>`;
+  }
+
+  $("#tform").addEventListener("submit", async e => {
+    e.preventDefault();
+    const id = $("#oid").value.trim().toUpperCase(), phone = $("#ph").value.replace(/\D/g, "");
+    const err = [];
+    if (!/^PP[0-9A-Z-]{4,}$/.test(id)) err.push("a valid order ID (starts with PP)");
+    if (!/^[6-9]\d{9}$/.test(phone)) err.push("the 10-digit mobile number on the order");
+    $("#terr").style.display = err.length ? "block" : "none";
+    if (err.length) { $("#terr").textContent = "Please enter " + err.join(" and ") + "."; return; }
+
+    if (!C.trackApi) { showFallback(id, phone, "Live order tracking is coming soon."); return; }   // no backend connected yet
+    $("#tgo").disabled = true; $("#result").innerHTML = `<p style="color:var(--muted)">Looking up your order…</p>`;
+    try {
+      const r = await fetch(C.trackApi + "?order=" + encodeURIComponent(id) + "&phone=" + encodeURIComponent(phone), { headers: { Accept: "application/json" } });
+      const j = await r.json();
+      if (r.ok && j.ok) showOrder(j.order);
+      else if (j.error === "unpaid") showFallback(id, phone, "We haven't received the online payment for this order yet. If money was deducted, it is confirmed within a few minutes — or refunded to you automatically by your bank.");
+      else showFallback(id, phone, "We couldn't find an order with those details.");
+    } catch (_) {
+      showFallback(id, phone, "Tracking is unavailable right now.");
+    } finally { $("#tgo").disabled = false; }
+  });
+  if (q.get("order") && q.get("phone")) $("#tform").requestSubmit();
+})();
+</script>
+</body>
+</html>

@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
+<link rel="stylesheet" href="assets/css/style.css?v=2524c968">
 </head>
 <body data-page="cart">
 <main class="wrap">
@@ -16,15 +16,20 @@
   <h1 class="display" style="font-size:clamp(48px,6vw,88px);margin-top:10px">Your bag.</h1>
   <div id="cartWrap"></div>
 </main>
-<script src="assets/js/data.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/data.js?v=a61a6669"></script>
+<script src="assets/js/app.js?v=7d186008"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s), money = PP_money, C = PP_CONFIG, esc = PP_esc, I = PP_ICONS;
   const saved = PP_store.get("pp_addr", {});
   const STATES = ["Andaman & Nicobar","Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chandigarh","Chhattisgarh","Dadra & Nagar Haveli and Daman & Diu","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu & Kashmir","Jharkhand","Karnataka","Kerala","Ladakh","Lakshadweep","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Puducherry","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"];
 
+  let paidHTML = "";   // shown after a successful online payment (the bag is emptied then)
+  let PAY = { enabled: false, mode: "" };
+  const payReady = C.payApi ? fetch(C.payApi + "/config").then(r => r.json()).then(j => { if (j.ok) PAY = j; }).catch(() => {}) : Promise.resolve();
+
   function render(){
+    if (paidHTML) { $("#cartWrap").innerHTML = paidHTML; return; }
     const items = PP_CART.items();
     if (!items.length) {
       $("#cartWrap").innerHTML = `<div class="empty" style="margin:30px 0 90px"><div style="width:70px;margin:0 auto 10px;color:#bbb">${I.frame}</div><b style="font-size:22px">Your wall is waiting.</b><p style="color:var(--muted)">Nothing in your bag yet.</p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn btn-blue" href="shop.html">Shop framed art</a><a class="btn btn-outline" href="custom.html">Make it personal</a></div></div>`;
@@ -48,7 +53,7 @@
               <div class="field full"><label for="note">Gift note / instructions (optional)</label><textarea class="input" id="note" maxlength="300" placeholder="Happy birthday Riya! Love, Ankit"></textarea></div>
             </div>
             <h2 class="display" style="font-size:40px;margin:22px 0 14px">Payment</h2>
-            <label class="pay-opt"><input type="radio" name="pay" value="upi" checked><div><b>UPI / Cards / Netbanking</b><span>Pay securely online. (Payment gateway to be connected.)</span></div></label>
+            <label class="pay-opt"><input type="radio" name="pay" value="upi" checked><div><b>UPI / Cards / Netbanking</b><span id="payNote">Pay securely online with Razorpay — UPI, cards, netbanking and wallets.</span></div></label>
             <label class="pay-opt"><input type="radio" name="pay" value="cod"><div><b>Cash on delivery</b><span>Pay when it arrives. Not available for custom photo frames.</span></div></label>
             <label class="pay-opt"><input type="radio" name="pay" value="wa"><div><b>Order on WhatsApp</b><span>Send your order to us on WhatsApp and pay by UPI there.</span></div></label>
             <p id="err" style="color:#b4301b;font-weight:600;display:none"></p>
@@ -59,18 +64,76 @@
         <aside class="summary" id="summary"></aside></div>`;
       bindForm();
     }
+    const btnLabel = () => { const b = $("#place"); if (b && !b.disabled) b.textContent = document.querySelector('input[name="pay"]:checked').value === "upi" && PAY.enabled ? "Pay now" : "Place order"; };
+    payReady.then(btnLabel); $("#checkout").onchange = btnLabel;
     $("#lines").innerHTML = items.map(PP_CART.lineHTML).join("");
     $("#summary").innerHTML = `<h3 style="margin:0 0 12px;font-size:20px">Order summary</h3>
       <div class="row"><span>Subtotal (${PP_CART.count()} item${PP_CART.count() > 1 ? "s" : ""})</span><span>${money(sub)}</span></div>
       <div class="row"><span>Shipping</span><span>${ship ? money(ship) : "Free"}</span></div>
       ${ship ? `<div class="ship-meter" style="margin:6px 0">Add <b>${money(C.freeShippingAbove - sub)}</b> more for free shipping<div class="bar"><i style="width:${sub / C.freeShippingAbove * 100}%"></i></div></div>` : ""}
       <div class="row total"><span>Total</span><span>${money(sub + ship)}</span></div>
-      <div class="field" style="margin-top:14px"><label for="code">Coupon code</label><div style="display:flex;gap:8px"><input class="input" id="code" placeholder="PANTI10"><button type="button" class="btn btn-ink btn-sm" id="apply">Apply</button></div><small id="codeMsg" style="color:var(--muted)"></small></div>
       <p style="font-size:13px;color:var(--muted);margin:10px 0 0">All prices in ₹ and include all taxes. Custom frames are checked by our team before printing. By placing an order you agree to our <a href="terms.html" style="text-decoration:underline">Terms</a> and <a href="returns.html" style="text-decoration:underline">Returns policy</a>.</p>`;
-    $("#apply").onclick = () => { $("#codeMsg").textContent = $("#code").value.trim() ? "This code isn't active right now." : "Enter a code first."; };
     const hasCustom = items.some(i => i.custom), cod = document.querySelector('input[value="cod"]');
     cod.disabled = hasCustom; cod.closest(".pay-opt").style.opacity = hasCustom ? .5 : 1;
     if (hasCustom && cod.checked) document.querySelector('input[value="upi"]').checked = true;
+    payReady.then(() => {
+      const n = $("#payNote"); if (!n) return;
+      n.innerHTML = !PAY.enabled ? "Online payment is coming soon — for now we'll send you a UPI link on WhatsApp."
+        : "Pay securely with Razorpay — UPI, cards, netbanking and wallets." + (PAY.mode === "test" ? ' <b style="color:#b4301b">TEST MODE — no real money is charged.</b>' : "");
+    });
+  }
+
+  function loadRazorpay(){
+    if (window.Razorpay) return Promise.resolve();
+    return new Promise((ok, fail) => { const s = document.createElement("script"); s.src = "https://checkout.razorpay.com/v1/checkout.js"; s.onload = ok; s.onerror = fail; document.head.append(s); });
+  }
+  const cartLines = items => items.map(i => ({ id: i.id, size: i.size, finish: i.finish, variant: i.variant ? i.variant.id : "", qty: i.qty, price: i.price,
+    name: i.name, ...(i.custom ? { custom: { heading: i.custom.heading, photos: i.custom.photos, theme: i.custom.theme } } : {}) }));
+  const PAY_ERR = {
+    cart_changed: "Something in your bag has changed or is no longer available. Please remove it and add it again.",
+    invalid: "Please check your delivery details.", rate_limited: "Too many attempts. Please wait a few minutes and try again.",
+    gateway: "The payment service didn't respond. Please try again in a minute."
+  };
+
+  function showPaid(id, phone, total, hasCustom, confirmed){
+    PP_store.set("pp_orders", [{ id, phone, at: Date.now() }].concat(PP_store.get("pp_orders", []).filter(o => o.id !== id)).slice(0, 10));
+    const wa = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(`Hi PosterPanti! I've paid for order ${id}. Sending my photos for the custom frame.`)}`;
+    paidHTML = `<div class="panelbox" style="max-width:640px;margin:20px 0 90px">
+      <h2 class="display" style="font-size:44px;margin:0 0 10px">${confirmed ? "Payment received! 🎉" : "Payment done — confirming…"}</h2>
+      <p style="font-size:18px">Your order ID is <b>${esc(id)}</b>${total ? ` · ${money(total)} paid` : ""}.</p>
+      <p style="color:var(--muted)">${confirmed ? "We've started on it. We'll message you on WhatsApp when it's dispatched." : "Razorpay has your payment and we're confirming it — this usually takes a minute. You don't need to pay again."}</p>
+      ${hasCustom ? `<div class="notice" style="margin:14px 0"><b>One more step for your custom frame:</b> send us your photos on WhatsApp with your order ID so we can print them in full quality.<br><br><a class="btn btn-blue btn-sm" href="${wa}" target="_blank" rel="noopener">${I.whatsapp.replace("<svg",'<svg width="18" height="18"')} Send photos on WhatsApp</a></div>` : ""}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn btn-blue" href="track.html?order=${encodeURIComponent(id)}&phone=${encodeURIComponent(phone)}">Track your order</a><a class="btn btn-outline" href="shop.html">Keep shopping</a></div></div>`;
+    const h1 = document.querySelector("h1"); if (h1) h1.textContent = "Thank you.";
+    PP_CART.clear();   // fires cart:change → render() shows paidHTML
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function payOnline(d, items, btn){
+    const fail = m => { $("#err").textContent = m; $("#err").style.display = "block"; btn.disabled = false; btn.textContent = "Pay now"; };
+    btn.disabled = true; btn.textContent = "Opening secure payment…"; $("#done").innerHTML = "";
+    let j;
+    try {
+      await loadRazorpay();
+      const r = await fetch(C.payApi + "/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...d, items: cartLines(items) }) });
+      j = await r.json();
+      if (!r.ok || !j.ok) return fail(PAY_ERR[j.error] || "We couldn't start the payment. Please try again, or choose WhatsApp below.");
+    } catch (_) { return fail("We couldn't reach the payment service. Check your internet and try again."); }
+    const hasCustom = items.some(i => i.custom);
+    const rz = new Razorpay({
+      key: j.key, order_id: j.rzpOrderId, amount: j.amount, currency: j.currency, name: j.name, description: "Order " + j.id,
+      image: j.image || undefined, prefill: j.prefill, notes: { order_id: j.id }, theme: { color: "#0046E8" },
+      handler: async resp => {
+        btn.textContent = "Confirming payment…";
+        let ok = false;
+        try { const r = await fetch(C.payApi + "/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(resp) }); ok = (await r.json()).ok; } catch (_) {}
+        showPaid(j.id, d.phone, j.total, hasCustom, ok);
+      },
+      modal: { ondismiss: () => { if (!paidHTML) fail("Payment was cancelled. Your bag is saved — tap Pay now to try again."); } }
+    });
+    rz.on("payment.failed", resp => { $("#err").textContent = "Payment failed: " + ((resp.error && resp.error.description) || "please try another method") + ". You can try again."; $("#err").style.display = "block"; });
+    rz.open();
   }
 
   function bindForm(){
@@ -80,6 +143,7 @@
       const v = k => $("#" + k).value.trim(), errs = [];
       if (!v("name")) errs.push("your name");
       if (!/^[6-9]\d{9}$/.test(v("phone"))) errs.push("a valid 10-digit mobile number");
+      if (v("email") && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v("email"))) errs.push("a valid email (or leave it empty)");
       if (!v("addr")) errs.push("your address");
       if (!/^\d{6}$/.test(v("pin"))) errs.push("a 6-digit pincode");
       if (!v("city")) errs.push("your city");
@@ -88,12 +152,23 @@
       $("#err").style.display = "none";
       PP_store.set("pp_addr", Object.fromEntries(["name","phone","email","addr","pin","city","state"].map(k => [k, v(k)])));
       const pay = document.querySelector('input[name="pay"]:checked').value, items = PP_CART.items();
+      if (pay === "upi" && PAY.enabled) {
+        return payOnline(Object.fromEntries(["name","phone","email","addr","pin","city","state","note"].map(k => [k, v(k)])), items, $("#place"));
+      }
       const total = PP_CART.subtotal() + PP_CART.shipping();
-      const msg = `Hi PosterPanti! I'd like to order:\n` + items.map(i => `• ${i.name} (${PP_CART.variantText(i)}) × ${i.qty} — ${money(i.price * i.qty)}${i.custom ? `\n   Message: "${i.custom.heading}"` : ""}`).join("\n") +
+      const orderId = "PP" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Array.from(crypto.getRandomValues(new Uint8Array(4)), b => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[b % 31]).join("");
+      PP_store.set("pp_orders", [{ id: orderId, phone: v("phone"), at: Date.now() }].concat(PP_store.get("pp_orders", [])).slice(0, 10));
+      const msg = `Hi PosterPanti! I'd like to order (Order ID: ${orderId}):\n` + items.map(i => `• ${i.name} (${PP_CART.variantText(i)}) × ${i.qty} — ${money(i.price * i.qty)}${i.custom ? `\n   Message: "${i.custom.heading}"` : ""}`).join("\n") +
         `\nTotal: ${money(total)}\n\nDeliver to: ${v("name")}, ${v("phone")}\n${v("addr")}, ${v("city")}, ${v("state")} - ${v("pin")}` + (v("note") ? `\nNote: ${v("note")}` : "");
       const wa = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(msg)}`;
+      if (C.orderApi) {   // save the order so the customer can track it; never blocks the WhatsApp step
+        fetch(C.orderApi, { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+          body: JSON.stringify({ id: orderId, name: v("name"), phone: v("phone"), email: v("email"), addr: v("addr"), city: v("city"), state: v("state"), pin: v("pin"),
+            total, pay, note: v("note"), items: cartLines(items) })
+        }).catch(() => {});
+      }
       if (pay === "wa" || pay === "cod") {
-        $("#done").innerHTML = `<div class="notice"><b>Almost done!</b> Your order message is ready — tap below to send it on WhatsApp and we'll confirm it there.<br><br><a class="btn btn-blue btn-sm" href="${wa}" target="_blank" rel="noopener">${I.whatsapp.replace("<svg",'<svg width="18" height="18"')} Send order on WhatsApp</a></div>`;
+        $("#done").innerHTML = `<div class="notice"><b>Almost done!</b> Your order ID is <b>${orderId}</b> — <a href="track.html?order=${orderId}&phone=${v("phone")}" style="text-decoration:underline">track it here</a> any time. Your order message is ready — tap below to send it on WhatsApp and we'll confirm it there.<br><br><a class="btn btn-blue btn-sm" href="${wa}" target="_blank" rel="noopener">${I.whatsapp.replace("<svg",'<svg width="18" height="18"')} Send order on WhatsApp</a></div>`;
       } else {
         $("#done").innerHTML = `<div class="notice"><b>Online payment isn't connected yet.</b> Until it is, please send your order on WhatsApp and pay by UPI there.<br><br><a class="btn btn-blue btn-sm" href="${wa}" target="_blank" rel="noopener">Send order on WhatsApp</a></div>`;
       }

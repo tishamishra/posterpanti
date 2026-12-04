@@ -53,6 +53,15 @@ error_page 404 /404.html;
 ```
 Live hone ke baad Google Search Console mein `https://posterpanti.com/sitemap.xml` submit karo.
 
+## Order tracking (`track.html`)
+Page is built; it is `noindex` and linked from the footer, mobile menu and shipping policy.
+- Checkout (`cart.html`) now makes an order ID like `PP261124-7K3F`, puts it in the WhatsApp message and remembers it on the customer's device.
+- Backend is built: /root/posterpanty-api (see its README). `PP_CONFIG.trackApi` empty: the page validates ID + phone, then sends the customer to WhatsApp with a prefilled message. A "Track with courier" box (Delhivery / Shiprocket / 17track) works with any AWB.
+- `PP_CONFIG.trackApi` set: page calls `GET <trackApi>?order=<id>&phone=<10 digits>` and expects
+  `{ ok:true, order:{ id, status, eta, courier, awb, trackUrl, events:[{time,text}] } }`
+  where `status` is `placed | confirmed | printing | dispatched | delivered | cancelled`; or `{ ok:false }` (HTTP 404) when not found.
+- Backend: Node + SQLite + pm2 `posterpanti-api`, nginx `/api/` proxy. `POST /api/orders` saves the order at checkout, `GET /api/track` serves this page; status/courier/AWB are set with `node cli.js set ...` in /root/posterpanty-api.
+
 ## Abhi baaki hai (backend)
 - Online payment (Razorpay) — abhi checkout WhatsApp pe order bhejta hai
 - Custom frame ke photos server pe upload — abhi photos sirf customer ke browser mein rehte hain

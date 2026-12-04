@@ -45,7 +45,7 @@ for (const p of PP_PRODUCTS) {
   } : null;
   const ld = [main || {
     "@context": "https://schema.org", "@type": "Product", name: p.name, sku: p.id, description: p.desc,
-    image: [img], category: cat.name, brand: { "@type": "Brand", name: "PosterPanti" },
+    countryOfOrigin: "IN", image: [img, ...(p.gallery || []).map(g => `${SITE}/${g}`)], category: cat.name, brand: { "@type": "Brand", name: "PosterPanti" },
     size: `${size.label} (${size.dims})`, material: "Framed print",
     offers: offer(url)
   }, {
@@ -66,7 +66,7 @@ for (const p of PP_PRODUCTS) {
         ${V ? `<p><b>Available in ${V.length} colours:</b> ${V.map(v => esc(v.label)).join(", ")}</p>` : ""}
         <div class="fixed-opts"><div><small>Size</small><b>${size.label} · ${esc(size.dims)}</b></div><div><small>Frame</small><b>${p.custom ? "Your photos &amp; words" : esc(fins.map(f => f.label).join(" / "))}</b></div></div>
         ${p.custom ? `<a class="btn btn-blue btn-block" href="custom.html#${p.custom}">Personalise this frame</a>` : `<a class="btn btn-blue btn-block" href="cart.html">Add to bag</a>`}
-        <details class="acc" open><summary>Details</summary><ul><li>A4 artwork (21 × 29.7 cm), delivered in a frame</li><li>Hang it on a wall or stand it on a shelf or desk</li><li>Designed in India by PosterPanti</li></ul></details>
+        <details class="acc" open><summary>Details</summary><ul><li>A4 artwork (21 × 29.7 cm), delivered in a frame</li><li>Hang it on a wall or stand it on a shelf or desk</li><li>Designed in India by PosterPanti</li><li>Country of origin: India</li><li>Sold by ${esc(C.legalName || "PosterPanti")}, ${esc(C.address)}</li></ul></details>
       </div>`;
   const head = `<!DOCTYPE html>
 <html lang="en">
@@ -96,7 +96,7 @@ for (const p of PP_PRODUCTS) {
 `;
   const body = template.replace("{{PDP}}", pdp).replace("{{CRUMBS}}", crumbs);
   fs.writeFileSync(path.join(ROOT, "art", p.id + ".html"),
-    head + body + `<script src="assets/js/data.js"></script>\n<script src="assets/js/app.js"></script>\n<script src="assets/js/product.js"></script>\n</body>\n</html>\n`);
+    head + body + `<script src="assets/js/data.js"></script>\n<script src="assets/js/app.js"></script>\n<script src="assets/js/product.js"></script>\n<script src="assets/js/reviews.js"></script>\n</body>\n</html>\n`);
 }
 
 // canonical + social tags on main pages
@@ -116,6 +116,19 @@ for (const f of MAIN) {
   fs.writeFileSync(fp, h);
 }
 
+// bake contact details into the static HTML (crawlers / payment-gateway reviewers see real values without JS)
+const fmtC = (k, v) => (k === "freeShippingAbove" || k === "shippingFee") ? money(v) : String(v);
+for (const f of [...MAIN, "track.html"]) {
+  const fp = path.join(ROOT, f); let h = fs.readFileSync(fp, "utf8");
+  h = h.replace(/(<span data-c="(\w+)">)[^<]*(<\/span>)/g, (m, a, k, z) => C[k] != null ? a + esc(fmtC(k, C[k])) + z : m);
+  h = h.replace(/(<a [^>]*data-href="(\w+)"[^>]*href=")[^"]*(")/g, (m, a, k, z) => a + esc(k === "whatsapp" ? "https://wa.me/" + C.whatsapp : /email$/i.test(k) ? "mailto:" + C[k] : "https://instagram.com/" + C.instagram) + z);
+  fs.writeFileSync(fp, h);
+}
+const warn = [];
+if (/X/i.test(C.whatsapp)) warn.push("whatsapp"); if (/X/i.test(C.phone)) warn.push("phone"); if (/X/i.test(C.grievancePhone || "X")) warn.push("grievancePhone");
+if (!C.grievanceName) warn.push("grievanceName"); if (!/\d{6}/.test(C.address)) warn.push("address (no pincode)");
+if (warn.length) console.warn("⚠ PLACEHOLDER business details in data.js (payment gateways will reject the site): " + warn.join(", "));
+
 // sitemap + robots
 const urls = [[SITE + "/", "1.0"], ...MAIN.slice(1).map(f => [`${SITE}/${f}`, ["shop.html", "custom.html", "gifts.html"].includes(f) ? "0.9" : "0.4"]),
   ...PP_PRODUCTS.map(p => [`${SITE}/art/${p.id}.html`, "0.8"])];
@@ -132,4 +145,15 @@ Disallow: /tools/
 
 Sitemap: ${SITE}/sitemap.xml
 `);
+// cache-busting: every local CSS/JS link gets ?v=<content hash>, so browsers / Cloudflare never mix old JS with new pages
+import("node:crypto").then(({ createHash }) => {
+  const ver = {};
+  const v = f => ver[f] ??= createHash("sha1").update(fs.readFileSync(path.join(ROOT, f))).digest("hex").slice(0, 8);
+  const pages = [...fs.readdirSync(ROOT).filter(f => f.endsWith(".html")), ...fs.readdirSync(path.join(ROOT, "art")).filter(f => f.endsWith(".html")).map(f => "art/" + f)];
+  for (const f of pages) {
+    const fp = path.join(ROOT, f), h = fs.readFileSync(fp, "utf8");
+    const n = h.replace(/((?:\.\.\/)?)(assets\/(?:js|css)\/[\w.-]+\.(?:js|css))(?:\?v=[0-9a-f]*)?"/g, (m, up, a) => fs.existsSync(path.join(ROOT, a)) ? `${up}${a}?v=${v(a)}"` : m);
+    if (n !== h) fs.writeFileSync(fp, n);
+  }
+});
 console.log(`Built ${PP_PRODUCTS.length} product pages, sitemap (${urls.length} URLs), robots.txt`);

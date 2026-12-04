@@ -26,7 +26,7 @@
     $("#crumbs").innerHTML = `<a href="index.html">Home</a> / <a href="shop.html#${c.id}">${esc(c.name)}</a> / ${esc(p.name)}`;
     const fins = PP_AV_FIN;
     let fin = fins[0].id, qty = 1, view = "main";
-    const V = p.variants || null;
+    const V = p.variants || null, G = p.gallery || [];
     const pickV = () => V ? (V.find(v => v.id === location.hash.slice(1)) || V[0]) : null;
     let variant = pickV();
     const curImg = () => variant ? variant.img : p.img;
@@ -37,7 +37,7 @@
 
     $("#pdp").innerHTML = `
       <div class="gallery">
-        <div class="thumbs" id="thumbs">${V ? V.map(v => `<button data-vt="${v.id}" aria-label="${esc(v.label)}"><img src="${v.img}" alt=""></button>`).join("") : `<button class="on" data-v="main" aria-label="Product photo"><img src="${p.img}" alt=""></button>`}<button data-v="scale" aria-label="Size view" style="background:#F6E7B9;display:grid;place-items:center;font-family:Anton;font-size:13px;line-height:1.1">SIZE<br>VIEW</button></div>
+        <div class="thumbs" id="thumbs">${V ? V.map(v => `<button data-vt="${v.id}" aria-label="${esc(v.label)}"><img src="${v.img}" alt=""></button>`).join("") : `<button class="on" data-v="main" aria-label="Product photo"><img src="${p.img}" alt=""></button>` + G.map((g, i) => `<button data-v="g${i}" aria-label="Room view ${i + 1}"><img src="${g}" alt="" loading="lazy"></button>`).join("")}<button data-v="scale" aria-label="Size view" style="background:#F6E7B9;display:grid;place-items:center;font-family:Anton;font-size:13px;line-height:1.1">SIZE<br>VIEW</button></div>
         <div class="main-img" id="mainImg"></div>
       </div>
       <div class="pinfo">
@@ -58,7 +58,9 @@
           <li>A4 artwork (21 × 29.7 cm), delivered in a frame</li>
           <li>${esc(fins.map(f => f.label).join(" / "))}</li>
           <li>Hang it on a wall or stand it on a shelf or desk</li>
-          <li>Designed in India by PosterPanti</li></ul></details>
+          <li>Designed in India by PosterPanti</li>
+          <li>Country of origin: India</li>
+          <li>Sold by ${esc(C.legalName || "PosterPanti")}, ${esc(C.address)}</li></ul></details>
         <details class="acc"><summary>Shipping</summary><p>Dispatched in 2–4 working days; delivery across India usually takes 3–7 days after that. Free shipping on orders above ${money(C.freeShippingAbove)}, otherwise ${money(C.shippingFee)}. <a href="shipping.html" style="text-decoration:underline">Shipping policy</a></p></details>
         <details class="acc"><summary>Returns &amp; damage</summary><p>Arrived damaged? Message us within 48 hours of delivery with photos and we'll replace it or refund you. <a href="returns.html" style="text-decoration:underline">Returns &amp; refunds policy</a></p></details>
       </div>`;
@@ -66,7 +68,8 @@
     const upd = () => {
       $("#price").textContent = money(PP_price(p) * (p.custom ? 1 : qty));
       if ($("#fins")) { document.querySelectorAll("#fins .opt-btn").forEach(b => b.classList.toggle("on", b.dataset.f === fin)); $("#finTxt").textContent = fins.find(f => f.id === fin).label; }
-      $("#mainImg").innerHTML = view === "main" ? `<img src="${curImg()}" alt="${esc(p.name)}${variant ? " in " + esc(variant.label) : ""} — A4 framed art">` : scaleSVG(curImg());
+      const gi = /^g(\d+)$/.test(view) ? +view.slice(1) : -1;
+      $("#mainImg").innerHTML = view === "main" ? `<img src="${curImg()}" alt="${esc(p.name)}${variant ? " in " + esc(variant.label) : ""} — A4 framed art">` : gi >= 0 ? `<img src="${G[gi]}" alt="${esc(p.name)} — framed art on a wall, room view ${gi + 1}">` : scaleSVG(p.art || curImg());
       document.querySelectorAll(".thumbs button").forEach(b => b.classList.toggle("on", b.dataset.v === view || (view === "main" && variant && b.dataset.vt === variant.id)));
       if (V) { document.querySelectorAll("#vars .opt-btn").forEach(b => b.classList.toggle("on", b.dataset.v === variant.id)); $("#varTxt").textContent = variant.label; }
     };
@@ -80,6 +83,15 @@
       const t = e.target.closest("[data-vt]"); if (t) return setVariant(t.dataset.vt);
       const b = e.target.closest("[data-v]"); if (b) { view = b.dataset.v; upd(); }
     };
+    if (G.length && !V) { // swipe the main image on phones
+      let sx = null; const order = ["main", ...G.map((_, i) => "g" + i)];
+      $("#mainImg").addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+      $("#mainImg").addEventListener("touchend", e => {
+        if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
+        if (Math.abs(dx) < 40) return; const i = order.indexOf(view); if (i < 0) return;
+        view = order[(i + (dx < 0 ? 1 : -1) + order.length) % order.length]; upd();
+      }, { passive: true });
+    }
     if ($("#vars")) $("#vars").onclick = e => { const b = e.target.closest("[data-v]"); if (b) setVariant(b.dataset.v); };
     window.addEventListener("hashchange", () => { if (V) { const nv = pickV(); if (nv !== variant) { variant = nv; view = "main"; upd(); } } });
     if (!p.custom) {
@@ -103,9 +115,9 @@
     $("#addSet").onclick = () => pick.forEach(x => PP_CART.add({ id: x.id, name: x.name, img: x.img, size: SZ.id, finish: PP_AV_FIN[0].id, price: PP_price(x) }));
 
     // spots
-    $("#spot1").innerHTML = `<div class="shelf">${spotFrame(p.img, "38%")}<div class="plant"></div></div>`;
-    $("#spot2").innerHTML = `<div class="wallsolo">${spotFrame(p.img, "34%")}</div>`;
-    $("#spot3").innerHTML = `<div class="wall3">${pick.map(x => spotFrame(x.img, "24%")).join("")}</div>`;
+    $("#spot1").innerHTML = `<div class="shelf">${spotFrame(p.art || p.img, "38%")}<div class="plant"></div></div>`;
+    $("#spot2").innerHTML = `<div class="wallsolo">${spotFrame(p.art || p.img, "34%")}</div>`;
+    $("#spot3").innerHTML = `<div class="wall3">${pick.map(x => spotFrame(x.art || x.img, "24%")).join("")}</div>`;
 
     // product FAQ
     $("#pfaq").innerHTML = PP_FAQ.filter((f, i) => [0, 1, 4, 5].includes(i)).map((f, i) => `<details class="acc" ${i === 0 ? "open" : ""}><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join("");

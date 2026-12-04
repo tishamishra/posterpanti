@@ -13,8 +13,8 @@
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="preload" href="assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
+<link rel="stylesheet" href="assets/css/style.css?v=2524c968">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"PosterPanti","url":"https://posterpanti.com/","logo":"https://posterpanti.com/assets/img/logo.webp","sameAs":["https://instagram.com/posterpanti"]}</script>
 </head>
 <body data-page="home">
@@ -74,6 +74,14 @@
         <button class="chip on" data-t="">All prints</button><button class="chip" data-t="funny">Funny</button><button class="chip" data-t="desi">Desi vibes</button><button class="chip" data-t="abstract">Abstract</button><button class="chip" data-t="statement">Statement</button>
       </div>
       <div class="grid" id="fresh"></div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS (hidden until there are 3+ approved reviews) -->
+  <section class="section" id="testiSec" hidden style="background:var(--cream)">
+    <div class="wrap">
+      <div class="sec-head"><div><h2 class="display">Loved on real walls.</h2><p class="sec-sub">Words and photos from people who hung PosterPanti at home.</p></div></div>
+      <div id="testi"></div>
     </div>
   </section>
 
@@ -184,8 +192,9 @@
   </section>
 </main>
 
-<script src="assets/js/data.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/data.js?v=a61a6669"></script>
+<script src="assets/js/app.js?v=7d186008"></script>
+<script src="assets/js/reviews.js?v=61975286"></script>
 <script>
 (function(){
   const I = PP_ICONS;
@@ -198,7 +207,7 @@
   const fresh = ["bad-decisions-good-company","chai-break","social-battery-low","golden-hour","main-character-energy","another-year-of-us","good-people-good-chai","sunset-state-of-mind"];
   const freshEl = document.getElementById("fresh"), tabs = document.getElementById("freshTabs");
   const showFresh = t => {
-    const list = t ? PP_PRODUCTS.filter(p => t === "desi" ? p.tags.includes("desi") : p.cat === t).slice(0, 8) : fresh.map(PP_byId);
+    const list = t ? PP_PRODUCTS.filter(p => t === "desi" ? p.tags.includes("desi") : p.cat === t).slice(0, 8) : [...PP_PRODUCTS.filter(p => p.top).map(p => p.id), ...fresh].slice(0, 8).map(PP_byId);
     freshEl.innerHTML = list.map(PP_CARD).join("");
     tabs.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.t === t));
   };

@@ -657,3 +657,23 @@ textarea.input{resize:vertical;min-height:100px}
 .pincheck label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-bottom:8px}.pincheck label svg{width:20px;height:20px}
 .pincheck div{display:flex;gap:8px}.pincheck .input{flex:1;min-width:0}
 .pincheck p{margin:8px 0 0;font-size:14px}.pincheck p:empty{display:none}
+
+/* ---- account entry, offer, secure checkout ---- */
+.acct-dot{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#0a9a3c;border:2px solid #fff;display:none}
+.acct-link.in .acct-dot{display:block}
+.acct-grid{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:28px;align-items:start}
+.acct-grid .panelbox h3{margin-top:0}
+.acct-perks{background:var(--cream);border-radius:var(--r-lg);padding:24px}
+.acct-perks h3{margin:0 0 14px}
+.acct-perks div{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-top:1px dashed rgba(0,0,0,.12)}
+.acct-perks div:first-of-type{border-top:0}
+.acct-perks span{font-size:24px;line-height:1.2}
+.acct-perks p{margin:0;font-size:15px;color:var(--muted)}.acct-perks b{color:var(--ink)}
+.soon{display:inline-block;background:var(--yellow);color:var(--ink);font-weight:800;font-size:12px;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:4px 10px;margin-bottom:10px}
+.topbar .msgs span.offer{cursor:pointer;font-weight:600}.topbar .msgs span.offer b{background:#fff;color:var(--blue);border-radius:6px;padding:1px 6px;margin-left:2px}
+.offer-chip{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff6d6;border:1.5px dashed #c98a00;border-radius:12px;padding:9px 12px;margin:4px 0 14px;font-size:14px}
+.offer-chip[hidden]{display:none}
+.offer-chip button,.cp-offer button{font:inherit;font-weight:800;font-size:13px;border:2px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;padding:5px 14px;cursor:pointer;white-space:nowrap}
+.cp-offer{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff6d6;border:1.5px dashed #c98a00;border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.paysafe{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--muted);margin:14px 0 0}.paysafe svg{width:20px;height:20px;flex:none;color:#0a7a2f}.paysafe b{color:var(--ink)}
+@media (max-width:760px){.acct-grid{grid-template-columns:1fr}}

@@ -30,6 +30,7 @@ window.PP_CONFIG = {
   reviewApi: "/api/reviews",                // customer reviews (held for approval). Empty = reviews hidden
   orderApi: "/api/orders",                  // checkout saves each order here so it can be tracked. Empty = not saved
   photoApi: "/api/custom-photo",            // custom-frame photos upload here at print quality. Empty = customer sends them on WhatsApp
+  offerApi: "/api/offer",                   // the coupon you mark "Show on website" in Admin → Coupons. Empty = off
   accountApi: "/api/account",               // mobile-OTP login, My orders, saved addresses. Empty = no accounts
   codMax: 3000,                             // no cash on delivery above this order total (₹). 0 = no limit
   codMaxOpen: 2,                            // max undelivered COD orders per mobile number

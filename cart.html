@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
-<link rel="stylesheet" href="assets/css/style.css?v=7098e218">
+<link rel="stylesheet" href="assets/css/style.css?v=4baf802a">
 </head>
 <body data-page="cart">
 <main class="wrap">
@@ -16,8 +16,8 @@
   <h1 class="display" style="font-size:clamp(48px,6vw,88px);margin-top:10px">Your bag.</h1>
   <div id="cartWrap"></div>
 </main>
-<script src="assets/js/data.js?v=7a21da23"></script>
-<script src="assets/js/app.js?v=18644578"></script>
+<script src="assets/js/data.js?v=2a5bbed3"></script>
+<script src="assets/js/app.js?v=478b453b"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s), money = PP_money, C = PP_CONFIG, esc = PP_esc, I = PP_ICONS;
@@ -120,9 +120,10 @@
       ${ship && sub < C.freeShippingAbove ? `<div class="ship-meter" style="margin:6px 0">Add <b>${money(C.freeShippingAbove - sub)}</b> more for free shipping<div class="bar"><i style="width:${sub / C.freeShippingAbove * 100}%"></i></div></div>` : ""}
       <div class="row total"><span>Total</span><span>${money(total)}</span></div>
       <div class="coupon" id="cpBox">${cpa ? `<div class="cp-on"><span>🏷 <b>${esc(cpa.code)}</b> applied — ${esc(cpa.label)}${cpa.discount + cpa.shipSaved ? ` · you save <b>${money(cpa.discount + cpa.shipSaved)}</b>` : ""}</span><button type="button" id="cpX" aria-label="Remove coupon">Remove</button></div>`
-        : `<details ${cpCode ? "open" : ""}><summary>Have a coupon code?</summary><form id="cpF" novalidate><input class="input" id="cpIn" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code" value="${esc(cpCode)}"><button class="btn btn-ink btn-sm">${cpBusy ? "…" : "Apply"}</button></form>${cpRes && !cpRes.ok ? `<p class="cp-err">${cpMsg(cpRes)}</p>` : ""}</details>`}</div>
+        : `${window.PP_OFFER && !cpCode ? `<div class="cp-offer"><span>🏷 ${PP_OFFER_TEXT(PP_OFFER)} — code <b>${esc(PP_OFFER.code)}</b></span><button type="button" id="cpOffer">Apply</button></div>` : ""}<details ${cpCode ? "open" : ""}><summary>Have a coupon code?</summary><form id="cpF" novalidate><input class="input" id="cpIn" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code" value="${esc(cpCode)}"><button class="btn btn-ink btn-sm">${cpBusy ? "…" : "Apply"}</button></form>${cpRes && !cpRes.ok ? `<p class="cp-err">${cpMsg(cpRes)}</p>` : ""}</details>`}</div>
       <p style="font-size:13px;color:var(--muted);margin:10px 0 0">All prices in ₹ and include all taxes. Custom frames are checked by our team before printing. By placing an order you agree to our <a href="terms.html" style="text-decoration:underline">Terms</a> and <a href="returns.html" style="text-decoration:underline">Returns policy</a>.</p>`;
     if ($("#cpF")) $("#cpF").onsubmit = e => { e.preventDefault(); const c = $("#cpIn").value.trim().toUpperCase(); if (c) { $("#cpF button").textContent = "…"; checkCoupon(c); } };
+    if ($("#cpOffer")) $("#cpOffer").onclick = () => { $("#cpOffer").textContent = "…"; checkCoupon(PP_OFFER.code); };
     if ($("#cpX")) $("#cpX").onclick = () => { cpCode = ""; cpRes = null; PP_store.set("pp_coupon", ""); render(); };
     const hasCustom = items.some(i => i.custom), cod = document.querySelector('input[value="cod"]');
     const overMax = !!(C.codMax && total > C.codMax);
@@ -210,6 +211,7 @@
   }
   const gaItems = () => PP_CART.items().map(i => ({ item_id: i.id, item_name: i.name, price: i.price, quantity: i.qty }));
   const trackBuy = (id, total) => PP_TRACK("purchase", { order: id, value: total, items: gaItems() });
+  const acctCTA = () => `<p style="margin:18px 0 0;font-size:14px;color:var(--muted)">Your invoice and live courier tracking will be on the Track page.${window.PP_ACCOUNT && PP_ACCOUNT.enabled && !PP_ACCOUNT.loggedIn ? ` <a href="account.html" style="text-decoration:underline;font-weight:700;color:var(--ink)">Log in with this mobile number</a> to see all your orders in one place.` : window.PP_ACCOUNT && PP_ACCOUNT.loggedIn ? ` It's also saved in <a href="account.html" style="text-decoration:underline;font-weight:700;color:var(--ink)">My account</a>.` : ""}</p>`;
   function showCod(id, phone, total, confirmed){
     trackBuy(id, total);
     PP_store.set("pp_coupon", ""); cpCode = ""; cpRes = null;
@@ -220,7 +222,7 @@
       <p style="font-size:18px">Your order ID is <b>${esc(id)}</b> · Cash on delivery: keep <b>${money(total)}</b> ready.</p>
       <p style="color:var(--muted)">${confirmed ? "Your mobile is verified, so we've started on it. We'll message you on WhatsApp when it's dispatched." : "We'll call or WhatsApp you shortly to confirm, then start printing. To skip the wait, tap below."}</p>
       ${confirmed ? "" : `<p><a class="btn btn-blue btn-sm" href="${wa}" target="_blank" rel="noopener">${I.whatsapp.replace("<svg",'<svg width="18" height="18"')} Confirm on WhatsApp</a></p>`}
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn btn-blue" href="track.html?order=${encodeURIComponent(id)}&phone=${encodeURIComponent(phone)}">Track your order</a><a class="btn btn-outline" href="shop.html">Keep shopping</a></div></div>`;
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn btn-blue" href="track.html?order=${encodeURIComponent(id)}&phone=${encodeURIComponent(phone)}">Track your order</a><a class="btn btn-outline" href="shop.html">Keep shopping</a></div>${acctCTA()}</div>`;
     const h1 = document.querySelector("h1"); if (h1) h1.textContent = "Thank you.";
     PP_CART.clear();
     render();
@@ -237,7 +239,7 @@
       <p style="font-size:18px">Your order ID is <b>${esc(id)}</b>${total ? ` · ${money(total)} paid` : ""}.</p>
       <p style="color:var(--muted)">${confirmed ? "We've started on it. We'll message you on WhatsApp when it's dispatched." : "Razorpay has your payment and we're confirming it — this usually takes a minute. You don't need to pay again."}</p>
       ${hasCustom ? `<div class="notice" style="margin:14px 0"><b>One more step for your custom frame:</b> send us your photos on WhatsApp with your order ID so we can print them in full quality.<br><br><a class="btn btn-blue btn-sm" href="${wa}" target="_blank" rel="noopener">${I.whatsapp.replace("<svg",'<svg width="18" height="18"')} Send photos on WhatsApp</a></div>` : ""}
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn btn-blue" href="track.html?order=${encodeURIComponent(id)}&phone=${encodeURIComponent(phone)}">Track your order</a><a class="btn btn-outline" href="shop.html">Keep shopping</a></div></div>`;
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn btn-blue" href="track.html?order=${encodeURIComponent(id)}&phone=${encodeURIComponent(phone)}">Track your order</a><a class="btn btn-outline" href="shop.html">Keep shopping</a></div>${acctCTA()}</div>`;
     const h1 = document.querySelector("h1"); if (h1) h1.textContent = "Thank you.";
     PP_CART.clear();   // fires cart:change → render() shows paidHTML
     render();
@@ -353,6 +355,7 @@
     });
   }
   document.addEventListener("cart:change", render);
+  document.addEventListener("offer:ready", () => { if (!paidHTML) render(); });
   document.addEventListener("account:ready", e => { const n = $("#codNote"); if (n && e.detail.enabled && n.textContent === "Pay when it arrives.") n.textContent += " We'll verify your mobile with a one-time code."; });
   render();
 })();

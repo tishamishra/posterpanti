@@ -154,14 +154,14 @@
     <a href="index.html" class="logo" aria-label="PosterPanti home"><img src="assets/img/logo.webp" alt="PosterPanti" width="190" height="52"></a>
     <nav class="nav" aria-label="Main">${navItems.map(n => `<a href="${n[0]}" data-nav="${n[2]}">${n[1]}</a>`).join("")}</nav>
     <div class="search" role="search">${I.search}<label class="sr" for="q">Search</label><input id="q" type="search" placeholder="Search framed art, gifts, vibes..." autocomplete="off"><div class="search-results" id="sr"></div></div>
-    <a class="icon-btn acct-link" href="account.html" aria-label="My account" hidden>${I.user}</a>
+    <a class="icon-btn acct-link" href="account.html" aria-label="Log in or create account" title="Log in / My account">${I.user}<i class="acct-dot"></i></a>
     <button class="icon-btn" id="bagBtn" aria-label="Open bag">${I.bag}<span class="badge cart-count">0</span></button>
   </div></header>
   <div class="mnav" id="mnav"><div class="scrim"></div><div class="panel">
     <button class="icon-btn close" aria-label="Close menu">${I.close}</button>
     <a href="index.html"><img src="assets/img/logo.webp" alt="PosterPanti" style="height:40px;margin-bottom:18px"></a>
     ${navItems.map(n => `<a class="big" href="${n[0]}">${n[1]}</a>`).join("")}
-    <a class="big acct-link" href="account.html" hidden>My account</a>
+    <a class="big acct-link" href="account.html"><span class="acct-txt">Log in / Sign up</span></a>
     <a class="big" href="track.html">Track order</a>
     <a class="big" href="contact.html">Contact</a>
     <div class="search" style="width:100%;margin-top:18px">${I.search}<input id="q2" type="search" placeholder="Search framed art..." aria-label="Search"></div>
@@ -180,7 +180,7 @@
         <p><b>Art with personality. Gifts with a story.</b><br>Designed and printed in India — find something that feels like you.</p>
         <div class="socials"><a href="https://instagram.com/${C.instagram}" aria-label="Instagram">${I.insta}</a><a href="https://wa.me/${C.whatsapp}" aria-label="WhatsApp">${I.whatsapp}</a><a href="contact.html" aria-label="Contact">${I.mail}</a></div></div>
       <div><h4>Shop</h4><ul><li><a href="shop.html">All framed art</a></li><li><a href="shop.html#statement">Statement art</a></li><li><a href="shop.html#funny">Funny wall art</a></li><li><a href="shop.html#abstract">Abstract art</a></li><li><a href="shop.html#desi">Desi edit</a></li><li><a href="custom.html">Custom photo frames</a></li><li><a href="gifts.html">Gift guide</a></li></ul></div>
-      <div><h4>Need a hand?</h4><ul><li><a href="contact.html">Contact us</a></li><li><a href="about.html#faq">FAQs</a></li><li><a href="track.html">Track your order</a></li><li><a href="shipping.html">Shipping &amp; delivery</a></li><li><a href="returns.html">Returns, refunds &amp; cancellation</a></li><li><a href="cart.html">Your bag</a></li></ul></div>
+      <div><h4>Need a hand?</h4><ul><li><a href="contact.html">Contact us</a></li><li><a href="about.html#faq">FAQs</a></li><li><a href="account.html">My account</a></li><li><a href="track.html">Track your order</a></li><li><a href="shipping.html">Shipping &amp; delivery</a></li><li><a href="returns.html">Returns, refunds &amp; cancellation</a></li><li><a href="cart.html">Your bag</a></li></ul></div>
       <div><h4>The brand</h4><ul><li><a href="about.html">Our story</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="terms.html">Terms &amp; conditions</a></li><li><a href="https://instagram.com/${C.instagram}">Instagram @${C.instagram}</a></li></ul></div>
     </div>
     <div class="bottom"><span>© ${new Date().getFullYear()} ${esc(C.legalName || "PosterPanti")} · ${esc(C.address)}${C.gstin ? " · GSTIN " + esc(C.gstin) : ""}</span><span>India · English &nbsp;|&nbsp; <a href="#" id="toTop">Back to top ↑</a></span></div>
@@ -197,13 +197,30 @@
   document.body.insertAdjacentHTML("afterbegin", header);
   document.body.insertAdjacentHTML("beforeend", footer);
   /* show the account link only when OTP login is switched on */
-  if (C.accountApi) fetch(C.accountApi + "/config").then(r => r.json()).then(j => { if (j.ok && (j.enabled || j.loggedIn)) $$(".acct-link").forEach(a => a.hidden = false); window.PP_ACCOUNT = j; document.dispatchEvent(new CustomEvent("account:ready", { detail: j })); }).catch(() => {});
+  if (!C.accountApi) $$(".acct-link").forEach(a => a.hidden = true);
+  else fetch(C.accountApi + "/config").then(r => r.json()).then(j => {
+    if (j.loggedIn) { $$(".acct-link").forEach(a => { a.classList.add("in"); a.title = "My account"; a.setAttribute("aria-label", "My account"); }); $$(".acct-txt").forEach(t => t.textContent = "My account"); }
+    window.PP_ACCOUNT = j; document.dispatchEvent(new CustomEvent("account:ready", { detail: j })); }).catch(() => {});
   const navMatch = () => $$("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === page));
   navMatch(); window.addEventListener("hashchange", navMatch);
 
   // topbar rotation
-  let mi = 0; const msgs = $$(".topbar .msgs span");
-  setInterval(() => { msgs[mi].classList.remove("on"); mi = (mi + 1) % msgs.length; msgs[mi].classList.add("on"); }, 3500);
+  let mi = 0;
+  setInterval(() => { const msgs = $$(".topbar .msgs span"); if (!msgs.length) return; msgs[mi % msgs.length].classList.remove("on"); mi = (mi + 1) % msgs.length; msgs[mi].classList.add("on"); }, 3500);
+
+  /* site-wide offer: the coupon marked "Show on website" in Admin → Coupons */
+  window.PP_APPLY_OFFER = code => { store.set("pp_coupon", code); PP_TOAST(`Code <b>${esc(code)}</b> saved — it'll be applied in your bag 🎉`); document.dispatchEvent(new CustomEvent("offer:apply", { detail: code })); };
+  window.PP_OFFER_TEXT = o => `${esc(o.label)}${o.firstOnly ? " on your first order" : ""}${o.min ? ` above ${money(o.min)}` : ""}`;
+  if (C.offerApi) fetch(C.offerApi).then(r => r.json()).then(j => {
+    const o = j && j.offer; if (!o) return;
+    window.PP_OFFER = o;
+    const box = $(".topbar .msgs");
+    $$(".topbar .msgs span").forEach(x => x.classList.remove("on"));
+    box.insertAdjacentHTML("afterbegin", `<span class="on offer" role="button" tabindex="0">🏷&nbsp;${PP_OFFER_TEXT(o)} · code&nbsp;<b>${esc(o.code)}</b></span>`);
+    mi = 0;
+    const sp = $(".topbar .msgs .offer"); sp.onclick = () => PP_APPLY_OFFER(o.code); sp.onkeydown = e => { if (e.key === "Enter") PP_APPLY_OFFER(o.code); };
+    document.dispatchEvent(new CustomEvent("offer:ready", { detail: o }));
+  }).catch(() => {});
 
   // drawer
   function openDrawer() { $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden", "false"); $("#toast").classList.remove("show"); }

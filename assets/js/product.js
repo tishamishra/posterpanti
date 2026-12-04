@@ -45,6 +45,7 @@
         <a class="cat-link" href="shop.html#${c.id}" style="--c:${c.color};--t:${c.text}">${esc(c.name)}</a>
         <h1>${esc(p.name)}</h1>
         <div class="price"><span id="price"></span><small>A4 · framed · incl. all taxes</small></div>
+        <div class="offer-chip" id="offerChip" hidden></div>
         <p class="desc">${esc(p.desc)}</p>
         ${p.custom ? `
           <div class="fixed-opts"><div><small>Size</small><b>${SZ.label} · ${SZ.dims}</b></div><div><small>Made with</small><b>Your photos &amp; words</b></div></div>
@@ -54,6 +55,7 @@
           <div class="buy-row"><div class="qty"><button data-d="-1" aria-label="Decrease">−</button><span id="qty">1</span><button data-d="1" aria-label="Increase">+</button></div>
           <button class="btn btn-blue" style="flex:1" id="add">Add to bag ${I.bag.replace("<svg",'<svg width="20" height="20"')}</button></div>
           <button class="btn btn-outline btn-block" id="buyNow">Buy it now</button>`}
+        <div class="paysafe">${I.shield}<span><b>Secure checkout</b> · UPI, cards &amp; netbanking${C.codMax !== undefined ? " · Cash on delivery" : ""}</span></div>
         ${C.shipApi ? `<form class="pincheck" id="pinf" novalidate><label for="pchk">${I.truck} Check delivery date</label><div><input class="input" id="pchk" inputmode="numeric" maxlength="6" placeholder="Your pincode" autocomplete="postal-code"><button class="btn btn-ink btn-sm">Check</button></div><p id="pout" aria-live="polite"></p></form>` : ""}
         <div class="assure"><div>${I.truck}Free shipping above ${money(C.freeShippingAbove)}</div><div>${I.box}Dispatched in 2–4 working days</div><div>${I.shield}Arrived damaged? We replace it</div></div>
         <details class="acc" open><summary>Details</summary><ul>
@@ -148,4 +150,12 @@
     $("#recent").innerHTML = rec.slice(0, 4).map(PP_CARD).join("");
   }
   render();
+})();
+
+/* offer chip on product pages (coupon marked "Show on website" in admin) */
+(function(){
+  const fill = o => { const el = document.getElementById("offerChip"); if (!el || !o) return;
+    el.innerHTML = `<span>🏷 ${PP_OFFER_TEXT(o)} — use code <b>${PP_esc(o.code)}</b></span><button type="button">Apply</button>`; el.hidden = false;
+    el.querySelector("button").onclick = () => { PP_APPLY_OFFER(o.code); el.querySelector("button").textContent = "Saved ✓"; }; };
+  if (window.PP_OFFER) setTimeout(() => fill(window.PP_OFFER)); document.addEventListener("offer:ready", e => setTimeout(() => fill(e.detail)));
 })();

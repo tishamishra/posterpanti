@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
-<link rel="stylesheet" href="assets/css/style.css?v=7098e218">
+<link rel="stylesheet" href="assets/css/style.css?v=4baf802a">
 </head>
 <body data-page="account">
 <main>
@@ -17,13 +17,13 @@
     <div class="wrap">
       <div class="crumbs"><a href="index.html">Home</a> / My account</div>
       <h1 class="display" id="hi">Your account.</h1>
-      <p id="sub">Log in with your mobile number — no password needed. You'll see every order you've placed with it.</p>
+      <p id="sub">Log in or create your account with just your mobile number — no password to remember.</p>
     </div>
   </section>
   <section class="section"><div class="wrap" id="acct" style="max-width:900px"></div></section>
 </main>
-<script src="assets/js/data.js?v=7a21da23"></script>
-<script src="assets/js/app.js?v=18644578"></script>
+<script src="assets/js/data.js?v=2a5bbed3"></script>
+<script src="assets/js/app.js?v=478b453b"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s), C = PP_CONFIG, esc = PP_esc, money = PP_money, A = C.accountApi, box = $("#acct");
@@ -36,11 +36,34 @@
   let ME = null, tab = "orders";
 
   /* ---------- login ---------- */
+  const PERKS = [["📦", "All your orders in one place", "See every order you've placed with your number, and where it is right now."],
+    ["🧾", "Invoices, ready to download", "Grab the invoice for any order whenever you need it."],
+    ["📍", "Saved addresses", "Your address is filled in for you at checkout — no retyping."],
+    ["🔁", "Buy again in one tap", "Loved a print? Re-order it, or the same one for a friend."]];
+  const perks = () => `<aside class="acct-perks"><h3>Why have an account?</h3>${PERKS.map(p => `<div><span>${p[0]}</span><p><b>${p[1]}</b><br>${p[2]}</p></div>`).join("")}</aside>`;
   function login(enabled){
     $("#hi").textContent = "Your account.";
-    if (!enabled) { box.innerHTML = `<div class="notice"><b>Accounts are coming soon.</b> Meanwhile you can <a href="track.html" style="text-decoration:underline">track any order</a> with your order ID and mobile number.</div>`; return; }
-    box.innerHTML = `<form class="panelbox" id="lf" novalidate style="max-width:440px">
-      <h3>Log in or sign up</h3>
+    if (!enabled) {
+      $("#sub").textContent = "Mobile-number login is switching on very soon. Till then, find any order below.";
+      box.innerHTML = `<div class="acct-grid"><form class="panelbox" id="tf" novalidate>
+        <span class="soon">Login coming soon</span>
+        <h3>Find your order</h3>
+        <p style="margin:-4px 0 14px;color:var(--muted)">Use the order ID from your confirmation message and the mobile number you ordered with.</p>
+        <div class="field"><label for="toid">Order ID</label><input class="input" id="toid" placeholder="e.g. PP261204-AB3K" autocomplete="off" autocapitalize="characters"></div>
+        <div class="field"><label for="tph">Mobile number</label><input class="input" id="tph" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel-national"></div>
+        <button class="btn btn-blue btn-block">Show my order</button><p id="terr" style="color:#b4301b;font-weight:600;margin:12px 0 0"></p>
+        <p style="font-size:14px;margin:14px 0 0">Lost your order ID? <a href="https://wa.me/${C.whatsapp}" target="_blank" rel="noopener" style="text-decoration:underline">WhatsApp us</a> and we'll find it.</p>
+      </form>${perks()}</div>`;
+      const saved = PP_store.get("pp_addr", {}), last = (PP_store.get("pp_orders", [])[0]) || {};
+      if (last.id) $("#toid").value = last.id; if (last.phone || saved.phone) $("#tph").value = last.phone || saved.phone;
+      $("#tf").onsubmit = e => { e.preventDefault(); const id = $("#toid").value.trim().toUpperCase(), ph = $("#tph").value.replace(/\D/g, "").slice(-10);
+        if (!id) return $("#terr").textContent = "Enter your order ID."; if (!/^[6-9]\d{9}$/.test(ph)) return $("#terr").textContent = "Enter a valid 10-digit mobile number.";
+        location.href = `track.html?order=${encodeURIComponent(id)}&phone=${ph}`; };
+      return;
+    }
+    box.innerHTML = `<div class="acct-grid"><form class="panelbox" id="lf" novalidate>
+      <h3>Log in or create account</h3>
+      <p style="margin:-4px 0 14px;color:var(--muted)">New here? Your account is created automatically when you verify your number.</p>
       <div id="step1"><div class="field"><label for="ph">Mobile number</label><input class="input" id="ph" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number"></div>
         <button class="btn btn-blue btn-block" id="send">Send OTP</button></div>
       <div id="step2" hidden><p style="margin:0 0 10px">We sent a 6-digit code to <b id="shownum"></b>. <a href="#" id="chg" style="text-decoration:underline">Change</a></p>
@@ -49,7 +72,7 @@
         <p style="margin:12px 0 0;font-size:14px"><a href="#" id="resend" style="text-decoration:underline">Resend OTP</a> <span id="timer" style="color:var(--muted)"></span></p></div>
       <p id="lerr" style="color:#b4301b;font-weight:600;margin:12px 0 0"></p>
       <p style="font-size:13px;color:var(--muted);margin:14px 0 0">By continuing you agree to our <a href="terms.html" style="text-decoration:underline">Terms</a> and <a href="privacy.html" style="text-decoration:underline">Privacy Policy</a>.</p>
-    </form>`;
+    </form>${perks()}</div>`;
     const saved = PP_store.get("pp_addr", {}); if (saved.phone) $("#ph").value = saved.phone;
     let phone = "", tmr;
     const err = m => $("#lerr").textContent = m || "";
@@ -77,7 +100,7 @@
       const j = await call("verify", { phone, code });
       $("#ver").disabled = false;
       if (!j.ok) return err(j.error === "wrong_code" ? `That code isn't right.${j.left > 0 ? " " + j.left + " tries left." : ""}` : j.error === "too_many" ? "Too many wrong tries. Ask for a new OTP." : j.error === "expired" ? "That code has expired. Ask for a new OTP." : "Couldn't verify. Please try again.");
-      ME = j.me; dash();
+      ME = j.me; document.querySelectorAll(".acct-link").forEach(a => a.classList.add("in")); dash();
     };
   }
 
@@ -88,7 +111,7 @@
     box.innerHTML = `<div class="acct-tabs">${[["orders", "My orders"], ["addresses", "Saved addresses"], ["profile", "Profile"]].map(([k, l]) => `<button data-t="${k}" class="${tab === k ? "on" : ""}">${l}</button>`).join("")}
       <button id="out" style="margin-left:auto">Log out</button></div><div id="pane"></div>`;
     box.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; dash(); });
-    $("#out").onclick = async () => { await call("logout", {}); ME = null; PP_TOAST("Logged out"); $("#sub").textContent = "Log in with your mobile number — no password needed."; login(true); };
+    $("#out").onclick = async () => { await call("logout", {}); ME = null; PP_TOAST("Logged out"); $("#sub").textContent = "Log in or create your account with just your mobile number — no password to remember."; document.querySelectorAll(".acct-link").forEach(a => a.classList.remove("in")); login(true); };
     ({ orders, addresses, profile })[tab]();
   }
   async function orders(){

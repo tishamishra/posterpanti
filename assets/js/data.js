@@ -10,14 +10,14 @@ window.PP_CONFIG = {
   address: "Ambala, Haryana, India",        // <-- poora business address + pincode daalo
   city: "Ambala",                           // courts / jurisdiction city (terms page)
   state: "Haryana",
-  whatsapp: "91XXXXXXXXXX",                 // <-- apna WhatsApp number (country code ke saath, bina +)
-  phone: "+91 XXXXX XXXXX",                 // <-- display phone number
+  whatsapp: "916366666847",                 // <-- apna WhatsApp number (country code ke saath, bina +)
+  phone: "+91 63666 66847",                 // <-- display phone number
   email: "hello@posterpanti.com",           // <-- support email
   hours: "Mon–Sat, 10 am – 7 pm IST",
   gstin: "",                                // <-- GSTIN (agar registered ho). Empty = nahi dikhega
   grievanceName: "",                        // <-- Grievance Officer ka naam (E-Commerce Rules 2020 — compulsory)
   grievanceEmail: "hello@posterpanti.com",  // <-- Grievance Officer email
-  grievancePhone: "+91 XXXXX XXXXX",        // <-- Grievance Officer phone
+  grievancePhone: "+91 63666 66847",        // <-- Grievance Officer phone
   instagram: "posterpanti",
   freeShippingAbove: 999,
   shippingFee: 79,

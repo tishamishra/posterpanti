@@ -208,6 +208,24 @@
   let mi = 0;
   setInterval(() => { const msgs = $$(".topbar .msgs span"); if (!msgs.length) return; msgs[mi % msgs.length].classList.remove("on"); mi = (mi + 1) % msgs.length; msgs[mi].classList.add("on"); }, 3500);
 
+  /* "Continue with Google" (Google Identity Services). el = container, cfg = /api/account/config, done(me) after login */
+  window.PP_GOOGLE_BUTTON = (el, cfg, done, onErr) => {
+    if (!el || !cfg || !cfg.google) return false;
+    const go = () => {
+      google.accounts.id.initialize({ client_id: cfg.google, ux_mode: "popup", cancel_on_tap_outside: true, callback: async r => {
+        let j = {}; try { j = await (await fetch(C.accountApi + "/google", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-PP": "1" }, body: JSON.stringify({ credential: r.credential }) })).json(); } catch (_) {}
+        if (!j.ok) return onErr ? onErr() : PP_TOAST("Google login didn't work. Please try again.");
+        $$(".acct-link").forEach(a => { a.classList.add("in"); a.title = "My account"; }); $$(".acct-txt").forEach(t => t.textContent = "My account");
+        if (window.PP_TRACK) PP_TRACK("login", { method: "google" });
+        if (done) done(j.me);
+      } });
+      google.accounts.id.renderButton(el, { theme: "outline", size: "large", shape: "pill", text: "continue_with", width: Math.min(el.clientWidth || 360, 400), logo_alignment: "center" });
+    };
+    if (window.google && google.accounts) go();
+    else { let sc = document.getElementById("gsi"); if (!sc) { sc = document.createElement("script"); sc.id = "gsi"; sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; document.head.appendChild(sc); } sc.addEventListener("load", go); }
+    return true;
+  };
+
   /* site-wide offer: the coupon marked "Show on website" in Admin → Coupons */
   window.PP_APPLY_OFFER = code => { store.set("pp_coupon", code); PP_TOAST(`Code <b>${esc(code)}</b> saved — it'll be applied in your bag 🎉`); document.dispatchEvent(new CustomEvent("offer:apply", { detail: code })); };
   window.PP_OFFER_TEXT = o => `${esc(o.label)}${o.firstOnly ? " on your first order" : ""}${o.min ? ` above ${money(o.min)}` : ""}`;

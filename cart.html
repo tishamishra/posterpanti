@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
-<link rel="stylesheet" href="assets/css/style.css?v=4baf802a">
+<link rel="stylesheet" href="assets/css/style.css?v=64ea25a5">
 </head>
 <body data-page="cart">
 <main class="wrap">
@@ -17,7 +17,7 @@
   <div id="cartWrap"></div>
 </main>
 <script src="assets/js/data.js?v=2a5bbed3"></script>
-<script src="assets/js/app.js?v=478b453b"></script>
+<script src="assets/js/app.js?v=e71b32ea"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s), money = PP_money, C = PP_CONFIG, esc = PP_esc, I = PP_ICONS;
@@ -303,7 +303,10 @@
     if (C.accountApi) fetch(C.accountApi + "/me").then(r => r.json()).then(j => {
       const box = $("#acctBox"); if (!box) return;
       if (!j.ok) {
-        fetch(C.accountApi + "/config").then(r => r.json()).then(c => { if (c.enabled) box.innerHTML = `<p style="margin:-6px 0 16px;font-size:14px">Ordered before? <a href="account.html" style="text-decoration:underline">Log in</a> to use your saved addresses.</p>`; }).catch(() => {});
+        fetch(C.accountApi + "/config").then(r => r.json()).then(c => {
+          if (c.google) { box.innerHTML = `<div class="ck-login"><span>Ordered before? Log in to fill in your saved details.</span><div class="gbtn" id="cgb"></div></div>`; PP_GOOGLE_BUTTON($("#cgb"), c, () => location.reload()); }
+          else if (c.enabled) box.innerHTML = `<p style="margin:-6px 0 16px;font-size:14px">Ordered before? <a href="account.html" style="text-decoration:underline">Log in</a> to use your saved addresses.</p>`;
+        }).catch(() => {});
         return;
       }
       const me = j.me, fill = a => { ["name","addr","city","pin"].forEach(k => $("#" + k).value = a[k]); $("#state").value = a.state; };

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Account — PosterPanti</title>
+<meta name="description" content="Log in with your mobile number to see your PosterPanti orders and saved addresses.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0046E8">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
+<link rel="stylesheet" href="assets/css/style.css?v=7098e218">
+</head>
+<body data-page="account">
+<main>
+  <section class="phero" style="--c:var(--yellow);--t:var(--ink)">
+    <div class="wrap">
+      <div class="crumbs"><a href="index.html">Home</a> / My account</div>
+      <h1 class="display" id="hi">Your account.</h1>
+      <p id="sub">Log in with your mobile number — no password needed. You'll see every order you've placed with it.</p>
+    </div>
+  </section>
+  <section class="section"><div class="wrap" id="acct" style="max-width:900px"></div></section>
+</main>
+<script src="assets/js/data.js?v=7a21da23"></script>
+<script src="assets/js/app.js?v=18644578"></script>
+<script>
+(function(){
+  const $ = s => document.querySelector(s), C = PP_CONFIG, esc = PP_esc, money = PP_money, A = C.accountApi, box = $("#acct");
+  const call = async (path, body) => {
+    const r = await fetch(A + "/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json", "X-PP": "1" }, body: JSON.stringify(body) } : {});
+    const j = await r.json().catch(() => ({ ok: false })); j.status = r.status; return j;
+  };
+  const STAT = { placed: "Order placed", confirmed: "Confirmed", printing: "Printing & framing", dispatched: "On its way", delivered: "Delivered", cancelled: "Cancelled" };
+  const when = t => new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  let ME = null, tab = "orders";
+
+  /* ---------- login ---------- */
+  function login(enabled){
+    $("#hi").textContent = "Your account.";
+    if (!enabled) { box.innerHTML = `<div class="notice"><b>Accounts are coming soon.</b> Meanwhile you can <a href="track.html" style="text-decoration:underline">track any order</a> with your order ID and mobile number.</div>`; return; }
+    box.innerHTML = `<form class="panelbox" id="lf" novalidate style="max-width:440px">
+      <h3>Log in or sign up</h3>
+      <div id="step1"><div class="field"><label for="ph">Mobile number</label><input class="input" id="ph" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number"></div>
+        <button class="btn btn-blue btn-block" id="send">Send OTP</button></div>
+      <div id="step2" hidden><p style="margin:0 0 10px">We sent a 6-digit code to <b id="shownum"></b>. <a href="#" id="chg" style="text-decoration:underline">Change</a></p>
+        <div class="field"><label for="otp">OTP</label><input class="input otp-input" id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••"></div>
+        <button class="btn btn-blue btn-block" id="ver">Verify &amp; log in</button>
+        <p style="margin:12px 0 0;font-size:14px"><a href="#" id="resend" style="text-decoration:underline">Resend OTP</a> <span id="timer" style="color:var(--muted)"></span></p></div>
+      <p id="lerr" style="color:#b4301b;font-weight:600;margin:12px 0 0"></p>
+      <p style="font-size:13px;color:var(--muted);margin:14px 0 0">By continuing you agree to our <a href="terms.html" style="text-decoration:underline">Terms</a> and <a href="privacy.html" style="text-decoration:underline">Privacy Policy</a>.</p>
+    </form>`;
+    const saved = PP_store.get("pp_addr", {}); if (saved.phone) $("#ph").value = saved.phone;
+    let phone = "", tmr;
+    const err = m => $("#lerr").textContent = m || "";
+    const countdown = s => { clearInterval(tmr); $("#resend").style.pointerEvents = "none"; $("#resend").style.opacity = .5;
+      tmr = setInterval(() => { if (!$("#timer")) return clearInterval(tmr); $("#timer").textContent = s > 0 ? `(in ${s--}s)` : ""; if (s < 0) { clearInterval(tmr); $("#resend").style.pointerEvents = ""; $("#resend").style.opacity = 1; } }, 1000); };
+    async function send(){
+      err(); const n = $("#ph").value.replace(/\D/g, "").slice(-10);
+      if (!/^[6-9]\d{9}$/.test(n)) return err("Enter a valid 10-digit mobile number.");
+      $("#send").disabled = true; $("#send").textContent = "Sending…";
+      const j = await call("otp", { phone: n });
+      $("#send").disabled = false; $("#send").textContent = "Send OTP";
+      if (!j.ok) return err(j.error === "wait" ? "Please wait 30 seconds before asking for another OTP." : j.error === "rate_limited" ? "Too many OTP requests. Please try again in an hour." : j.error === "sms_failed" ? "We couldn't send the SMS right now. Please try again in a minute." : "Something went wrong. Please try again.");
+      if (j.devCode) PP_TOAST("Preview mode — your OTP is " + j.devCode);
+      phone = n; $("#shownum").textContent = "+91 " + n; $("#step1").hidden = true; $("#step2").hidden = false; $("#otp").value = ""; $("#otp").focus(); countdown(30);
+    }
+    $("#lf").onsubmit = e => { e.preventDefault(); $("#step1").hidden ? $("#ver").click() : send(); };
+    $("#send").onclick = e => { e.preventDefault(); send(); };
+    $("#resend").onclick = e => { e.preventDefault(); $("#step1").hidden = false; $("#step2").hidden = true; send(); };
+    $("#chg").onclick = e => { e.preventDefault(); err(); $("#step1").hidden = false; $("#step2").hidden = true; $("#ph").focus(); };
+    $("#otp").oninput = e => { e.target.value = e.target.value.replace(/\D/g, ""); if (e.target.value.length === 6) $("#ver").click(); };
+    $("#ver").onclick = async e => {
+      e.preventDefault(); err(); const code = $("#otp").value;
+      if (!/^\d{6}$/.test(code)) return err("Enter the 6-digit code.");
+      $("#ver").disabled = true;
+      const j = await call("verify", { phone, code });
+      $("#ver").disabled = false;
+      if (!j.ok) return err(j.error === "wrong_code" ? `That code isn't right.${j.left > 0 ? " " + j.left + " tries left." : ""}` : j.error === "too_many" ? "Too many wrong tries. Ask for a new OTP." : j.error === "expired" ? "That code has expired. Ask for a new OTP." : "Couldn't verify. Please try again.");
+      ME = j.me; dash();
+    };
+  }
+
+  /* ---------- dashboard ---------- */
+  function dash(){
+    $("#hi").textContent = ME.name ? `Hi, ${ME.name.split(" ")[0]}.` : "Hi there.";
+    $("#sub").textContent = "Logged in as +91 " + ME.phone;
+    box.innerHTML = `<div class="acct-tabs">${[["orders", "My orders"], ["addresses", "Saved addresses"], ["profile", "Profile"]].map(([k, l]) => `<button data-t="${k}" class="${tab === k ? "on" : ""}">${l}</button>`).join("")}
+      <button id="out" style="margin-left:auto">Log out</button></div><div id="pane"></div>`;
+    box.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; dash(); });
+    $("#out").onclick = async () => { await call("logout", {}); ME = null; PP_TOAST("Logged out"); $("#sub").textContent = "Log in with your mobile number — no password needed."; login(true); };
+    ({ orders, addresses, profile })[tab]();
+  }
+  async function orders(){
+    const p = $("#pane"); p.innerHTML = `<p style="color:var(--muted)">Loading your orders…</p>`;
+    const j = await call("orders"); if (j.status === 401) return login(true);
+    if (!j.orders.length) { p.innerHTML = `<div class="empty" style="margin:10px 0 40px"><b style="font-size:20px">No orders yet.</b><p style="color:var(--muted)">Your wall is waiting.</p><a class="btn btn-blue" href="shop.html">Shop framed art</a></div>`; return; }
+    p.innerHTML = j.orders.map(o => `<div class="ocard"><div class="top"><div><b>${esc(o.id)}</b> <span class="ostat ${esc(o.status)}">${esc(STAT[o.status] || o.status)}</span><br><small style="color:var(--muted)">${when(o.created_at)} · ${o.pay === "online" ? "Paid online" : o.pay === "cod" ? "Cash on delivery" : ""}</small></div><b>${money(o.total)}</b></div>
+      <ul style="margin:10px 0;padding-left:18px">${o.items.map(i => `<li>${esc(i.name)} <small style="color:var(--muted)">× ${i.qty}</small></li>`).join("")}</ul>
+      ${o.awb ? `<p style="margin:0 0 10px;font-size:14px">${esc(o.courier || "Courier")} · Tracking no. <b>${esc(o.awb)}</b>${o.eta ? " · Expected " + esc(o.eta) : ""}</p>` : ""}
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-outline btn-sm" href="track.html?order=${encodeURIComponent(o.id)}&phone=${ME.phone}">Track</a>${o.invoice ? `<a class="btn btn-outline btn-sm" href="/api/invoice?order=${encodeURIComponent(o.id)}&phone=${ME.phone}" target="_blank" rel="noopener">Invoice</a>` : ""}
+      ${o.items.some(i => !i.custom && PP_byId(i.id)) ? `<button class="btn btn-blue btn-sm" data-again="${esc(o.id)}">Buy again</button>` : ""}</div></div>`).join("");
+    p.querySelectorAll("[data-again]").forEach(b => b.onclick = () => {
+      const o = j.orders.find(x => x.id === b.dataset.again);
+      o.items.filter(i => !i.custom).forEach(i => { const pr = PP_byId(i.id); if (pr) PP_CART.add({ id: pr.id, name: pr.name, img: pr.img, size: PP_AV_SIZES[0].id, finish: PP_AV_FIN[0].id, qty: i.qty, price: PP_price(pr) }); });
+    });
+  }
+  function addresses(){
+    const p = $("#pane");
+    p.innerHTML = ME.addresses.length ? ME.addresses.map(a => `<div class="ocard"><div class="top"><div><b>${esc(a.name)}</b><br>${esc(a.addr)}<br>${esc(a.city)}, ${esc(a.state)} - ${esc(a.pin)}</div>
+      <button class="btn btn-outline btn-sm" data-del="${a.id}">Remove</button></div></div>`).join("") + `<p style="color:var(--muted);font-size:14px">Addresses are saved automatically when you place an order, and offered at checkout.</p>`
+      : `<p style="color:var(--muted)">No saved addresses yet. The address from your next order will be saved here and offered at checkout.</p>`;
+    p.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!confirm("Remove this address?")) return; const j = await call("address/delete", { id: +b.dataset.del }); if (j.ok) { ME = j.me; addresses(); } });
+  }
+  function profile(){
+    const p = $("#pane");
+    p.innerHTML = `<form class="panelbox" id="pf" style="max-width:480px"><h3>Your details</h3>
+      <div class="field"><label>Mobile number</label><input class="input" value="+91 ${esc(ME.phone)}" disabled></div>
+      <div class="field"><label for="pn">Name</label><input class="input" id="pn" value="${esc(ME.name || "")}" maxlength="80" autocomplete="name"></div>
+      <div class="field"><label for="pe">Email (for order updates)</label><input class="input" id="pe" type="email" value="${esc(ME.email || "")}" maxlength="120" autocomplete="email"></div>
+      <p id="perr" style="color:#b4301b;font-weight:600"></p><button class="btn btn-blue">Save</button></form>`;
+    $("#pf").onsubmit = async e => {
+      e.preventDefault(); const j = await call("profile", { name: $("#pn").value, email: $("#pe").value });
+      if (!j.ok) { $("#perr").textContent = j.error === "bad_email" ? "That email doesn't look right." : "Couldn't save."; return; }
+      ME = j.me; PP_TOAST("Saved"); $("#hi").textContent = ME.name ? `Hi, ${ME.name.split(" ")[0]}.` : "Hi there.";
+    };
+  }
+
+  if (!A) return login(false);
+  Promise.all([call("config"), call("me")]).then(([c, m]) => { if (m.ok) { ME = m.me; dash(); } else login(c.enabled); }).catch(() => login(false));
+})();
+</script>
+</body>
+</html>

@@ -631,3 +631,29 @@ textarea.input{resize:vertical;min-height:100px}
 .lightbox img{max-width:100%;max-height:100%;border-radius:12px}
 @media(max-width:700px){.rev-list,#testi{grid-template-columns:1fr}}
 #testiSec .rev{background:#fff}
+
+/* account */
+.acct-link[hidden]{display:none!important}
+.acct-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.acct-tabs button{font:inherit;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:7px 16px;background:#fff;cursor:pointer}
+.acct-tabs button.on{background:var(--ink);color:#fff}
+.ocard{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.ocard .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ostat{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;background:var(--lime)}
+.ostat.delivered{background:#c9f2d4}.ostat.cancelled{background:#ffd9d2}.ostat.dispatched{background:#d6e3ff}
+.otp-input{font-size:26px!important;letter-spacing:.4em;text-align:center}
+.addr-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.addr-chips button{font:inherit;text-align:left;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:#fff;cursor:pointer;max-width:260px;font-size:14px}
+.addr-chips button.on{background:var(--yellow,#FDE351)}
+
+/* coupon box (checkout summary) */
+.coupon{margin-top:14px;border-top:1px dashed var(--line,#ddd);padding-top:12px;font-size:14px}
+.coupon summary{cursor:pointer;font-weight:700;text-decoration:underline;list-style:none}.coupon summary::-webkit-details-marker{display:none}
+.coupon form{display:flex;gap:8px;margin-top:10px}.coupon .input{flex:1;min-width:0;text-transform:uppercase}
+.coupon .cp-err{color:#b4301b;margin:8px 0 0}.cp-on{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#eafbe7;border:1.5px solid #0a7a2f;border-radius:10px;padding:8px 10px;color:#0a5a22}
+.cp-on button{background:none;border:0;text-decoration:underline;cursor:pointer;font:inherit;color:inherit;white-space:nowrap}
+/* pincode check */
+.pincheck{margin:16px 0 4px;padding:12px 14px;border:2px dashed var(--ink);border-radius:14px;background:#fff}
+.pincheck label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-bottom:8px}.pincheck label svg{width:20px;height:20px}
+.pincheck div{display:flex;gap:8px}.pincheck .input{flex:1;min-width:0}
+.pincheck p{margin:8px 0 0;font-size:14px}.pincheck p:empty{display:none}

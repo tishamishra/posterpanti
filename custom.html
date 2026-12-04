@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
-<link rel="stylesheet" href="assets/css/style.css?v=2524c968">
+<link rel="stylesheet" href="assets/css/style.css?v=7098e218">
 </head>
 <body data-page="custom">
 <main>
@@ -86,11 +86,11 @@
     </div>
   </section>
 </main>
-<script src="assets/js/data.js?v=22bf574f"></script>
-<script src="assets/js/app.js?v=7d186008"></script>
+<script src="assets/js/data.js?v=7a21da23"></script>
+<script src="assets/js/app.js?v=18644578"></script>
 <script>
 (function(){
-  const I = PP_ICONS, $ = s => document.querySelector(s), L = PP_LAYOUTS, T = PP_THEMES, esc = PP_esc;
+  const I = PP_ICONS, C = PP_CONFIG, $ = s => document.querySelector(s), L = PP_LAYOUTS, T = PP_THEMES, esc = PP_esc;
   $("#upIcon").outerHTML = I.upload; $("#ar").outerHTML = I.arrow;
   document.querySelectorAll(".i-arrow").forEach(e => e.outerHTML = I.arrow);
   const ic = {
@@ -163,7 +163,7 @@
       const fr = new FileReader();
       fr.onload = () => { const img = new Image(); img.onload = () => {
         const mk = max => { const r = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", .82); };
-        res({ full: mk(1400), thumb: mk(160), name: file.name, w: img.width, h: img.height });
+        res({ full: mk(1400), thumb: mk(160), name: file.name, w: img.width, h: img.height, file });
       }; img.onerror = () => res(null); img.src = fr.result; };
       fr.onerror = () => res(null); fr.readAsDataURL(file);
     });
@@ -186,15 +186,42 @@
   ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
   drop.addEventListener("drop", e => addFiles(e.dataTransfer.files));
 
-  let warned = false;
-  $("#add").onclick = () => {
+  /* print-quality upload: up to 3600px JPEG, orientation fixed; each photo uploads once */
+  async function printBlob(p){
+    let src;
+    try { src = await createImageBitmap(p.file, { imageOrientation: "from-image" }); } catch (_) { src = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = p.full; }); }
+    if (!src) return null;
+    const r = Math.min(1, 3600 / Math.max(src.width, src.height)), c = document.createElement("canvas");
+    c.width = Math.round(src.width * r); c.height = Math.round(src.height * r); c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+    return new Promise(res => c.toBlob(res, "image/jpeg", .92));
+  }
+  async function uploadPhoto(p){
+    if (p.uploaded) return p.uploaded;
+    if (!C.photoApi) return null;
+    try {
+      const b = await printBlob(p); if (!b) return null;
+      const r = await fetch(C.photoApi, { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: b });
+      const j = await r.json(); if (r.ok && j.ok) return (p.uploaded = j.id);
+    } catch (_) {}
+    return null;
+  }
+
+  let warned = false, busy = false;
+  $("#add").onclick = async () => {
+    if (busy) return;
     const lay = L[st.layout], n = lay.slots.length, used = st.photos.slice(0, n), have = used.filter(Boolean).length;
     if (!have) { $("#warn").textContent = "Add at least one photo to continue."; $("#warn").style.display = "block"; return; }
     if (have < n && !warned) { warned = true; $("#warn").textContent = `You've added ${have} of ${n} photos. Tap “Add to bag” again to continue — we'll message you for the rest before printing.`; $("#warn").style.display = "block"; return; }
     const prod = lay.product ? PP_byId(lay.product) : null;
+    busy = true; const btn = $("#add"), label = btn.innerHTML, list = used.filter(Boolean); let done = 0;
+    btn.disabled = true; btn.textContent = `Uploading photos… 0/${list.length}`;
+    const ids = [];
+    for (const p of list) { const id = await uploadPhoto(p); if (id) ids.push(id); btn.textContent = `Uploading photos… ${++done}/${list.length}`; }
+    btn.disabled = false; btn.innerHTML = label; busy = false;
+    if (ids.length < list.length) PP_TOAST(`${list.length - ids.length} photo${list.length - ids.length > 1 ? "s" : ""} didn't upload — we'll ask you for ${list.length - ids.length > 1 ? "them" : "it"} on WhatsApp after you order.`);
     PP_CART.add({ id: "custom-" + st.layout, name: (prod ? prod.name : "Custom Frame — " + lay.name), img: prod ? prod.img : "assets/img/p-another-year.webp",
       size: st.size, finish: st.fin, price: lay.price[st.size],
-      custom: { layout: st.layout, heading: st.heading, theme: st.theme, photos: have, thumb: used.find(Boolean).thumb } });
+      custom: { layout: st.layout, heading: st.heading, theme: st.theme, photos: have, photoIds: ids, thumb: used.find(Boolean).thumb } });
     warned = false;
   };
   window.addEventListener("hashchange", () => { const k = location.hash.slice(1).split("-")[0]; if (L[k] && k !== st.layout) { const prev = L[st.layout].heading; st.layout = k; if (!st.heading || st.heading === prev) { st.heading = L[k].heading; $("#heading").value = st.heading; } draw(); } });

@@ -11,6 +11,7 @@
     sparkleO: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 3c.9 9.4 4.6 13.1 17 17-12.4 3.9-16.1 7.6-17 17-.9-9.4-4.6-13.1-17-17 12.4-3.9 16.1-7.6 17-17Z"/></svg>',
     frame: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="5" width="32" height="30" rx="2"/><path d="m6 31 10-11 7 7 4-4 9 8"/><circle cx="26" cy="14" r="3"/></svg>',
     gift: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="14" width="30" height="7" rx="1"/><path d="M8 21v14h24V21M20 14v21"/><path d="M20 14c-2-6-9-8-10-4s6 4 10 4Zm0 0c2-6 9-8 10-4s-6 4-10 4Z"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
     menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
@@ -70,6 +71,7 @@
       if (ex) ex.qty += item.qty || 1; else items.push({ ...item, key, qty: item.qty || 1 });
       Cart.save(items);
       toast(item);
+      if (window.PP_TRACK) PP_TRACK("add_to_cart", { id: item.id, name: item.name, price: item.price, qty: item.qty || 1, value: item.price * (item.qty || 1) });
     },
     setQty(key, q) { let items = Cart.items(); const it = items.find(i => i.key === key); if (!it) return; it.qty = q; if (q <= 0) items = items.filter(i => i.key !== key); Cart.save(items); },
     remove(key) { Cart.save(Cart.items().filter(i => i.key !== key)); },
@@ -152,12 +154,14 @@
     <a href="index.html" class="logo" aria-label="PosterPanti home"><img src="assets/img/logo.webp" alt="PosterPanti" width="190" height="52"></a>
     <nav class="nav" aria-label="Main">${navItems.map(n => `<a href="${n[0]}" data-nav="${n[2]}">${n[1]}</a>`).join("")}</nav>
     <div class="search" role="search">${I.search}<label class="sr" for="q">Search</label><input id="q" type="search" placeholder="Search framed art, gifts, vibes..." autocomplete="off"><div class="search-results" id="sr"></div></div>
+    <a class="icon-btn acct-link" href="account.html" aria-label="My account" hidden>${I.user}</a>
     <button class="icon-btn" id="bagBtn" aria-label="Open bag">${I.bag}<span class="badge cart-count">0</span></button>
   </div></header>
   <div class="mnav" id="mnav"><div class="scrim"></div><div class="panel">
     <button class="icon-btn close" aria-label="Close menu">${I.close}</button>
     <a href="index.html"><img src="assets/img/logo.webp" alt="PosterPanti" style="height:40px;margin-bottom:18px"></a>
     ${navItems.map(n => `<a class="big" href="${n[0]}">${n[1]}</a>`).join("")}
+    <a class="big acct-link" href="account.html" hidden>My account</a>
     <a class="big" href="track.html">Track order</a>
     <a class="big" href="contact.html">Contact</a>
     <div class="search" style="width:100%;margin-top:18px">${I.search}<input id="q2" type="search" placeholder="Search framed art..." aria-label="Search"></div>
@@ -192,6 +196,8 @@
 
   document.body.insertAdjacentHTML("afterbegin", header);
   document.body.insertAdjacentHTML("beforeend", footer);
+  /* show the account link only when OTP login is switched on */
+  if (C.accountApi) fetch(C.accountApi + "/config").then(r => r.json()).then(j => { if (j.ok && (j.enabled || j.loggedIn)) $$(".acct-link").forEach(a => a.hidden = false); window.PP_ACCOUNT = j; document.dispatchEvent(new CustomEvent("account:ready", { detail: j })); }).catch(() => {});
   const navMatch = () => $$("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === page));
   navMatch(); window.addEventListener("hashchange", navMatch);
 
@@ -250,6 +256,54 @@
     add(id) { const r = store.get("pp_recent", []).filter(x => x !== id); r.unshift(id); store.set("pp_recent", r.slice(0, 8)); },
     get(except) { return store.get("pp_recent", []).filter(x => x !== except).map(byId).filter(Boolean); }
   };
+  /* ---------- analytics: our own (POST /api/ev, no cookies) + optional GA4 / Meta Pixel when their IDs are set in data.js ---------- */
+  const TRACK = (() => {
+    const off = !C.eventApi || store.get("pp_notrack", false) || (navigator.webdriver && !store.get("pp_track_test", false));
+    const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), b => (b % 36).toString(36)).join("") + Date.now().toString(36);
+    let vid = store.get("pp_vid", ""); if (!vid) { vid = rid(); store.set("pp_vid", vid); }
+    let ss = {}; try { ss = JSON.parse(sessionStorage.getItem("pp_ss") || "{}"); } catch (_) {}
+    if (!ss.s || Date.now() - (ss.t || 0) > 30 * 60e3) {   // new session after 30 min idle; remember where it came from
+      const u = new URL(location.href), P = k => u.searchParams.get(k) || "";
+      let ref = ""; try { ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : ""; } catch (_) {}
+      if (ref === location.hostname.replace(/^www\./, "")) ref = "";
+      const src = P("utm_source") || (P("gclid") ? "google-ads" : P("fbclid") ? (/instagram/.test(ref) ? "instagram" : "facebook") : "")
+        || (/google\./.test(ref) ? "google" : /instagram/.test(ref) ? "instagram" : /facebook|fb\.com/.test(ref) ? "facebook" : /whatsapp|wa\.me/.test(ref) ? "whatsapp" : /youtube/.test(ref) ? "youtube" : /bing\./.test(ref) ? "bing" : /t\.co|twitter|x\.com/.test(ref) ? "twitter" : /pinterest/.test(ref) ? "pinterest" : ref);
+      const w = Math.min(screen.width, innerWidth);
+      ss = { s: rid(), c: { src: src || "", medium: P("utm_medium") || (P("gclid") ? "cpc" : P("fbclid") ? "paid-social" : ""), campaign: P("utm_campaign"), ref, device: w < 600 ? "mobile" : w < 1000 ? "tablet" : "desktop" } };
+    }
+    ss.t = Date.now(); try { sessionStorage.setItem("pp_ss", JSON.stringify(ss)); } catch (_) {}
+    let q = [], timer;
+    const flush = () => {
+      clearTimeout(timer); if (!q.length || off) { q = []; return; }
+      const body = JSON.stringify({ v: vid, s: ss.s, c: ss.c, e: q }); q = [];
+      if (!(navigator.sendBeacon && navigator.sendBeacon(C.eventApi, body))) fetch(C.eventApi, { method: "POST", body, keepalive: true, headers: { "Content-Type": "text/plain" } }).catch(() => {});
+    };
+    addEventListener("pagehide", flush); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+    // third-party tags (only when an ID is set in data.js)
+    if (!off && C.ga4Id) {
+      const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(C.ga4Id); document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); }; gtag("js", new Date()); gtag("config", C.ga4Id);
+    }
+    if (!off && C.metaPixelId) {
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+      fbq("init", C.metaPixelId); fbq("track", "PageView");
+    }
+    const GA = { view_item: "view_item", add_to_cart: "add_to_cart", begin_checkout: "begin_checkout", purchase: "purchase" };
+    const FB = { view_item: "ViewContent", add_to_cart: "AddToCart", begin_checkout: "InitiateCheckout", purchase: "Purchase" };
+    function track(n, d = {}) {
+      if (off) return;
+      q.push({ n, p: location.pathname.replace(/\/index\.html$/, "/"), i: d.id, q: d.qty, v: d.value, o: d.order });
+      if (n === "purchase" || q.length >= 10) flush(); else { clearTimeout(timer); timer = setTimeout(flush, 4000); }
+      const items = d.items || (d.id ? [{ item_id: d.id, item_name: d.name, price: d.price, quantity: d.qty || 1 }] : []);
+      if (window.gtag && GA[n]) gtag("event", GA[n], { currency: "INR", value: d.value, transaction_id: d.order, items });
+      if (window.fbq && FB[n]) fbq("track", FB[n], { currency: "INR", value: d.value, content_type: "product", content_ids: items.map(i => i.item_id), num_items: items.reduce((a, i) => a + (i.quantity || 1), 0) }, d.order ? { eventID: d.order } : undefined);
+    }
+    track("page_view");
+    return track;
+  })();
+  window.PP_TRACK = TRACK;
+  /* ?coupon=CODE on any link → remembered and applied at checkout */
+  try { const cq = new URL(location.href).searchParams.get("coupon"); if (cq && /^[a-z0-9-]{3,20}$/i.test(cq)) { store.set("pp_coupon", cq.toUpperCase()); setTimeout(() => window.PP_TOAST && PP_TOAST(`Coupon <b>${esc(cq.toUpperCase())}</b> will be applied at checkout 🎉`), 600); } } catch (_) {}
   Object.assign(window, { PP_money: money, PP_esc: esc, PP_byId: byId, PP_cat: cat, PP_price: priceOf, PP_from: fromPrice, PP_store: store });
   document.addEventListener("DOMContentLoaded", () => { Cart.render(); window.PP_REVEAL(); });
   if (document.readyState !== "loading") { Cart.render(); window.PP_REVEAL(); }

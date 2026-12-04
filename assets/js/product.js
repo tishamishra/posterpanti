@@ -22,6 +22,7 @@
     const id = document.body.dataset.product || location.hash.slice(1), p = PP_byId(id) || PP_PRODUCTS[0], c = PP_cat(p.cat);
     if (p.custom) { /* custom products are designed in the builder */ }
     PP_RECENT.add(p.id);
+    PP_TRACK("view_item", { id: p.id, name: p.name, price: PP_price(p), value: PP_price(p) });
 
     $("#crumbs").innerHTML = `<a href="index.html">Home</a> / <a href="shop.html#${c.id}">${esc(c.name)}</a> / ${esc(p.name)}`;
     const fins = PP_AV_FIN;
@@ -53,6 +54,7 @@
           <div class="buy-row"><div class="qty"><button data-d="-1" aria-label="Decrease">−</button><span id="qty">1</span><button data-d="1" aria-label="Increase">+</button></div>
           <button class="btn btn-blue" style="flex:1" id="add">Add to bag ${I.bag.replace("<svg",'<svg width="20" height="20"')}</button></div>
           <button class="btn btn-outline btn-block" id="buyNow">Buy it now</button>`}
+        ${C.shipApi ? `<form class="pincheck" id="pinf" novalidate><label for="pchk">${I.truck} Check delivery date</label><div><input class="input" id="pchk" inputmode="numeric" maxlength="6" placeholder="Your pincode" autocomplete="postal-code"><button class="btn btn-ink btn-sm">Check</button></div><p id="pout" aria-live="polite"></p></form>` : ""}
         <div class="assure"><div>${I.truck}Free shipping above ${money(C.freeShippingAbove)}</div><div>${I.box}Dispatched in 2–4 working days</div><div>${I.shield}Arrived damaged? We replace it</div></div>
         <details class="acc" open><summary>Details</summary><ul>
           <li>A4 artwork (21 × 29.7 cm), delivered in a frame</li>
@@ -99,6 +101,23 @@
       const add = () => PP_CART.add({ id: p.id, name: p.name, img: curImg(), variant: variant ? { id: variant.id, label: variant.label } : undefined, size: SZ.id, finish: fin, qty, price: PP_price(p) });
       $("#add").onclick = add;
       $("#buyNow").onclick = () => { add(); location.href = "cart.html"; };
+    }
+    // delivery estimate by pincode (remembers the last pincode)
+    if ($("#pinf")) {
+      const out = $("#pout"), last = (PP_store.get("pp_addr", {}).pin || PP_store.get("pp_pin", ""));
+      const check = async () => {
+        const pin = $("#pchk").value.replace(/\D/g, "");
+        if (!/^[1-9]\d{5}$/.test(pin)) { out.innerHTML = `<span style="color:#b4301b">Enter a 6-digit pincode.</span>`; return; }
+        out.textContent = "Checking…";
+        try {
+          const j = await (await fetch(C.shipApi + "/pincode?pin=" + pin)).json();
+          if (!j.ok || !j.valid) { out.innerHTML = `<span style="color:#b4301b">That pincode doesn't look right.</span>`; return; }
+          PP_store.set("pp_pin", pin);
+          out.innerHTML = j.serviceable ? `Delivery to <b>${esc(j.city || pin)}</b>: <b>${esc(j.eta)}</b>${j.cod ? " · Cash on delivery available" : " · Prepaid only"}` : `<span style="color:#b4301b">Sorry, couriers don't deliver to ${esc(pin)} yet. Message us and we'll try to sort it.</span>`;
+        } catch (_) { out.textContent = "Couldn't check right now — we deliver across India in 3–7 days after dispatch."; }
+      };
+      $("#pinf").onsubmit = e => { e.preventDefault(); check(); };
+      if (last) { $("#pchk").value = last; check(); }
     }
     upd();
 

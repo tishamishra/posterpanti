@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
-<link rel="stylesheet" href="assets/css/style.css?v=2524c968">
+<link rel="stylesheet" href="assets/css/style.css?v=7098e218">
 </head>
 <body data-page="policy">
 <main>
@@ -37,12 +37,13 @@
         <ul><li><b>Order details:</b> your name, phone number, email, delivery address and any gift note you add.</li>
         <li><b>Custom frame content:</b> the photos and text you upload to make a custom photo frame.</li>
         <li><b>Payment information:</b> payments are processed by our payment partner, Razorpay. We don't see or store your full card, UPI or bank details.</li>
-        <li><b>Usage data:</b> basic information such as pages visited, device and browser type, used to keep the website working and improve it.</li>
+        <li><b>Usage data:</b> pages visited, products viewed or added to the bag, device type and the website or campaign that sent you here. We count this ourselves with a random ID stored on your device (no cookies, not linked to your name or number) and keep it for up to 180 days. If we turn on Google Analytics or the Meta (Facebook/Instagram) Pixel to measure our ads, those services also receive this usage data under their own privacy policies.</li>
         <li><b>On your device:</b> we use your browser's local storage to remember your bag, recently viewed items and saved address. This stays on your device.</li></ul>
         <h2 id="use">How we use it</h2>
         <ul><li>To process, print, pack and deliver your order, and to send order and delivery updates.</li>
         <li>To reply to your questions and handle cancellations, replacements and refunds.</li>
         <li>To send newsletters or offers — only if you've signed up. You can unsubscribe anytime.</li>
+        <li>If you type your mobile number at checkout and leave without ordering, we save your bag and may send you one reminder (WhatsApp or SMS) and, if you gave your email, up to two reminder emails with a link back to your bag. Every reminder email has a one-click "stop reminders" link; on WhatsApp just reply STOP.</li>
         <li>To prevent fraud and meet legal, tax and accounting requirements.</li></ul>
         <h2 id="photos">Your photos</h2>
         <p>Photos you upload for a custom frame are used only to make your order. We don't use them for marketing or share them publicly without your permission, and we delete them after your order is completed and any replacement period has ended.</p>
@@ -64,8 +65,8 @@
     </div>
   </section>
 </main>
-<script src="assets/js/data.js?v=22bf574f"></script>
-<script src="assets/js/app.js?v=7d186008"></script>
+<script src="assets/js/data.js?v=7a21da23"></script>
+<script src="assets/js/app.js?v=18644578"></script>
 <script>
 document.querySelectorAll("[data-c]").forEach(el => { const k = el.dataset.c, v = PP_CONFIG[k]; if (v != null) el.textContent = (k === "freeShippingAbove" || k === "shippingFee") ? PP_money(v) : v; });
 document.querySelectorAll("[data-href]").forEach(el => { const k = el.dataset.href; el.href = k === "whatsapp" ? "https://wa.me/" + PP_CONFIG.whatsapp : /email$/i.test(k) ? "mailto:" + PP_CONFIG[k] : "https://instagram.com/" + PP_CONFIG.instagram; });

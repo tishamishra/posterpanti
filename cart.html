@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
-<link rel="stylesheet" href="assets/css/style.css?v=2524c968">
+<link rel="stylesheet" href="assets/css/style.css?v=7098e218">
 </head>
 <body data-page="cart">
 <main class="wrap">
@@ -16,8 +16,8 @@
   <h1 class="display" style="font-size:clamp(48px,6vw,88px);margin-top:10px">Your bag.</h1>
   <div id="cartWrap"></div>
 </main>
-<script src="assets/js/data.js?v=22bf574f"></script>
-<script src="assets/js/app.js?v=7d186008"></script>
+<script src="assets/js/data.js?v=7a21da23"></script>
+<script src="assets/js/app.js?v=18644578"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s), money = PP_money, C = PP_CONFIG, esc = PP_esc, I = PP_ICONS;
@@ -28,6 +28,51 @@
   let PAY = { enabled: false, mode: "" };
   const payReady = C.payApi ? fetch(C.payApi + "/config").then(r => r.json()).then(j => { if (j.ok) PAY = j; }).catch(() => {}) : Promise.resolve();
 
+  /* ---------- coupon: the server works out the discount; we only show it ---------- */
+  const CP_ERR = {
+    not_found: "That code isn't valid.", not_started: "This code isn't active yet.", expired: "This code has expired.",
+    used_up: "This code has been fully used.", already_used: "You've already used this code on this mobile number.",
+    first_only: "This code is for first orders only.", rate_limited: "Too many tries — wait a few minutes."
+  };
+  const cpMsg = r => r.error === "min_total" ? `Add <b>${money(r.short)}</b> more to use this code (orders ${money(r.min)}+).` : (CP_ERR[r.error] || "Couldn't check the code right now.");
+  let cpCode = PP_store.get("pp_coupon", ""), cpRes = null, cpSig = "", cpBusy = false;
+  const cartSig = () => JSON.stringify(PP_CART.items().map(i => [i.id, i.size, i.finish, i.qty, i.variant ? i.variant.id : ""])) + "|" + (($("#phone") || {}).value || "");
+  async function checkCoupon(code){
+    cpBusy = true; const sig = cartSig();
+    let r; try { r = await (await fetch("/api/coupon", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, items: cartLines(PP_CART.items()), phone: ($("#phone") || {}).value || "" }) })).json(); } catch (_) { r = { ok: false, error: "network" }; }
+    cpBusy = false; cpCode = code; cpRes = r; cpSig = sig;
+    if (r.ok) PP_store.set("pp_coupon", r.code);
+    render();
+    return r;
+  }
+  const cpApplied = () => cpRes && cpRes.ok ? cpRes : null;
+
+  /* ---------- save the bag once a mobile is typed (for one reminder), and restore it from a reminder link ---------- */
+  let bagTimer, bagSent = "";
+  function saveBag(){
+    clearTimeout(bagTimer);
+    bagTimer = setTimeout(() => {
+      const ph = ($("#phone") || {}).value || "", items = PP_CART.items();
+      if (!/^[6-9]\d{9}$/.test(ph.trim()) || !items.length || paidHTML) return;
+      const body = JSON.stringify({ phone: ph.trim(), name: $("#name").value.trim(), email: $("#email").value.trim(), items, lines: cartLines(items), coupon: cpCode || "" });
+      if (body === bagSent) return; bagSent = body;
+      fetch("/api/cart", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+    }, 1500);
+  }
+  document.addEventListener("cart:change", saveBag);
+  const restoreT = new URL(location.href).searchParams.get("restore");
+  if (restoreT && /^[a-f0-9]{24}$/.test(restoreT)) {
+    history.replaceState(null, "", location.pathname + location.hash);
+    fetch("/api/cart/restore?t=" + restoreT).then(r => r.json()).then(j => {
+      if (!j.ok || !j.items.length) return;
+      if (j.coupon && !cpCode) { cpCode = j.coupon; PP_store.set("pp_coupon", j.coupon); }
+      PP_store.set("pp_addr", Object.assign({}, PP_store.get("pp_addr", {}), j.phone && !PP_store.get("pp_addr", {}).phone ? { name: j.name, phone: j.phone } : {}));
+      if (!PP_CART.count()) PP_CART.save(j.items);
+      setTimeout(() => { for (const k of ["name", "phone"]) { const el = $("#" + k); if (el && !el.value && j[k]) el.value = j[k]; } }, 50);
+      PP_TOAST && PP_TOAST("Welcome back! Your bag is just as you left it 🛍");
+    }).catch(() => {});
+  }
+
   function render(){
     if (paidHTML) { $("#cartWrap").innerHTML = paidHTML; return; }
     const items = PP_CART.items();
@@ -35,26 +80,28 @@
       $("#cartWrap").innerHTML = `<div class="empty" style="margin:30px 0 90px"><div style="width:70px;margin:0 auto 10px;color:#bbb">${I.frame}</div><b style="font-size:22px">Your wall is waiting.</b><p style="color:var(--muted)">Nothing in your bag yet.</p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn btn-blue" href="shop.html">Shop framed art</a><a class="btn btn-outline" href="custom.html">Make it personal</a></div></div>`;
       return;
     }
-    const sub = PP_CART.subtotal(), ship = PP_CART.shipping();
+    const sub = PP_CART.subtotal(), cpa = cpApplied(), ship = cpa ? cpa.ship : PP_CART.shipping(), total = cpa ? cpa.total : sub + ship;
+    if (cpCode && !cpBusy && cartSig() !== cpSig) setTimeout(() => checkCoupon(cpCode));
     if (!$("#checkout")) {
       $("#cartWrap").innerHTML = `<div class="cart-page">
         <div>
           <div id="lines"></div>
           <form id="checkout" novalidate style="margin-top:36px">
             <h2 class="display" style="font-size:40px;margin-bottom:18px">Delivery details</h2>
+            <div id="acctBox"></div>
             <div class="form-grid">
               <div class="field"><label for="name">Full name</label><input class="input" id="name" required autocomplete="name"></div>
-              <div class="field"><label for="phone">Mobile number</label><input class="input" id="phone" required inputmode="numeric" maxlength="10" placeholder="10-digit mobile" autocomplete="tel-national"></div>
+              <div class="field"><label for="phone">Mobile number</label><input class="input" id="phone" required inputmode="numeric" maxlength="10" placeholder="10-digit mobile" autocomplete="tel-national"><small style="font-size:12px;color:var(--muted)">For delivery updates. If you leave items in your bag, we may send one reminder.</small></div>
               <div class="field full"><label for="email">Email (for order updates)</label><input class="input" id="email" type="email" autocomplete="email"></div>
               <div class="field full"><label for="addr">Address</label><input class="input" id="addr" required placeholder="House no., street, area" autocomplete="street-address"></div>
-              <div class="field"><label for="pin">Pincode</label><input class="input" id="pin" required inputmode="numeric" maxlength="6" autocomplete="postal-code"></div>
+              <div class="field"><label for="pin">Pincode</label><input class="input" id="pin" required inputmode="numeric" maxlength="6" autocomplete="postal-code"><small id="pinInfo" style="font-size:13px;color:var(--muted)"></small></div>
               <div class="field"><label for="city">City</label><input class="input" id="city" required autocomplete="address-level2"></div>
               <div class="field full"><label for="state">State</label><select class="input" id="state" required><option value="">Select state</option>${STATES.map(s => `<option>${s}</option>`).join("")}</select></div>
               <div class="field full"><label for="note">Gift note / instructions (optional)</label><textarea class="input" id="note" maxlength="300" placeholder="Happy birthday Riya! Love, Ankit"></textarea></div>
             </div>
             <h2 class="display" style="font-size:40px;margin:22px 0 14px">Payment</h2>
             <label class="pay-opt"><input type="radio" name="pay" value="upi" checked><div><b>UPI / Cards / Netbanking</b><span id="payNote">Pay securely online with Razorpay — UPI, cards, netbanking and wallets.</span></div></label>
-            <label class="pay-opt"><input type="radio" name="pay" value="cod"><div><b>Cash on delivery</b><span>Pay when it arrives. Not available for custom photo frames.</span></div></label>
+            <label class="pay-opt"><input type="radio" name="pay" value="cod"><div><b>Cash on delivery</b><span id="codNote">Pay when it arrives. Not available for custom photo frames.</span></div></label>
             <p id="err" style="color:#b4301b;font-weight:600;display:none"></p>
             <button class="btn btn-blue btn-block" style="margin-top:10px" id="place">Place order</button>
             <div id="done" style="margin-top:18px"></div>
@@ -69,12 +116,19 @@
     $("#summary").innerHTML = `<h3 style="margin:0 0 12px;font-size:20px">Order summary</h3>
       <div class="row"><span>Subtotal (${PP_CART.count()} item${PP_CART.count() > 1 ? "s" : ""})</span><span>${money(sub)}</span></div>
       <div class="row"><span>Shipping</span><span>${ship ? money(ship) : "Free"}</span></div>
-      ${ship ? `<div class="ship-meter" style="margin:6px 0">Add <b>${money(C.freeShippingAbove - sub)}</b> more for free shipping<div class="bar"><i style="width:${sub / C.freeShippingAbove * 100}%"></i></div></div>` : ""}
-      <div class="row total"><span>Total</span><span>${money(sub + ship)}</span></div>
+      ${cpa && cpa.discount ? `<div class="row" style="color:#0a7a2f"><span>Coupon ${esc(cpa.code)}</span><span>−${money(cpa.discount)}</span></div>` : ""}
+      ${ship && sub < C.freeShippingAbove ? `<div class="ship-meter" style="margin:6px 0">Add <b>${money(C.freeShippingAbove - sub)}</b> more for free shipping<div class="bar"><i style="width:${sub / C.freeShippingAbove * 100}%"></i></div></div>` : ""}
+      <div class="row total"><span>Total</span><span>${money(total)}</span></div>
+      <div class="coupon" id="cpBox">${cpa ? `<div class="cp-on"><span>🏷 <b>${esc(cpa.code)}</b> applied — ${esc(cpa.label)}${cpa.discount + cpa.shipSaved ? ` · you save <b>${money(cpa.discount + cpa.shipSaved)}</b>` : ""}</span><button type="button" id="cpX" aria-label="Remove coupon">Remove</button></div>`
+        : `<details ${cpCode ? "open" : ""}><summary>Have a coupon code?</summary><form id="cpF" novalidate><input class="input" id="cpIn" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code" value="${esc(cpCode)}"><button class="btn btn-ink btn-sm">${cpBusy ? "…" : "Apply"}</button></form>${cpRes && !cpRes.ok ? `<p class="cp-err">${cpMsg(cpRes)}</p>` : ""}</details>`}</div>
       <p style="font-size:13px;color:var(--muted);margin:10px 0 0">All prices in ₹ and include all taxes. Custom frames are checked by our team before printing. By placing an order you agree to our <a href="terms.html" style="text-decoration:underline">Terms</a> and <a href="returns.html" style="text-decoration:underline">Returns policy</a>.</p>`;
+    if ($("#cpF")) $("#cpF").onsubmit = e => { e.preventDefault(); const c = $("#cpIn").value.trim().toUpperCase(); if (c) { $("#cpF button").textContent = "…"; checkCoupon(c); } };
+    if ($("#cpX")) $("#cpX").onclick = () => { cpCode = ""; cpRes = null; PP_store.set("pp_coupon", ""); render(); };
     const hasCustom = items.some(i => i.custom), cod = document.querySelector('input[value="cod"]');
-    cod.disabled = hasCustom; cod.closest(".pay-opt").style.opacity = hasCustom ? .5 : 1;
-    if (hasCustom && cod.checked) document.querySelector('input[value="upi"]').checked = true;
+    const overMax = !!(C.codMax && total > C.codMax);
+    cod.disabled = hasCustom || overMax; cod.closest(".pay-opt").style.opacity = cod.disabled ? .5 : 1;
+    $("#codNote").textContent = hasCustom ? "Not available for custom photo frames." : overMax ? `Available for orders up to ${money(C.codMax)}.` : "Pay when it arrives." + (window.PP_ACCOUNT && PP_ACCOUNT.enabled ? " We'll verify your mobile with a one-time code." : "");
+    if (cod.disabled && cod.checked) document.querySelector('input[value="upi"]').checked = true;
     payReady.then(() => {
       const n = $("#payNote"); if (!n) return;
       n.innerHTML = !PAY.enabled ? "Online payment is coming soon — for now we'll send you a UPI link on WhatsApp."
@@ -87,14 +141,95 @@
     return new Promise((ok, fail) => { const s = document.createElement("script"); s.src = "https://checkout.razorpay.com/v1/checkout.js"; s.onload = ok; s.onerror = fail; document.head.append(s); });
   }
   const cartLines = items => items.map(i => ({ id: i.id, size: i.size, finish: i.finish, variant: i.variant ? i.variant.id : "", qty: i.qty, price: i.price,
-    name: i.name, ...(i.custom ? { custom: { heading: i.custom.heading, photos: i.custom.photos, theme: i.custom.theme } } : {}) }));
+    name: i.name, ...(i.custom ? { custom: { heading: i.custom.heading, photos: i.custom.photos, theme: i.custom.theme, layout: i.custom.layout, photoIds: i.custom.photoIds || [] } } : {}) }));
   const PAY_ERR = {
     cart_changed: "Something in your bag has changed or is no longer available. Please remove it and add it again.",
     invalid: "Please check your delivery details.", rate_limited: "Too many attempts. Please wait a few minutes and try again.",
     gateway: "The payment service didn't respond. Please try again in a minute."
   };
 
+  /* ---------- cash on delivery: saved on the server first; may ask for a one-time code ---------- */
+  const COD_ERR = {
+    cod_custom: "Cash on delivery isn't available for custom photo frames. Please pay online.",
+    cod_max: `Cash on delivery is available for orders up to ${money(C.codMax || 0)}. Please pay online for this one.`,
+    cod_blocked: "Cash on delivery isn't available for this mobile number. Please pay online — UPI takes a few seconds.",
+    cod_limit: "You already have cash-on-delivery orders on the way. Please pay online for this one, or order again once they arrive.",
+    cod_pin: "Couriers can't collect cash at this pincode. Please pay online.",
+    duplicate: "This order was already placed. Check your WhatsApp or the Track page."
+  };
+  const newId = () => "PP" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Array.from(crypto.getRandomValues(new Uint8Array(4)), b => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[b % 31]).join("");
+  const showErr = m => { $("#err").innerHTML = m; $("#err").style.display = "block"; $("#err").scrollIntoView({ block: "center", behavior: "smooth" }); };
+  async function placeCod(d, items, btn, id) {
+    id = id || newId();
+    const total = cpApplied() ? cpRes.total : PP_CART.subtotal() + PP_CART.shipping(), label = btn.textContent;
+    btn.disabled = true; btn.textContent = "Placing order…"; $("#err").style.display = "none";
+    let j = {};
+    try { j = await (await fetch(C.orderApi, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, ...d, total, pay: "cod", items: cartLines(items), coupon: cpApplied() ? cpRes.code : "" }) })).json(); } catch (_) { j = { error: "network" }; }
+    btn.disabled = false; btn.textContent = label;
+    if (j.ok) return showCod(id, d.phone, total, j.status === "confirmed");
+    if (j.error === "cod_verify") return askOtp(d, items, btn, id);
+    if (j.error === "coupon") { showErr(cpMsg({ error: j.reason, min: j.min, short: j.min - PP_CART.subtotal() }) + " Remove the coupon or try again."); checkCoupon(cpCode); return; }
+    if (/^cod_/.test(j.error || "")) { const u = document.querySelector('input[value="upi"]'); if (u && PAY.enabled) u.checked = true; }
+    showErr(COD_ERR[j.error] || PAY_ERR[j.error] || "Couldn't place your order — please check your connection and try again.");
+  }
+  async function askOtp(d, items, btn, id) {
+    const A = C.accountApi, post = (p, b) => fetch(A + p, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-PP": "1" }, body: JSON.stringify(b) }).then(r => r.json()).catch(() => ({ error: "network" }));
+    $("#done").innerHTML = `<div class="notice" id="otpBox"><b>One quick step for cash on delivery</b><br>
+      <span id="otpTo">Sending a 6-digit code to +91 ${esc(d.phone)}…</span>
+      <div style="display:flex;gap:8px;margin:10px 0 4px"><input class="input" id="otpIn" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code" style="flex:1;min-width:0"><button type="button" class="btn btn-blue btn-sm" id="otpGo">Verify &amp; place order</button></div>
+      <small id="otpMsg" style="display:block;min-height:1.2em"></small><button type="button" class="btn btn-outline btn-sm" id="otpRe" style="margin-top:6px" disabled>Resend code</button>
+      <small style="display:block;margin-top:8px;color:var(--muted)">Wrong number? Fix it above and press Place order again. Or pay online — no code needed.</small></div>`;
+    $("#otpBox").scrollIntoView({ block: "center", behavior: "smooth" });
+    let timer;
+    const sendCode = async () => {
+      $("#otpRe").disabled = true; $("#otpMsg").textContent = "";
+      const j = await post("/otp", { phone: d.phone });
+      if (!j.ok) {
+        $("#otpTo").textContent = j.error === "wait" ? "A code was just sent — please wait 30 seconds before asking again." : j.error === "rate_limited" ? "Too many codes asked for. Please pay online, or try again in an hour." : "Couldn't send the code right now. Please pay online, or try again in a minute.";
+        setTimeout(() => { if ($("#otpRe")) $("#otpRe").disabled = false; }, 30e3); return;
+      }
+      $("#otpTo").innerHTML = `We've sent a code by SMS to <b>+91 ${esc(d.phone)}</b>.` + (j.devCode ? ` <span style="color:var(--muted)">(preview code: ${j.devCode})</span>` : "");
+      let left = 30; clearInterval(timer);
+      timer = setInterval(() => { const b = $("#otpRe"); if (!b) return clearInterval(timer); if (--left <= 0) { clearInterval(timer); b.disabled = false; b.textContent = "Resend code"; } else b.textContent = `Resend in ${left}s`; }, 1000);
+      $("#otpIn").focus();
+    };
+    $("#otpRe").onclick = sendCode;
+    $("#otpGo").onclick = async () => {
+      const code = $("#otpIn").value.replace(/\D/g, "");
+      if (code.length !== 6) { $("#otpMsg").textContent = "Enter the 6-digit code from the SMS."; return; }
+      $("#otpGo").disabled = true; $("#otpMsg").textContent = "Checking…";
+      const j = await post("/verify", { phone: d.phone, code });
+      $("#otpGo").disabled = false;
+      if (!j.ok) { $("#otpMsg").innerHTML = `<span style="color:#b4301b">${j.error === "wrong_code" ? `That code isn't right${j.left > 0 ? ` — ${j.left} tries left` : ""}.` : j.error === "expired" || j.error === "too_many" ? "That code has expired. Press Resend code." : "Couldn't check the code. Try again."}</span>`; return; }
+      clearInterval(timer); $("#done").innerHTML = "";
+      placeCod(d, items, btn, id);
+    };
+    $("#otpIn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#otpGo").click(); } };
+    sendCode();
+  }
+  const gaItems = () => PP_CART.items().map(i => ({ item_id: i.id, item_name: i.name, price: i.price, quantity: i.qty }));
+  const trackBuy = (id, total) => PP_TRACK("purchase", { order: id, value: total, items: gaItems() });
+  function showCod(id, phone, total, confirmed){
+    trackBuy(id, total);
+    PP_store.set("pp_coupon", ""); cpCode = ""; cpRes = null;
+    PP_store.set("pp_orders", [{ id, phone, at: Date.now() }].concat(PP_store.get("pp_orders", []).filter(o => o.id !== id)).slice(0, 10));
+    const wa = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(`Hi PosterPanti! Confirming my cash-on-delivery order ${id}.`)}`;
+    paidHTML = `<div class="panelbox" style="max-width:640px;margin:20px 0 90px">
+      <h2 class="display" style="font-size:44px;margin:0 0 10px">Order placed! 🎉</h2>
+      <p style="font-size:18px">Your order ID is <b>${esc(id)}</b> · Cash on delivery: keep <b>${money(total)}</b> ready.</p>
+      <p style="color:var(--muted)">${confirmed ? "Your mobile is verified, so we've started on it. We'll message you on WhatsApp when it's dispatched." : "We'll call or WhatsApp you shortly to confirm, then start printing. To skip the wait, tap below."}</p>
+      ${confirmed ? "" : `<p><a class="btn btn-blue btn-sm" href="${wa}" target="_blank" rel="noopener">${I.whatsapp.replace("<svg",'<svg width="18" height="18"')} Confirm on WhatsApp</a></p>`}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn btn-blue" href="track.html?order=${encodeURIComponent(id)}&phone=${encodeURIComponent(phone)}">Track your order</a><a class="btn btn-outline" href="shop.html">Keep shopping</a></div></div>`;
+    const h1 = document.querySelector("h1"); if (h1) h1.textContent = "Thank you.";
+    PP_CART.clear();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function showPaid(id, phone, total, hasCustom, confirmed){
+    PP_store.set("pp_coupon", ""); cpCode = ""; cpRes = null;
+    if (PP_CART.count()) trackBuy(id, total || PP_CART.subtotal() + PP_CART.shipping());
     PP_store.set("pp_orders", [{ id, phone, at: Date.now() }].concat(PP_store.get("pp_orders", []).filter(o => o.id !== id)).slice(0, 10));
     const wa = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(`Hi PosterPanti! I've paid for order ${id}. Sending my photos for the custom frame.`)}`;
     paidHTML = `<div class="panelbox" style="max-width:640px;margin:20px 0 90px">
@@ -115,11 +250,12 @@
     let j;
     try {
       await loadRazorpay();
-      const r = await fetch(C.payApi + "/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...d, items: cartLines(items) }) });
+      const r = await fetch(C.payApi + "/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...d, items: cartLines(items), coupon: cpApplied() ? cpRes.code : "" }) });
       j = await r.json();
+      if (j.error === "coupon") { fail(cpMsg({ error: j.reason, min: j.min, short: j.min - PP_CART.subtotal() }) + " Remove the coupon or try again."); checkCoupon(cpCode); return; }
       if (!r.ok || !j.ok) return fail(PAY_ERR[j.error] || "We couldn't start the payment. Please try again, or choose WhatsApp below.");
     } catch (_) { return fail("We couldn't reach the payment service. Check your internet and try again."); }
-    const hasCustom = items.some(i => i.custom);
+    const hasCustom = items.some(i => i.custom && (i.custom.photoIds || []).length < (i.custom.photos || 1));   // photos still missing → ask on WhatsApp
     const rz = new Razorpay({
       key: j.key, order_id: j.rzpOrderId, amount: j.amount, currency: j.currency, name: j.name, description: "Order " + j.id,
       image: j.image || undefined, prefill: j.prefill, notes: { order_id: j.id }, theme: { color: "#0046E8" },
@@ -135,8 +271,50 @@
     rz.open();
   }
 
+  // pincode → fill city + state, show delivery estimate, block COD where couriers can't collect cash
+  let pinAuto = {};
+  async function pinLookup(){
+    const pin = $("#pin").value.replace(/\D/g, ""), info = $("#pinInfo"), cod = document.querySelector('input[value="cod"]');
+    if (!C.shipApi || !/^[1-9]\d{5}$/.test(pin)) { info.textContent = ""; return; }
+    try {
+      const j = await (await fetch(C.shipApi + "/pincode?pin=" + pin)).json();
+      if ($("#pin").value.replace(/\D/g, "") !== pin) return;
+      if (!j.ok || !j.valid) { info.innerHTML = `<span style="color:#b4301b">This pincode doesn't look right.</span>`; return; }
+      if (j.city && (!$("#city").value || $("#city").value === pinAuto.city)) $("#city").value = pinAuto.city = j.city;
+      if (j.state && [...$("#state").options].some(o => o.value === j.state) && (!$("#state").value || $("#state").value === pinAuto.state)) $("#state").value = pinAuto.state = j.state;
+      info.innerHTML = j.serviceable ? `Expected delivery: <b>${esc(j.eta)}</b>` : `<span style="color:#b4301b">Couriers don't deliver here yet — message us on WhatsApp.</span>`;
+      const hasCustom = PP_CART.items().some(i => i.custom);
+      if (cod) { cod.disabled = hasCustom || j.cod === false || !!(C.codMax && PP_CART.subtotal() + PP_CART.shipping() > C.codMax); if (j.cod === false && !hasCustom) $("#codNote").textContent = "Couriers can't collect cash at this pincode."; cod.closest(".pay-opt").style.opacity = cod.disabled ? .5 : 1; if (cod.disabled && cod.checked) document.querySelector('input[value="upi"]').checked = true; }
+    } catch (_) {}
+  }
+
   function bindForm(){
+    $("#phone").addEventListener("change", () => { if (cpCode) checkCoupon(cpCode); });
+    ["phone", "name", "email"].forEach(k => $("#" + k).addEventListener("input", saveBag));
+    saveBag();
+    $("#checkout").addEventListener("focusin", function once(){ $("#checkout").removeEventListener("focusin", once); if (PP_CART.count()) PP_TRACK("begin_checkout", { value: PP_CART.subtotal() + PP_CART.shipping(), items: gaItems() }); });
+    $("#pin").addEventListener("input", () => { if ($("#pin").value.replace(/\D/g, "").length === 6) pinLookup(); else $("#pinInfo").textContent = ""; });
+    if (!$("#pin").value && PP_store.get("pp_pin", "")) $("#pin").value = PP_store.get("pp_pin", "");
+    setTimeout(pinLookup, 600);
     ["name","phone","email","addr","pin","city","state"].forEach(k => { if (saved[k]) $("#" + k).value = saved[k]; });
+    // logged in → offer saved addresses; logged out → a gentle login link
+    if (C.accountApi) fetch(C.accountApi + "/me").then(r => r.json()).then(j => {
+      const box = $("#acctBox"); if (!box) return;
+      if (!j.ok) {
+        fetch(C.accountApi + "/config").then(r => r.json()).then(c => { if (c.enabled) box.innerHTML = `<p style="margin:-6px 0 16px;font-size:14px">Ordered before? <a href="account.html" style="text-decoration:underline">Log in</a> to use your saved addresses.</p>`; }).catch(() => {});
+        return;
+      }
+      const me = j.me, fill = a => { ["name","addr","city","pin"].forEach(k => $("#" + k).value = a[k]); $("#state").value = a.state; };
+      if (!$("#phone").value) $("#phone").value = me.phone;
+      if (!$("#email").value && me.email) $("#email").value = me.email;
+      if (!$("#name").value && me.name) $("#name").value = me.name;
+      if (!me.addresses.length) return;
+      if (!$("#addr").value) fill(me.addresses[0]);
+      box.innerHTML = `<p style="margin:-6px 0 8px;font-size:14px;font-weight:600">Your saved addresses</p><div class="addr-chips">${me.addresses.map((a, i) => `<button type="button" data-a="${i}"><b>${esc(a.name)}</b><br>${esc(a.addr)}, ${esc(a.city)} - ${esc(a.pin)}</button>`).join("")}</div>`;
+      const mark = () => box.querySelectorAll("[data-a]").forEach(b => { const a = me.addresses[+b.dataset.a]; b.classList.toggle("on", $("#addr").value === a.addr && $("#pin").value === a.pin); });
+      box.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { fill(me.addresses[+b.dataset.a]); mark(); });
+      mark();
+    }).catch(() => {});
     $("#checkout").addEventListener("submit", e => {
       e.preventDefault();
       const v = k => $("#" + k).value.trim(), errs = [];
@@ -154,6 +332,7 @@
       if (pay === "upi" && PAY.enabled) {
         return payOnline(Object.fromEntries(["name","phone","email","addr","pin","city","state","note"].map(k => [k, v(k)])), items, $("#place"));
       }
+      if (pay === "cod" && C.orderApi) return placeCod(Object.fromEntries(["name","phone","email","addr","pin","city","state","note"].map(k => [k, v(k)])), items, $("#place"));
       const total = PP_CART.subtotal() + PP_CART.shipping();
       const orderId = "PP" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Array.from(crypto.getRandomValues(new Uint8Array(4)), b => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[b % 31]).join("");
       PP_store.set("pp_orders", [{ id: orderId, phone: v("phone"), at: Date.now() }].concat(PP_store.get("pp_orders", [])).slice(0, 10));
@@ -174,6 +353,7 @@
     });
   }
   document.addEventListener("cart:change", render);
+  document.addEventListener("account:ready", e => { const n = $("#codNote"); if (n && e.detail.enabled && n.textContent === "Pay when it arrives.") n.textContent += " We'll verify your mobile with a one-time code."; });
   render();
 })();
 </script>

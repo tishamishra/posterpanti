@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
-<link rel="stylesheet" href="assets/css/style.css?v=2524c968">
+<link rel="stylesheet" href="assets/css/style.css?v=7098e218">
 </head>
 <body data-page="track">
 <main>
@@ -57,8 +57,8 @@
     </div>
   </section>
 </main>
-<script src="assets/js/data.js?v=22bf574f"></script>
-<script src="assets/js/app.js?v=7d186008"></script>
+<script src="assets/js/data.js?v=7a21da23"></script>
+<script src="assets/js/app.js?v=18644578"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s), C = PP_CONFIG, esc = PP_esc;
@@ -113,6 +113,7 @@
       <h3>Order ${esc(o.id)}</h3>
       ${cancelled ? `<div class="notice"><b>This order was cancelled.</b> Refunds are explained in our <a href="returns.html" style="text-decoration:underline">returns policy</a>.</div>` : `<ol class="tl">${steps}</ol>`}
       ${o.eta && !cancelled ? `<p style="margin:14px 0 0"><b>Expected delivery:</b> ${esc(o.eta)}</p>` : ""}
+      ${o.invoice ? `<p style="margin:10px 0 0"><a class="btn btn-outline btn-sm" href="/api/invoice?order=${encodeURIComponent(o.id)}&phone=${encodeURIComponent($("#ph").value.replace(/\D/g, ""))}" target="_blank" rel="noopener">Download invoice</a></p>` : ""}
       ${o.awb ? `<p style="margin:10px 0 0"><b>${esc(o.courier || "Courier")}</b> · Tracking no. <b>${esc(o.awb)}</b> ${trackUrl ? `<a class="btn btn-blue btn-sm" style="margin-left:6px" href="${esc(trackUrl)}" target="_blank" rel="noopener">Live courier tracking</a>` : ""}</p>` : ""}
       ${events ? `<ul class="tl-events">${events}</ul>` : ""}
     </div>`;

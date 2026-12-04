@@ -15,6 +15,9 @@ window.PP_CONFIG = {
   email: "hello@posterpanti.com",           // <-- support email
   hours: "Mon–Sat, 10 am – 7 pm IST",
   gstin: "",                                // <-- GSTIN (agar registered ho). Empty = nahi dikhega
+  gstRate: 12,                              // GST % included in prices — used on invoices only when gstin is set (CA se confirm karein)
+  hsn: "4911",                              // HSN code printed on invoices (printed pictures/prints) — CA se confirm karein
+  invoicePrefix: "PP",                      // invoice numbers look like PP/26-27/0001
   grievanceName: "Vishal Kumar",            // <-- Grievance Officer ka naam (E-Commerce Rules 2020 — compulsory)
   grievanceEmail: "hello@posterpanti.com",  // <-- Grievance Officer email
   grievancePhone: "+91 63666 66847",        // <-- Grievance Officer phone
@@ -26,6 +29,14 @@ window.PP_CONFIG = {
   trackApi: "/api/track",                   // order-tracking lookup. Empty = tracking page falls back to WhatsApp
   reviewApi: "/api/reviews",                // customer reviews (held for approval). Empty = reviews hidden
   orderApi: "/api/orders",                  // checkout saves each order here so it can be tracked. Empty = not saved
+  photoApi: "/api/custom-photo",            // custom-frame photos upload here at print quality. Empty = customer sends them on WhatsApp
+  accountApi: "/api/account",               // mobile-OTP login, My orders, saved addresses. Empty = no accounts
+  codMax: 3000,                             // no cash on delivery above this order total (₹). 0 = no limit
+  codMaxOpen: 2,                            // max undelivered COD orders per mobile number
+  shipApi: "/api/ship",                     // pincode → city/state + delivery estimate. Empty = no pincode check
+  eventApi: "/api/ev",                      // our own visitor stats (Admin → Stats). Empty = off
+  ga4Id: "",                                // Google Analytics 4 measurement ID, e.g. "G-XXXXXXXXXX" (optional)
+  metaPixelId: "",                          // Meta (Facebook/Instagram) Pixel ID, digits only (optional)
   payApi: "/api/pay",                       // Razorpay online payments (keys live on the server in .env). Empty = online payment off
   subscribeApi: "/api/subscribe",           // newsletter sign-ups are saved here. Empty = shows "opens soon"
 };

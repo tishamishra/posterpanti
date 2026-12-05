@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
-<link rel="stylesheet" href="assets/css/style.css?v=e847fe3f">
+<link rel="stylesheet" href="assets/css/style.css?v=419906a4">
 </head>
 <body data-page="policy">
 <main>
@@ -54,7 +54,7 @@
   </section>
 </main>
 <script src="assets/js/data.js?v=78277d24"></script>
-<script src="assets/js/app.js?v=4048c1e8"></script>
+<script src="assets/js/app.js?v=4e50655d"></script>
 <script>
 document.querySelectorAll("[data-c]").forEach(el => { const k = el.dataset.c, v = PP_CONFIG[k]; if (v != null) el.textContent = (k === "freeShippingAbove" || k === "shippingFee") ? PP_money(v) : v; });
 document.querySelectorAll("[data-href]").forEach(el => { const k = el.dataset.href; el.href = k === "whatsapp" ? "https://wa.me/" + PP_CONFIG.whatsapp : /email$/i.test(k) ? "mailto:" + PP_CONFIG[k] : "https://instagram.com/" + PP_CONFIG.instagram; });

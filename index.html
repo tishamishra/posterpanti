@@ -14,7 +14,7 @@
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="preload" href="assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
-<link rel="stylesheet" href="assets/css/style.css?v=e847fe3f">
+<link rel="stylesheet" href="assets/css/style.css?v=419906a4">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"PosterPanti","url":"https://posterpanti.com/","logo":"https://posterpanti.com/assets/img/logo.webp","sameAs":["https://instagram.com/posterpanti"]}</script>
 </head>
 <body data-page="home">
@@ -51,6 +51,14 @@
     <div class="wrap">
       <div class="sec-head"><h2 class="display">Pick your personality.</h2><a class="link" href="shop.html">Shop all <span data-i="arrow"></span></a></div>
       <div class="cats" id="cats"></div>
+    </div>
+  </section>
+
+  <!-- SHOP BY ROOM -->
+  <section class="section" style="padding-top:0;padding-bottom:clamp(40px,5vw,64px)">
+    <div class="wrap">
+      <div class="sec-head"><div><h2 class="display">Shop by room.</h2><p class="sec-sub">Living room, bedroom, kitchen, bathroom or your desk — art that fits the spot.</p></div><a class="link" href="sitemap.html">All pages <span data-i="arrow"></span></a></div>
+      <div class="cats rooms five" id="homeRooms"></div>
     </div>
   </section>
 
@@ -193,7 +201,7 @@
 </main>
 
 <script src="assets/js/data.js?v=78277d24"></script>
-<script src="assets/js/app.js?v=4048c1e8"></script>
+<script src="assets/js/app.js?v=4e50655d"></script>
 <script src="assets/js/reviews.js?v=61975286"></script>
 <script>
 (function(){
@@ -204,6 +212,12 @@
       <div class="img"><img src="${c.img}" alt="${c.name}" loading="lazy"></div>
       <div class="lbl">${c.name}<span class="arrow-circle">${I.arrow}</span></div>
     </a>`).join("");
+  const usedPic = new Set();
+  document.getElementById("homeRooms").innerHTML = (window.PP_ROOMS || []).map(r => { const inRoom = PP_PRODUCTS.filter(p => (p.rooms || []).includes(r.id)), pic = inRoom.find(p => !usedPic.has(p.id)) || inRoom[0]; if (pic) usedPic.add(pic.id); return `
+    <a class="cat-card rv" href="room/${r.slug}.html" style="--c:${r.color};--t:${r.text}">
+      <div class="img">${pic ? `<img src="${pic.img}" alt="${r.name} wall art" loading="lazy">` : ""}</div>
+      <div class="lbl">${r.name}<span class="arrow-circle">${I.arrow}</span></div>
+    </a>`; }).join("");
   const fresh = ["bad-decisions-good-company","chai-break","social-battery-low","golden-hour","main-character-energy","another-year-of-us","good-people-good-chai","sunset-state-of-mind"];
   const freshEl = document.getElementById("fresh"), tabs = document.getElementById("freshTabs");
   const showFresh = t => {

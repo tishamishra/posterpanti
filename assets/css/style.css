@@ -184,6 +184,31 @@ button{cursor:pointer}
 /* ---------- footer ---------- */
 .footer{background:var(--blue);color:#fff;padding:64px 0 28px}
 .footer .top{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1.4fr;gap:40px}
+/* header "Framed Art" mega menu */
+.nav-dd{position:relative;display:flex;align-items:center}
+.nav-dd>a{display:inline-flex;align-items:center;gap:5px}
+.nav-dd .caret{width:12px;height:12px;transition:transform .2s}
+.nav-dd:hover .caret,.nav-dd:focus-within .caret{transform:rotate(180deg)}
+.mega{position:absolute;top:100%;left:50%;transform:translateX(-30%);padding-top:14px;display:none;z-index:70}
+.nav-dd:hover .mega,.nav-dd:focus-within .mega{display:block}
+.mega-in{display:grid;grid-template-columns:repeat(3,minmax(180px,auto));gap:28px;background:#fff;border:1.5px solid var(--ink);border-radius:18px;box-shadow:0 22px 44px rgba(0,0,0,.16);padding:22px 26px}
+.mega h5{margin:0 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mega a{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:15px;white-space:nowrap}
+.mega a::after{display:none}
+.mega a:hover{color:var(--blue)}
+.mega a i,.msub a i{width:10px;height:10px;border-radius:50%;background:var(--c);border:1px solid rgba(0,0,0,.2);flex:none}
+.mnav .panel{overflow-y:auto}
+.msub{margin:-2px 0 4px 4px}
+.msub summary{font-weight:700;font-size:16px;cursor:pointer;padding:4px 0}
+.msub a{display:flex;align-items:center;gap:9px;padding:6px 0 6px 6px;font-size:17px;font-weight:500}
+/* visitor sitemap page */
+.smap{columns:3 260px;column-gap:40px}
+.smap section{break-inside:avoid;margin:0 0 30px}
+.smap h2{font-size:28px;margin:0 0 10px}
+.smap ul{list-style:none;margin:0;padding:0}
+.smap li{padding:5px 0;font-size:16px}
+.smap li a{text-decoration:underline;text-underline-offset:3px}
+.smap small{color:var(--muted)}
 /* shop by room */
 .cats.rooms{grid-template-columns:repeat(4,1fr)}
 .cats.rooms.five{grid-template-columns:repeat(5,1fr)}

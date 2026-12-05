@@ -147,12 +147,26 @@
   /* ---------- layout chrome ---------- */
   const page = document.body.dataset.page || "";
   const navItems = [["shop.html", "Framed Art", "shop"], ["custom.html", "Custom Frames", "custom"], ["gifts.html", "Gift Something Cool", "gifts"], ["about.html", "Our Story", "about"]];
+  /* "Framed Art" menu: by theme / by room / collections (rooms come from PP_ROOMS in data.js) */
+  const ROOMS = window.PP_ROOMS || [];
+  const menu = {
+    theme: [...CATS.filter(c => c.id !== "custom").map(c => [`shop.html#${c.id}`, c.name, c.color]), ["shop.html#desi", "Desi Edit", "#FF9EC7"], ["custom.html", "Custom Photo Frames", "#FDE351"]],
+    room: ROOMS.map(r => [`room/${r.slug}.html`, r.name, r.color]),
+    more: [["shop.html", "All framed art"], ["shop.html#new", "New in"], ["shop.html#gift", "Gift picks"], ["gifts.html", "Gift guide"], ["sitemap.html", "All pages (sitemap)"]]
+  };
+  const mLink = ([h, n, c]) => `<a href="${h}">${c ? `<i style="--c:${c}"></i>` : ""}${esc(n)}</a>`;
+  const mega = `<div class="mega" role="menu"><div class="mega-in">
+      <div><h5>Shop by theme</h5>${menu.theme.map(mLink).join("")}</div>
+      ${ROOMS.length ? `<div><h5>Shop by room</h5>${menu.room.map(mLink).join("")}</div>` : ""}
+      <div><h5>Collections</h5>${menu.more.map(mLink).join("")}</div></div></div>`;
+  const mnavSub = `<details class="msub"><summary>By theme</summary>${menu.theme.map(mLink).join("")}</details>
+    ${ROOMS.length ? `<details class="msub"><summary>By room</summary>${menu.room.map(mLink).join("")}</details>` : ""}`;
   const header = `
   <div class="topbar">${I.sparkle}<div class="msgs"><span class="on">Big wall energy. Desi soul.</span><span>A4 framed art, ready to hang</span><span>Free shipping above ${money(C.freeShippingAbove)}</span></div>${I.sparkle}</div>
   <header class="header"><div class="wrap">
     <button class="icon-btn burger" id="burger" aria-label="Open menu">${I.menu}</button>
     <a href="index.html" class="logo" aria-label="PosterPanti home"><img src="assets/img/logo.webp" alt="PosterPanti" width="190" height="52"></a>
-    <nav class="nav" aria-label="Main">${navItems.map(n => `<a href="${n[0]}" data-nav="${n[2]}">${n[1]}</a>`).join("")}</nav>
+    <nav class="nav" aria-label="Main">${navItems.map(n => n[2] === "shop" ? `<div class="nav-dd"><a href="${n[0]}" data-nav="${n[2]}" aria-haspopup="true">${n[1]}<svg class="caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>${mega}</div>` : `<a href="${n[0]}" data-nav="${n[2]}">${n[1]}</a>`).join("")}</nav>
     <div class="search" role="search">${I.search}<label class="sr" for="q">Search</label><input id="q" type="search" placeholder="Search framed art, gifts, vibes..." autocomplete="off"><div class="search-results" id="sr"></div></div>
     <a class="icon-btn acct-link" href="account.html" aria-label="Log in or create account" title="Log in / My account">${I.user}<i class="acct-dot"></i></a>
     <button class="icon-btn" id="bagBtn" aria-label="Open bag">${I.bag}<span class="badge cart-count">0</span></button>
@@ -160,7 +174,7 @@
   <div class="mnav" id="mnav"><div class="scrim"></div><div class="panel">
     <button class="icon-btn close" aria-label="Close menu">${I.close}</button>
     <a href="index.html"><img src="assets/img/logo.webp" alt="PosterPanti" style="height:40px;margin-bottom:18px"></a>
-    ${navItems.map(n => `<a class="big" href="${n[0]}">${n[1]}</a>`).join("")}
+    ${navItems.map(n => `<a class="big" href="${n[0]}">${n[1]}</a>${n[2] === "shop" ? mnavSub : ""}`).join("")}
     <a class="big acct-link" href="account.html"><span class="acct-txt">Log in / Sign up</span></a>
     <a class="big" href="track.html">Track order</a>
     <a class="big" href="contact.html">Contact</a>
@@ -184,7 +198,7 @@
       <div><h4>Need a hand?</h4><ul><li><a href="contact.html">Contact us</a></li><li><a href="about.html#faq">FAQs</a></li><li><a href="account.html">My account</a></li><li><a href="track.html">Track your order</a></li><li><a href="shipping.html">Shipping &amp; delivery</a></li><li><a href="returns.html">Returns, refunds &amp; cancellation</a></li><li><a href="cart.html">Your bag</a></li></ul></div>
       <div><h4>The brand</h4><ul><li><a href="about.html">Our story</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="terms.html">Terms &amp; conditions</a></li><li><a href="https://instagram.com/${C.instagram}">Instagram @${C.instagram}</a></li></ul></div>
     </div>
-    <div class="bottom"><span>© ${new Date().getFullYear()} ${esc(C.legalName || "PosterPanti")} · ${esc(C.address)}${C.gstin ? " · GSTIN " + esc(C.gstin) : ""}</span><span>India · English &nbsp;|&nbsp; <a href="#" id="toTop">Back to top ↑</a></span></div>
+    <div class="bottom"><span>© ${new Date().getFullYear()} ${esc(C.legalName || "PosterPanti")} · ${esc(C.address)}${C.gstin ? " · GSTIN " + esc(C.gstin) : ""}</span><span><a href="sitemap.html">Sitemap</a> &nbsp;|&nbsp; India · English &nbsp;|&nbsp; <a href="#" id="toTop">Back to top ↑</a></span></div>
   </div><a href="index.html" class="wordmark" aria-label="PosterPanti home"><span class="wm-en" data-t="POSTER">POSTER</span><span class="wm-hi">पंती</span></a></footer>
   <div class="drawer" id="drawer" aria-hidden="true"><div class="scrim"></div><aside class="panel" role="dialog" aria-label="Your bag">
     <div class="dh"><h3>Your bag</h3><button class="icon-btn" id="drawerClose" aria-label="Close bag">${I.close}</button></div>

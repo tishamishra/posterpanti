@@ -204,6 +204,50 @@ ${indexed ? "" : `<meta name="robots" content="noindex, follow"><!-- fewer than 
   fs.writeFileSync(path.join(ROOT, "room", r.slug + ".html"), html);
 }
 
+// ---------- sitemap.html: every page on one list, for visitors (sitemap.xml is the one for Google) ----------
+{
+  const li = (h, t, note = "") => `<li><a href="${h}">${esc(t)}</a>${note ? ` <small>${esc(note)}</small>` : ""}</li>`;
+  const sec = (t, items) => `<section><h2 class="display">${esc(t)}</h2><ul>${items.join("")}</ul></section>`;
+  const byCat = PP_CATEGORIES.map(c => sec(c.name, PP_PRODUCTS.filter(p => p.cat === c.id).map(p => li(`art/${p.id}.html`, p.name))));
+  const body = [
+    sec("Shop", [li("index.html", "Home"), li("shop.html", "All framed art"), ...PP_CATEGORIES.map(c => li(c.id === "custom" ? "custom.html" : `shop.html#${c.id}`, c.name)),
+      li("shop.html#desi", "Desi edit"), li("shop.html#new", "New in"), li("shop.html#gift", "Gift picks"), li("gifts.html", "Gift guide")]),
+    sec("Shop by room", PP_ROOMS.map(r => { const n = PP_PRODUCTS.filter(p => (p.rooms || []).includes(r.id)).length; return li(roomUrl(r), `${r.name} wall art`, `${n} design${n === 1 ? "" : "s"}`); })),
+    ...byCat,
+    sec("Help & orders", [li("account.html", "My account"), li("track.html", "Track your order"), li("cart.html", "Your bag"), li("about.html#faq", "FAQs"), li("contact.html", "Contact us")]),
+    sec("About & policies", [li("about.html", "Our story"), li("shipping.html", "Shipping & delivery"), li("returns.html", "Returns, refunds & cancellation"), li("privacy.html", "Privacy policy"), li("terms.html", "Terms & conditions")])
+  ].join("\n      ");
+  fs.writeFileSync(path.join(ROOT, "sitemap.html"), `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sitemap — All Pages | PosterPanti</title>
+<meta name="description" content="Every page on PosterPanti in one place: framed art by theme and by room, every design, custom photo frames, gift guide, help and policies.">
+<link rel="canonical" href="${SITE}/sitemap.html">
+<meta name="theme-color" content="#0046E8">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="sitemap">
+<main>
+  <section class="phero shop-hero" style="--c:#D7F23A;--t:#0E0B0C">
+    <div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / Sitemap</div><h1 class="display">All pages</h1><p>Everything on PosterPanti in one place — ${PP_PRODUCTS.length} designs, ${PP_ROOMS.length} rooms, gifts, help and policies.</p></div>
+  </section>
+  <section class="section" style="padding-top:36px">
+    <div class="wrap smap">
+      ${body}
+    </div>
+  </section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
+`);
+}
+
 // canonical + social tags on main pages
 const MAIN = ["index.html", "shop.html", "custom.html", "gifts.html", "about.html", "contact.html", "shipping.html", "returns.html", "privacy.html", "terms.html"];
 for (const f of MAIN) {
@@ -237,6 +281,7 @@ if (warn.length) console.warn("⚠ PLACEHOLDER business details in data.js (paym
 // sitemap + robots
 const urls = [[SITE + "/", "1.0"], ...MAIN.slice(1).map(f => [`${SITE}/${f}`, ["shop.html", "custom.html", "gifts.html"].includes(f) ? "0.9" : "0.4"]),
   ...roomIndexed.map(r => [`${SITE}/${roomUrl(r)}`, "0.9"]),
+  [`${SITE}/sitemap.html`, "0.3"],
   ...PP_PRODUCTS.map(p => [`${SITE}/art/${p.id}.html`, "0.8"])];
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

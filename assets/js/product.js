@@ -32,7 +32,9 @@
     const pickV = () => V ? (V.find(v => v.id === location.hash.slice(1)) || V[0]) : null;
     let variant = pickV();
     const curImg = () => variant ? variant.img : (BF(fin).img || p.img);
-    const thumbsHtml = () => (V ? V.map(v => `<button data-vt="${v.id}" aria-label="${esc(v.label)}"><img src="${v.img}" alt=""></button>`).join("") : `<button class="on" data-v="main" aria-label="Product photo"><img src="${curImg()}" alt=""></button>` + G.map((g, i) => `<button data-v="g${i}" aria-label="Room view ${i + 1}"><img src="${g}" alt="" loading="lazy"></button>`).join("")) + `<button data-v="scale" aria-label="Size view" style="background:#F6E7B9;display:grid;place-items:center;font-family:Anton;font-size:13px;line-height:1.1">SIZE<br>VIEW</button>`;
+    const szImg = () => V ? null : (BF(fin).sizeImg || p.sizeImg || null);   // real photo with a person, made in ops (else the drawn size view)
+    const thumbsHtml = () => (V ? V.map(v => `<button data-vt="${v.id}" aria-label="${esc(v.label)}"><img src="${v.img}" alt=""></button>`).join("") : `<button class="on" data-v="main" aria-label="Product photo"><img src="${curImg()}" alt=""></button>` + G.map((g, i) => `<button data-v="g${i}" aria-label="Room view ${i + 1}"><img src="${g}" alt="" loading="lazy"></button>`).join("")) + (szImg() ? `<button data-v="scale" aria-label="Size view" style="position:relative"><img src="${szImg()}" alt="" loading="lazy"><span style="position:absolute;left:0;right:0;bottom:0;background:rgba(14,11,12,.78);color:#fff;font-family:Anton;font-size:11px;letter-spacing:.04em;padding:2px 0">SIZE</span></button>`
+      : `<button data-v="scale" aria-label="Size view" style="background:#F6E7B9;display:grid;place-items:center;font-family:Anton;font-size:13px;line-height:1.1">SIZE<br>VIEW</button>`);
     const varBlock = V ? `<div class="opt"><div class="opt-h">Colour <span id="varTxt"></span></div><div class="opts" id="vars">${V.map(v => `<button class="opt-btn swatch-btn" data-v="${v.id}"><i style="background:${v.swatch}"></i><b style="font-size:15px">${esc(v.label)}</b></button>`).join("")}</div></div>` : "";
     const finBlock = fins.length > 1
       ? `<div class="opt"><div class="opt-h">Frame colour <span id="finTxt"></span></div><div class="opts" id="fins">${fins.map(f => `<button class="opt-btn swatch-btn" data-f="${f.id}"><i style="background:${f.swatch}"></i><b style="font-size:15px">${f.label}</b></button>`).join("")}</div></div>`
@@ -84,7 +86,7 @@
       $("#price").textContent = money(PP_price(p) * (p.custom ? 1 : qty));
       if ($("#fins")) { document.querySelectorAll("#fins .opt-btn").forEach(b => b.classList.toggle("on", b.dataset.f === fin)); $("#finTxt").textContent = fins.find(f => f.id === fin).label; }
       const gi = /^g(\d+)$/.test(view) ? +view.slice(1) : -1;
-      $("#mainImg").innerHTML = view === "main" ? `<img src="${curImg()}" alt="${esc(p.name)}${variant ? " in " + esc(variant.label) : ""} — A4 framed art">` : gi >= 0 ? `<img src="${G[gi]}" alt="${esc(p.name)} — framed art on a wall, room view ${gi + 1}">` : scaleSVG(p.art || curImg());
+      $("#mainImg").innerHTML = view === "main" ? `<img src="${curImg()}" alt="${esc(p.name)}${variant ? " in " + esc(variant.label) : ""} — A4 framed art">` : gi >= 0 ? `<img src="${G[gi]}" alt="${esc(p.name)} — framed art on a wall, room view ${gi + 1}">` : szImg() ? `<img src="${szImg()}" alt="${esc(p.name)} — A4 frame shown to scale on a wall next to a person">` : scaleSVG(p.art || curImg());
       document.querySelectorAll(".thumbs button").forEach(b => b.classList.toggle("on", b.dataset.v === view || (view === "main" && variant && b.dataset.vt === variant.id)));
       keepThumb();
       if (V) { document.querySelectorAll("#vars .opt-btn").forEach(b => b.classList.toggle("on", b.dataset.v === variant.id)); $("#varTxt").textContent = variant.label; }

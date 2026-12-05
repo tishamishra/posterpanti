@@ -104,7 +104,7 @@ for (const p of PP_PRODUCTS) {
       size: `${size.label} (${size.dims})`, offers: offer(`${url}#${v.id}`) }))
   } : {
     "@context": "https://schema.org", "@type": "Product", name: p.name, sku: p.id, description: p.desc, url,
-    countryOfOrigin: "IN", image: [img, ...(p.gallery || []).map(g => `${SITE}/${g}`)], category: cat.name, brand: { "@type": "Brand", name: "PosterPanti" },
+    countryOfOrigin: "IN", image: [img, ...(p.gallery || []).map(g => `${SITE}/${g}`), ...(p.sizeImg ? [`${SITE}/${p.sizeImg}`] : [])], category: cat.name, brand: { "@type": "Brand", name: "PosterPanti" },
     size: `${size.label} (${size.dims})`, material: "Framed print", offers: offer(url)
   };
   const pfaq = win.PP_PRODUCT_FAQ(p);

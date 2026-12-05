@@ -183,7 +183,15 @@ button{cursor:pointer}
 
 /* ---------- footer ---------- */
 .footer{background:var(--blue);color:#fff;padding:64px 0 28px}
-.footer .top{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.4fr;gap:40px}
+.footer .top{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1.4fr;gap:40px}
+/* shop by room */
+.cats.rooms{grid-template-columns:repeat(4,1fr)}
+.cats.rooms.five{grid-template-columns:repeat(5,1fr)}
+.room-wall{padding:clamp(28px,4vw,52px) clamp(14px,2.4vw,32px)}
+.room-more{margin:26px 0 0;padding:18px 22px;border-radius:var(--r);background:var(--cream);font-size:16px}
+.room-more a{text-decoration:underline;font-weight:600}
+.room-tips{grid-template-columns:repeat(3,1fr)}
+.pdp .acc li a{text-decoration:underline}
 .footer .flogo{background:#fff;border-radius:14px;padding:12px 16px;display:inline-block;margin-bottom:16px}
 .footer .flogo img{height:44px}
 .footer h4{font-family:var(--display);font-weight:400;font-size:24px;text-transform:uppercase;margin:0 0 14px;letter-spacing:.01em}
@@ -684,3 +692,5 @@ textarea.input{resize:vertical;min-height:100px}
 .or::before,.or::after{content:"";flex:1;height:1px;background:rgba(0,0,0,.14)}
 .ck-login{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--cream);border-radius:14px;padding:12px 14px;margin:-6px 0 18px;font-size:14px}
 .ck-login .gbtn{min-width:220px}
+
+@media (max-width:900px){.cats.rooms,.cats.rooms.five{grid-template-columns:repeat(2,1fr)}.room-tips{grid-template-columns:1fr}}

@@ -17,6 +17,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const win = {};
 vm.runInNewContext(fs.readFileSync(path.join(ROOT, "assets/js/data.js"), "utf8"), { window: win });
 const { PP_CONFIG: C, PP_PRODUCTS, PP_CATEGORIES, PP_SIZES, PP_FINISHES, PP_LAYOUTS } = win;
+const PP_ROOMS = win.PP_ROOMS || [], ROOM_MIN = win.PP_ROOM_MIN || 8;
+const roomUrl = r => `room/${r.slug}.html`;
 const SITE = C.siteUrl.replace(/\/$/, "");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = n => "₹" + Number(n).toLocaleString("en-IN");
@@ -66,7 +68,7 @@ for (const p of PP_PRODUCTS) {
         ${V ? `<p><b>Available in ${V.length} colours:</b> ${V.map(v => esc(v.label)).join(", ")}</p>` : ""}
         <div class="fixed-opts"><div><small>Size</small><b>${size.label} · ${esc(size.dims)}</b></div><div><small>Frame</small><b>${p.custom ? "Your photos &amp; words" : esc(fins.map(f => f.label).join(" / "))}</b></div></div>
         ${p.custom ? `<a class="btn btn-blue btn-block" href="custom.html#${p.custom}">Personalise this frame</a>` : `<a class="btn btn-blue btn-block" href="cart.html">Add to bag</a>`}
-        <details class="acc" open><summary>Details</summary><ul><li>A4 artwork (21 × 29.7 cm), delivered in a frame</li><li>Hang it on a wall or stand it on a shelf or desk</li><li>Designed in India by PosterPanti</li><li>Country of origin: India</li><li>Sold by ${esc(C.legalName || "PosterPanti")}, ${esc(C.address)}</li></ul></details>
+        <details class="acc" open><summary>Details</summary><ul><li>A4 artwork (21 × 29.7 cm), delivered in a frame</li><li>Hang it on a wall or stand it on a shelf or desk</li>${(p.rooms || []).length ? `<li>Perfect for: ${p.rooms.map(id => PP_ROOMS.find(r => r.id === id)).filter(Boolean).map(r => `<a href="${roomUrl(r)}">${esc(r.name.toLowerCase())}</a>`).join(", ")}</li>` : ""}<li>Designed in India by PosterPanti</li><li>Country of origin: India</li><li>Sold by ${esc(C.legalName || "PosterPanti")}, ${esc(C.address)}</li></ul></details>
       </div>`;
   const head = `<!DOCTYPE html>
 <html lang="en">
@@ -97,6 +99,109 @@ for (const p of PP_PRODUCTS) {
   const body = template.replace("{{PDP}}", pdp).replace("{{CRUMBS}}", crumbs);
   fs.writeFileSync(path.join(ROOT, "art", p.id + ".html"),
     head + body + `<script src="assets/js/data.js"></script>\n<script src="assets/js/app.js"></script>\n<script src="assets/js/product.js"></script>\n<script src="assets/js/reviews.js"></script>\n</body>\n</html>\n`);
+}
+
+
+// ---------- Shop by room: one SEO landing page per room (room/<slug>.html) ----------
+fs.mkdirSync(path.join(ROOT, "room"), { recursive: true });
+for (const f of fs.readdirSync(path.join(ROOT, "room"))) if (f.endsWith(".html")) fs.unlinkSync(path.join(ROOT, "room", f));
+const roomIndexed = [];
+const roomPic = {}; { const used = new Set(); for (const x of PP_ROOMS) { const inRoom = PP_PRODUCTS.filter(p => (p.rooms || []).includes(x.id)); const pic = inRoom.find(p => !used.has(p.id)) || inRoom[0]; if (pic) { used.add(pic.id); roomPic[x.id] = pic; } } }
+const staticCard = p => `<article class="pcard"><div class="phw"><a href="art/${p.id}.html" class="ph"><img src="${p.img}" alt="${esc(p.name)} — A4 framed art" loading="lazy"></a></div>
+      <a href="art/${p.id}.html"><h3>${esc(p.name)}</h3></a><div class="meta"><span class="from">A4 framed</span><b>${money(priceOf(p))}</b></div></article>`;
+for (const r of PP_ROOMS) {
+  const list = PP_PRODUCTS.filter(p => (p.rooms || []).includes(r.id));
+  const indexed = list.length >= ROOM_MIN; if (indexed) roomIndexed.push(r);
+  const url = `${SITE}/${roomUrl(r)}`, hero = list.slice(0, 3);
+  const others = PP_ROOMS.filter(x => x.id !== r.id);
+  const ld = [{
+    "@context": "https://schema.org", "@type": "CollectionPage", name: r.h1, description: r.desc, url,
+    mainEntity: { "@type": "ItemList", numberOfItems: list.length, itemListElement: list.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/art/${p.id}.html`, name: p.name })) }
+  }, {
+    "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE + "/" },
+      { "@type": "ListItem", position: 2, name: "Framed art", item: `${SITE}/shop.html` },
+      { "@type": "ListItem", position: 3, name: r.name, item: url }]
+  }, {
+    "@context": "https://schema.org", "@type": "FAQPage",
+    mainEntity: r.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))
+  }];
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../">
+<title>${esc(r.title)}</title>
+<meta name="description" content="${esc(r.desc)}">
+${indexed ? "" : `<meta name="robots" content="noindex, follow"><!-- fewer than ${ROOM_MIN} designs: hidden from Google until the room fills up -->\n`}<link rel="canonical" href="${url}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="PosterPanti">
+<meta property="og:title" content="${esc(r.h1)} — PosterPanti"><meta property="og:description" content="${esc(r.desc)}">
+<meta property="og:url" content="${url}">${hero[0] ? `<meta property="og:image" content="${SITE}/${hero[0].img}">` : ""}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0046E8">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+</head>
+<body data-page="shop" data-room="${r.id}">
+<main>
+  <section class="phero shop-hero" style="--c:${r.color};--t:${r.text}">
+    <div class="wrap shop-hero-grid">
+      <div>
+        <div class="crumbs"><a href="index.html">Home</a> / <a href="shop.html">Framed art</a> / ${esc(r.name)}</div>
+        <h1 class="display">${esc(r.h1)}</h1>
+        <p>${esc(r.intro)}</p>
+        <div class="hero-facts"><span>${money(size.price)} each</span><span>A4 · 21 × 29.7 cm</span><span>Comes framed</span></div>
+      </div>
+      <div class="gwall-art room-wall" aria-hidden="true">${hero.map((p, i) => `<div class="gw-frame" style="--r:${[-2, 1, 2.5][i]}deg"><img src="${p.img}" alt="" loading="lazy"></div>`).join("")}</div>
+    </div>
+  </section>
+  <section class="section" style="padding-top:32px">
+    <div class="wrap">
+      <div class="toolbar">
+        <nav class="chips" aria-label="Shop by room">${PP_ROOMS.map(x => `<a class="chip${x.id === r.id ? " on" : ""}" href="${roomUrl(x)}" style="--c:${x.color}"><i></i>${esc(x.name)}</a>`).join("")}</nav>
+        <span class="count">${list.length} design${list.length === 1 ? "" : "s"}</span>
+      </div>
+      <div class="grid" id="grid">${list.map(staticCard).join("\n      ")}</div>
+      ${list.length < ROOM_MIN ? `<p class="room-more">More ${esc(r.name.toLowerCase())} designs are on the way. <a href="shop.html">See all framed art</a> or <a href="custom.html">make your own custom frame</a>.</p>` : ""}
+    </div>
+  </section>
+  <section class="section" style="background:var(--cream)">
+    <div class="wrap">
+      <div class="sec-head"><div><div class="eyebrow" style="color:var(--blue)">Styling tips</div><h2 class="display" style="margin-top:8px">How to style your ${esc(r.name.toLowerCase())}.</h2><p class="sec-sub">${esc(r.more)}</p></div></div>
+      <div class="includes room-tips">${r.tips.map(([t, d]) => `<div class="promise"><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join("")}</div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap faq-home" style="align-items:start">
+      <div class="faq-left"><div class="eyebrow" style="color:var(--blue)">Good to know</div><h2 class="display">${esc(r.name)} art, answered.</h2><p>Anything else? <a href="contact.html" style="text-decoration:underline;font-weight:600">Message us</a> — we reply fast.</p></div>
+      <div class="faq-list">${r.faq.map(([q, a], i) => `<details class="acc"${i ? "" : " open"}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
+    </div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2 class="display">Shop another room.</h2></div>
+      <div class="cats rooms">${others.map(x => { const pic = roomPic[x.id]; return `<a class="cat-card" href="${roomUrl(x)}" style="--c:${x.color};--t:${x.text}"><div class="img">${pic ? `<img src="${pic.img}" alt="${esc(x.name)} wall art" loading="lazy">` : ""}</div><div class="lbl">${esc(x.name)}<span class="arrow-circle"></span></div></a>`; }).join("")}</div>
+    </div>
+  </section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+/* swap the crawlable cards for the full interactive ones (quick add, colour swatches) */
+(function () {
+  var r = document.body.dataset.room, I = window.PP_ICONS || {};
+  var list = PP_PRODUCTS.filter(function (p) { return (p.rooms || []).indexOf(r) >= 0; });
+  if (window.PP_CARD && list.length) document.getElementById("grid").innerHTML = list.map(PP_CARD).join("");
+  if (I.arrow) document.querySelectorAll(".arrow-circle").forEach(function (e) { e.innerHTML = I.arrow; });
+})();
+</script>
+</body>
+</html>
+`;
+  fs.writeFileSync(path.join(ROOT, "room", r.slug + ".html"), html);
 }
 
 // canonical + social tags on main pages
@@ -131,6 +236,7 @@ if (warn.length) console.warn("⚠ PLACEHOLDER business details in data.js (paym
 
 // sitemap + robots
 const urls = [[SITE + "/", "1.0"], ...MAIN.slice(1).map(f => [`${SITE}/${f}`, ["shop.html", "custom.html", "gifts.html"].includes(f) ? "0.9" : "0.4"]),
+  ...roomIndexed.map(r => [`${SITE}/${roomUrl(r)}`, "0.9"]),
   ...PP_PRODUCTS.map(p => [`${SITE}/art/${p.id}.html`, "0.8"])];
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -149,11 +255,14 @@ Sitemap: ${SITE}/sitemap.xml
 import("node:crypto").then(({ createHash }) => {
   const ver = {};
   const v = f => ver[f] ??= createHash("sha1").update(fs.readFileSync(path.join(ROOT, f))).digest("hex").slice(0, 8);
-  const pages = [...fs.readdirSync(ROOT).filter(f => f.endsWith(".html")), ...fs.readdirSync(path.join(ROOT, "art")).filter(f => f.endsWith(".html")).map(f => "art/" + f)];
+  const pages = [...fs.readdirSync(ROOT).filter(f => f.endsWith(".html")), ...fs.readdirSync(path.join(ROOT, "art")).filter(f => f.endsWith(".html")).map(f => "art/" + f),
+    ...fs.readdirSync(path.join(ROOT, "room")).filter(f => f.endsWith(".html")).map(f => "room/" + f)];
   for (const f of pages) {
     const fp = path.join(ROOT, f), h = fs.readFileSync(fp, "utf8");
     const n = h.replace(/((?:\.\.\/)?)(assets\/(?:js|css)\/[\w.-]+\.(?:js|css))(?:\?v=[0-9a-f]*)?"/g, (m, up, a) => fs.existsSync(path.join(ROOT, a)) ? `${up}${a}?v=${v(a)}"` : m);
     if (n !== h) fs.writeFileSync(fp, n);
   }
 });
-console.log(`Built ${PP_PRODUCTS.length} product pages, sitemap (${urls.length} URLs), robots.txt`);
+console.log(`Built ${PP_PRODUCTS.length} product pages, ${PP_ROOMS.length} room pages, sitemap (${urls.length} URLs), robots.txt`);
+for (const r of PP_ROOMS) { const n = PP_PRODUCTS.filter(p => (p.rooms || []).includes(r.id)).length;
+  console.log(`  room/${r.slug}.html — ${n} designs ${n >= ROOM_MIN ? "· indexed" : `· noindex until ${ROOM_MIN} (add ${ROOM_MIN - n} more)`}`); }

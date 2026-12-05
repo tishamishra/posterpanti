@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
-<link rel="stylesheet" href="assets/css/style.css?v=64ea25a5">
+<link rel="stylesheet" href="assets/css/style.css?v=e847fe3f">
 </head>
 <body data-page="shop">
 <main>
@@ -71,6 +71,13 @@
     </div>
   </section>
 
+  <!-- shop by room (SEO landing pages, built by tools/build.mjs) -->
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><div><h2 class="display">Shop by room.</h2><p class="sec-sub">Living room, bedroom, kitchen, bathroom or your desk — find art that fits the spot.</p></div></div>
+      <div class="cats rooms five" id="roomCats"></div>
+    </div>
+  </section>
   <!-- browse other personalities -->
   <section class="section" style="padding-top:0">
     <div class="wrap">
@@ -98,8 +105,8 @@
     </div>
   </section>
 </main>
-<script src="assets/js/data.js?v=2a5bbed3"></script>
-<script src="assets/js/app.js?v=e71b32ea"></script>
+<script src="assets/js/data.js?v=78277d24"></script>
+<script src="assets/js/app.js?v=4048c1e8"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s), I = PP_ICONS;
@@ -151,6 +158,11 @@
       <a class="cat-card" href="${c.id === "custom" ? "custom.html" : "shop.html#" + c.id}" style="--c:${c.color};--t:${c.text}">
         <div class="img"><img src="${c.img}" alt="${c.name}" loading="lazy"></div>
         <div class="lbl">${c.name}<span class="arrow-circle">${I.arrow}</span></div></a>`).join("");
+    const used = new Set();
+    $("#roomCats").innerHTML = (window.PP_ROOMS || []).map(r => { const inRoom = PP_PRODUCTS.filter(p => (p.rooms || []).includes(r.id)), pic = inRoom.find(p => !used.has(p.id)) || inRoom[0]; if (pic) used.add(pic.id); return `
+      <a class="cat-card" href="room/${r.slug}.html" style="--c:${r.color};--t:${r.text}">
+        <div class="img">${pic ? `<img src="${pic.img}" alt="${r.name} wall art" loading="lazy">` : ""}</div>
+        <div class="lbl">${r.name}<span class="arrow-circle">${I.arrow}</span></div></a>`; }).join("");
     const rec = PP_RECENT.get();
     $("#recentWrap").style.display = rec.length ? "" : "none";
     $("#recent").innerHTML = rec.slice(0, 4).map(PP_CARD).join("");

@@ -28,6 +28,12 @@ node tools/build.mjs
 ```
 `PP_CONFIG.siteUrl` mein apna live domain hona chahiye (abhi https://posterpanti.com).
 
+## Shop by room (SEO landing pages)
+- Har poster ko `rooms: ["living","bedroom"]` do (data.js). Room ids: living, bedroom, kitchen, bathroom, study.
+- Room ka text/FAQ `PP_ROOMS` (data.js) mein hai. `node tools/build.mjs` → `room/<slug>.html` banta hai.
+- Room page Google mein tabhi jaata hai jab 8+ designs hon (`PP_ROOM_MIN`); build log batata hai kitne aur chahiye.
+- Aage ka kaam: `ROADMAP.md` (deploy nahi hota).
+
 ## Colour variations (ek art, kai colours — ek hi page)
 Product ke andar `variants` add karo (pehla wala default):
 ```

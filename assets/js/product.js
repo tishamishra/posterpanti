@@ -62,6 +62,7 @@
           <li>A4 artwork (21 × 29.7 cm), delivered in a frame</li>
           <li>${esc(fins.map(f => f.label).join(" / "))}</li>
           <li>Hang it on a wall or stand it on a shelf or desk</li>
+          ${(p.rooms || []).length && window.PP_ROOMS ? `<li>Perfect for: ${p.rooms.map(id => PP_ROOMS.find(r => r.id === id)).filter(Boolean).map(r => `<a href="room/${r.slug}.html" style="text-decoration:underline">${esc(r.name.toLowerCase())}</a>`).join(", ")}</li>` : ""}
           <li>Designed in India by PosterPanti</li>
           <li>Country of origin: India</li>
           <li>Sold by ${esc(C.legalName || "PosterPanti")}, ${esc(C.address)}</li></ul></details>

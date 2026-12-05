@@ -15,7 +15,7 @@
 <main>
   <section class="phero" style="--c:var(--lime);--t:var(--ink)">
     <div class="wrap">
-      <div class="crumbs"><a href="index.html">Home</a> / Track order</div>
+      <div class="crumbs"><a href="/">Home</a> / Track order</div>
       <h1 class="display">Where's my art?</h1>
       <p>Enter your order ID and the mobile number you ordered with. You'll find the order ID in your WhatsApp order message.</p>
     </div>
@@ -50,15 +50,15 @@
         <div class="panelbox" style="box-shadow:none">
           <h3>Need a hand?</h3>
           <p style="margin:0 0 12px;color:var(--muted)">Can't find your order ID or something looks off? Message us with your name and mobile number.</p>
-          <a class="btn btn-outline btn-sm" id="waHelp" href="contact.html">Ask on WhatsApp</a>
-          <p style="margin:12px 0 0;font-size:14px;color:var(--muted)">Dispatch and delivery times are in our <a href="shipping.html" style="text-decoration:underline">shipping policy</a>.</p>
+          <a class="btn btn-outline btn-sm" id="waHelp" href="/contact">Ask on WhatsApp</a>
+          <p style="margin:12px 0 0;font-size:14px;color:var(--muted)">Dispatch and delivery times are in our <a href="/shipping" style="text-decoration:underline">shipping policy</a>.</p>
         </div>
       </div>
     </div>
   </section>
 </main>
-<script src="assets/js/data.js?v=78277d24"></script>
-<script src="assets/js/app.js?v=4e50655d"></script>
+<script src="assets/js/data.js?v=64322b80"></script>
+<script src="assets/js/app.js?v=4596df9d"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s), C = PP_CONFIG, esc = PP_esc;
@@ -111,7 +111,7 @@
     const trackUrl = o.trackUrl || (o.awb ? COURIERS.find(c => c[1].toLowerCase() === String(o.courier || "").toLowerCase())?.[2](o.awb) : "");
     $("#result").innerHTML = `<div class="panelbox" style="box-shadow:none">
       <h3>Order ${esc(o.id)}</h3>
-      ${cancelled ? `<div class="notice"><b>This order was cancelled.</b> Refunds are explained in our <a href="returns.html" style="text-decoration:underline">returns policy</a>.</div>` : `<ol class="tl">${steps}</ol>`}
+      ${cancelled ? `<div class="notice"><b>This order was cancelled.</b> Refunds are explained in our <a href="/returns" style="text-decoration:underline">returns policy</a>.</div>` : `<ol class="tl">${steps}</ol>`}
       ${o.eta && !cancelled ? `<p style="margin:14px 0 0"><b>Expected delivery:</b> ${esc(o.eta)}</p>` : ""}
       ${o.invoice ? `<p style="margin:10px 0 0"><a class="btn btn-outline btn-sm" href="/api/invoice?order=${encodeURIComponent(o.id)}&phone=${encodeURIComponent($("#ph").value.replace(/\D/g, ""))}" target="_blank" rel="noopener">Download invoice</a></p>` : ""}
       ${o.awb ? `<p style="margin:10px 0 0"><b>${esc(o.courier || "Courier")}</b> · Tracking no. <b>${esc(o.awb)}</b> ${trackUrl ? `<a class="btn btn-blue btn-sm" style="margin-left:6px" href="${esc(trackUrl)}" target="_blank" rel="noopener">Live courier tracking</a>` : ""}</p>` : ""}

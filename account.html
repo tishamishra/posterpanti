@@ -15,15 +15,15 @@
 <main>
   <section class="phero" style="--c:var(--yellow);--t:var(--ink)">
     <div class="wrap">
-      <div class="crumbs"><a href="index.html">Home</a> / My account</div>
+      <div class="crumbs"><a href="/">Home</a> / My account</div>
       <h1 class="display" id="hi">Your account.</h1>
       <p id="sub">Log in or create your account with just your mobile number — no password to remember.</p>
     </div>
   </section>
   <section class="section"><div class="wrap" id="acct" style="max-width:900px"></div></section>
 </main>
-<script src="assets/js/data.js?v=78277d24"></script>
-<script src="assets/js/app.js?v=4e50655d"></script>
+<script src="assets/js/data.js?v=64322b80"></script>
+<script src="assets/js/app.js?v=4596df9d"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s), C = PP_CONFIG, esc = PP_esc, money = PP_money, A = C.accountApi, box = $("#acct");
@@ -60,13 +60,13 @@
       if (last.id) $("#toid").value = last.id; if (last.phone || saved.phone) $("#tph").value = last.phone || saved.phone;
       $("#tf").onsubmit = e => { e.preventDefault(); const id = $("#toid").value.trim().toUpperCase(), ph = $("#tph").value.replace(/\D/g, "").slice(-10);
         if (!id) return $("#terr").textContent = "Enter your order ID."; if (!/^[6-9]\d{9}$/.test(ph)) return $("#terr").textContent = "Enter a valid 10-digit mobile number.";
-        location.href = `track.html?order=${encodeURIComponent(id)}&phone=${ph}`; };
+        location.href = `/track?order=${encodeURIComponent(id)}&phone=${ph}`; };
       return;
     }
     box.innerHTML = `<div class="acct-grid"><form class="panelbox" id="lf" novalidate>
       <h3>Log in or create account</h3>
       <p style="margin:-4px 0 14px;color:var(--muted)">New here? Your account is created automatically — no password needed.</p>
-      ${CFG.google ? `<div class="gbtn" id="gbtn"></div>${CFG.sms ? `<div class="or"><span>or use your mobile</span></div>` : `<p style="font-size:14px;color:var(--muted);margin:14px 0 0">Mobile-number login is coming soon. Looking for an order? <a href="track.html" style="text-decoration:underline">Track it here</a>.</p>`}` : ""}
+      ${CFG.google ? `<div class="gbtn" id="gbtn"></div>${CFG.sms ? `<div class="or"><span>or use your mobile</span></div>` : `<p style="font-size:14px;color:var(--muted);margin:14px 0 0">Mobile-number login is coming soon. Looking for an order? <a href="/track" style="text-decoration:underline">Track it here</a>.</p>`}` : ""}
       <div id="sms"${CFG.sms ? "" : " hidden"}>
       <div id="step1"><div class="field"><label for="ph">Mobile number</label><input class="input" id="ph" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number"></div>
         <button class="btn btn-blue btn-block" id="send">Send OTP</button></div>
@@ -76,7 +76,7 @@
         <p style="margin:12px 0 0;font-size:14px"><a href="#" id="resend" style="text-decoration:underline">Resend OTP</a> <span id="timer" style="color:var(--muted)"></span></p></div>
       </div>
       <p id="lerr" style="color:#b4301b;font-weight:600;margin:12px 0 0"></p>
-      <p style="font-size:13px;color:var(--muted);margin:14px 0 0">By continuing you agree to our <a href="terms.html" style="text-decoration:underline">Terms</a> and <a href="privacy.html" style="text-decoration:underline">Privacy Policy</a>.</p>
+      <p style="font-size:13px;color:var(--muted);margin:14px 0 0">By continuing you agree to our <a href="/terms" style="text-decoration:underline">Terms</a> and <a href="/privacy" style="text-decoration:underline">Privacy Policy</a>.</p>
     </form>${perks()}</div>`;
     PP_GOOGLE_BUTTON($("#gbtn"), CFG, m => { ME = m; dash(); }, () => $("#lerr").textContent = "Google login didn't work. Please try again.");
     const saved = PP_store.get("pp_addr", {}); if (saved.phone) $("#ph").value = saved.phone;
@@ -123,12 +123,12 @@
   async function orders(){
     const p = $("#pane"); p.innerHTML = `<p style="color:var(--muted)">Loading your orders…</p>`;
     const j = await call("orders"); if (j.status === 401) return login();
-    const hint = ME.google && !ME.phone ? `<div class="notice" style="margin:0 0 16px">Showing orders placed with <b>${esc(ME.email)}</b>. Ordered with a different email? ${CFG.sms ? `<a href="#" id="addph" style="text-decoration:underline">Add your mobile number</a> to see those too.` : `<a href="track.html" style="text-decoration:underline">Track it with your order ID</a>.`}</div>` : "";
-    if (!j.orders.length) { p.innerHTML = hint + `<div class="empty" style="margin:10px 0 40px"><b style="font-size:20px">No orders yet.</b><p style="color:var(--muted)">Your wall is waiting.</p><a class="btn btn-blue" href="shop.html">Shop framed art</a></div>`; return; }
+    const hint = ME.google && !ME.phone ? `<div class="notice" style="margin:0 0 16px">Showing orders placed with <b>${esc(ME.email)}</b>. Ordered with a different email? ${CFG.sms ? `<a href="#" id="addph" style="text-decoration:underline">Add your mobile number</a> to see those too.` : `<a href="/track" style="text-decoration:underline">Track it with your order ID</a>.`}</div>` : "";
+    if (!j.orders.length) { p.innerHTML = hint + `<div class="empty" style="margin:10px 0 40px"><b style="font-size:20px">No orders yet.</b><p style="color:var(--muted)">Your wall is waiting.</p><a class="btn btn-blue" href="/shop">Shop framed art</a></div>`; return; }
     p.innerHTML = hint + j.orders.map(o => `<div class="ocard"><div class="top"><div><b>${esc(o.id)}</b> <span class="ostat ${esc(o.status)}">${esc(STAT[o.status] || o.status)}</span><br><small style="color:var(--muted)">${when(o.created_at)} · ${o.pay === "online" ? "Paid online" : o.pay === "cod" ? "Cash on delivery" : ""}</small></div><b>${money(o.total)}</b></div>
       <ul style="margin:10px 0;padding-left:18px">${o.items.map(i => `<li>${esc(i.name)} <small style="color:var(--muted)">× ${i.qty}</small></li>`).join("")}</ul>
       ${o.awb ? `<p style="margin:0 0 10px;font-size:14px">${esc(o.courier || "Courier")} · Tracking no. <b>${esc(o.awb)}</b>${o.eta ? " · Expected " + esc(o.eta) : ""}</p>` : ""}
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-outline btn-sm" href="track.html?order=${encodeURIComponent(o.id)}&phone=${encodeURIComponent(o.phone)}">Track</a>${o.invoice ? `<a class="btn btn-outline btn-sm" href="/api/invoice?order=${encodeURIComponent(o.id)}&phone=${encodeURIComponent(o.phone)}" target="_blank" rel="noopener">Invoice</a>` : ""}
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-outline btn-sm" href="/track?order=${encodeURIComponent(o.id)}&phone=${encodeURIComponent(o.phone)}">Track</a>${o.invoice ? `<a class="btn btn-outline btn-sm" href="/api/invoice?order=${encodeURIComponent(o.id)}&phone=${encodeURIComponent(o.phone)}" target="_blank" rel="noopener">Invoice</a>` : ""}
       ${o.items.some(i => !i.custom && PP_byId(i.id)) ? `<button class="btn btn-blue btn-sm" data-again="${esc(o.id)}">Buy again</button>` : ""}</div></div>`).join("");
     if ($("#addph")) $("#addph").onclick = e => { e.preventDefault(); tab = "profile"; dash(); };
     p.querySelectorAll("[data-again]").forEach(b => b.onclick = () => {

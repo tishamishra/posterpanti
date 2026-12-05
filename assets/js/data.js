@@ -63,20 +63,53 @@ window.PP_INCLUDES = [
 ];
 
 window.PP_CATEGORIES = [
-  { id: "statement", name: "Statement Art", color: "#0046E8", text: "#fff", img: "assets/img/cat-statement.webp",
-    blurb: "Big words. Bigger energy. Type-led framed art that says it for you." },
-  { id: "funny", name: "Funny Wall Art", color: "#B88CFF", text: "#140a2b", img: "assets/img/cat-funny.webp",
-    blurb: "For walls with a sense of humour. Dogs in shades included." },
-  { id: "abstract", name: "Abstract Art", color: "#FF6A4A", text: "#fff", img: "assets/img/cat-framed.webp",
-    blurb: "Colourful shapes, suns and leaves — framed, ready to hang." },
-  { id: "custom", name: "Custom Photo Frames", color: "#FDE351", text: "#0e0b0c", img: "assets/img/cat-custom.webp",
+  { id: "statement", slug: "quote-wall-art", name: "Statement Art", color: "#0046E8", text: "#fff", img: "assets/img/cat-statement.webp",
+    blurb: "Big words. Bigger energy. Type-led framed art that says it for you.",
+    title: "Quote Wall Art & Typography Posters – Framed | PosterPanti",
+    h1: "Quote & statement wall art",
+    desc: "Framed A4 quote wall art — bold desi typography, Hindi and Hinglish lines and main-character energy. Ready to hang, shipped across India.",
+    intro: "Big words, bigger energy. Our statement prints turn the lines we all live by — thoda adjust kar lo, ghar ka khana, chai aur baatein — into bold, colourful typography, framed in A4 and ready for your wall.",
+    more: "Type-led art works anywhere: one line above a desk, a row of three in the living room, or a Hindi print in the chai corner. Mix one bold colour with one calm one and let the words do the talking.",
+    tips: [["One line, one wall", "A single bold quote is enough for a narrow wall, entrance or desk — give it space so it reads from across the room."],
+           ["Mix English and Hindi", "Pair a Hinglish line with a Hindi typography print for a wall that sounds like home."],
+           ["Match the room", "Food lines for the kitchen, Monday moods for the desk, main-character energy for the bedroom."]],
+    faq: [["Are the quotes in Hindi or English?", "Both — some prints are English, some Hinglish and some in Hindi (Devanagari). Each product page shows the exact design."],
+          ["What size are the quote prints?", "Every print is A4 (21 × 29.7 cm) and arrives already framed, ready to hang or stand."],
+          ["Do some designs come in more than one colour?", "Yes — designs like Thoda Adjust Kar Lo come in several colours. Pick yours on the product page."]] },
+  { id: "funny", slug: "funny-wall-art", name: "Funny Wall Art", color: "#B88CFF", text: "#140a2b", img: "assets/img/cat-funny.webp",
+    blurb: "For walls with a sense of humour. Dogs in shades included.",
+    title: "Funny Wall Art & Posters – Framed A4 Prints | PosterPanti",
+    h1: "Funny wall art",
+    desc: "Funny framed wall art — dogs in shades, judgy cats, polite geese and bathroom rules. A4 framed posters for rooms with a sense of humour. Shipped across India.",
+    intro: "For walls with a sense of humour. Golden retrievers in purple shades, a black cat judging your life choices, a duck with a strict no-stress policy and a very polite goose with washroom rules — all A4, all framed.",
+    more: "Funny prints are the easiest way to make a space feel lived-in: a guest bathroom, a desk, a hostel room or the wall your friends see first. They also make great gifts, because everyone has a spot for one.",
+    tips: [["Bathroom laughs", "A funny print above the cistern is the classic — guests always notice it."],
+           ["Desk buddy", "Lean one against the wall behind your laptop for a daily smile (and a good video-call background)."],
+           ["Balance the wall", "Pair one loud funny print with a calm abstract so a gallery wall doesn't feel busy."]],
+    faq: [["Are these good as gifts?", "Yes — funny framed art is one of our most-gifted categories. It arrives framed, so it's ready to give."],
+          ["What size are they?", "All prints are A4 (21 × 29.7 cm) and come framed, ready to hang or stand on a shelf."],
+          ["Can I put funny art in a bathroom?", "Yes, on a wall away from direct shower splashes, ideally with some ventilation."]] },
+  { id: "abstract", slug: "abstract-wall-art", name: "Abstract Art", color: "#FF6A4A", text: "#fff", img: "assets/img/cat-framed.webp",
+    blurb: "Colourful shapes, suns and leaves — framed, ready to hang.",
+    title: "Abstract Wall Art – Colourful Framed A4 Prints | PosterPanti",
+    h1: "Abstract wall art",
+    desc: "Colourful abstract wall art — suns, waves, leaves and haveli arches in bold cut-paper style. Framed A4 prints for living rooms and bedrooms, shipped across India.",
+    intro: "Colourful shapes, lazy suns, retro waves and haveli-inspired arches. Our abstract prints use a bold cut-paper style in cobalt, coral, pink and sunshine yellow — warm enough for a bedroom, bright enough for a living room.",
+    more: "Abstract art is the easiest to mix: it ties a gallery wall together and sits happily next to quotes or funny prints. Repeat one colour across the wall and even three very different designs look like a set.",
+    tips: [["Calm the bedroom", "Sunsets and soft waves above the bed make the room feel warm and restful."],
+           ["Glue for gallery walls", "Use an abstract print as the 'quiet' piece between two loud ones."],
+           ["Pick up a colour", "Match the print to a cushion, rug or plant pot in the room."]],
+    faq: [["What colours are the abstract prints?", "Mostly cobalt blue, coral, tangerine, pink and sunshine yellow — warm and bright. Each product page shows the exact design."],
+          ["Which rooms suit abstract art?", "Living rooms and bedrooms most of all, but they work anywhere you want colour without words."],
+          ["Are they framed?", "Yes — every print is A4 and arrives framed, ready to hang or stand."]] },
+  { id: "custom", slug: "custom-photo-frames", name: "Custom Photo Frames", color: "#FDE351", text: "#0e0b0c", img: "assets/img/cat-custom.webp",
     blurb: "Your photos, your words, framed. The gift that actually gets hung up." }
 ];
 
 /* tags: desi, gift, new, bathroom
-   rooms: where it hangs — living, bedroom, kitchen, bathroom, study (see PP_ROOMS). Each room has its own page room/<slug>.html
+   rooms: where it hangs — living, bedroom, kitchen, bathroom, study (see PP_ROOMS). Each room has its own page /room/<slug>
    Colour variations: add  variants: [{ id, label, swatch, img }]  — the first one is the default.
-   All variations live on ONE product page; each opens with its own #id, e.g. art/thoda-adjust-kar-lo.html#pink */
+   All variations live on ONE product page; each opens with its own #id, e.g. /quote-wall-art/thoda-adjust-kar-lo#pink */
 window.PP_PRODUCTS = [
   { id: "please-seat-yourself", name: "Please Seat Yourself", cat: "funny", rooms: ["bathroom"], tags: ["bathroom","gift","new"], top: true, img: "assets/img/p-seat-yourself.webp", art: "assets/img/a-seat-yourself.webp",
     gallery: ["assets/img/p-seat-yourself-2.webp","assets/img/p-seat-yourself-3.webp","assets/img/p-seat-yourself-4.webp"],
@@ -130,11 +163,33 @@ window.PP_PRODUCTS = [
     desc: "Six photos, one big birthday wish, little hearts everywhere. The birthday gift that ends up on the wall, not in a drawer." }
 ];
 
-/* Shop by room — each becomes an SEO landing page: room/<slug>.html (built by tools/build.mjs).
-   A room page is indexed by Google (and listed in sitemap.xml) only when it has at least PP_ROOM_MIN designs;
+/* Shop by room — each becomes an SEO landing page: /room/<slug> (built by tools/build.mjs).
+   A room page is indexed by Google (and listed in sitemap.xml) only when it has at least PP_INDEX_MIN designs;
    below that it still works for visitors but carries noindex, so thin pages never hurt the site.
    Products join a room through  rooms: [...]  in PP_PRODUCTS. */
-window.PP_ROOM_MIN = 8;
+window.PP_INDEX_MIN = 4;   // a category / room / collection page is indexed by Google only with at least this many designs
+window.PP_ROOM_MIN = window.PP_INDEX_MIN;
+
+/* Clean, SEO-friendly URLs (no .html). Old .html URLs 301-redirect here — see tools/build.mjs → seo/redirects.map.
+   Category page: /<category slug>   Product: /<category slug>/<product id>   Room: /room/<room slug> */
+window.PP_PAGES = { home: "/", shop: "/shop", custom: "/custom-photo-frames", gifts: "/gifts", about: "/about", contact: "/contact",
+  shipping: "/shipping", returns: "/returns", privacy: "/privacy", terms: "/terms", track: "/track", account: "/account", cart: "/cart", sitemap: "/sitemap" };
+
+/* Collections = tag-based landing pages (own URL, own text) */
+window.PP_COLLECTIONS = [
+  { id: "desi", tag: "desi", slug: "desi-wall-art", name: "Desi Edit", color: "#FF9EC7", text: "#0E0B0C",
+    title: "Desi Wall Art & Indian Posters – Framed A4 | PosterPanti",
+    h1: "Desi wall art",
+    desc: "Desi wall art for Indian homes — chai, jugaad, ghar ka khana and haveli arches as framed A4 posters. Hindi and Hinglish typography, shipped across India.",
+    intro: "Chai, jugaad and ghar ka khana — the things we all live by, framed. The desi edit brings together Hindi and Hinglish typography, chai-stall colour and haveli arches made for Indian homes.",
+    more: "These are the prints guests point at and say 'so true'. Put a chai print in the kitchen, jugaad above the desk and desi arches in the living room for a home that feels unmistakably yours.",
+    tips: [["Chai corner", "A chai print, a small shelf and a plant — the best spot in the house."],
+           ["Hinglish wall", "Mix Hindi and English lines in a row of three for a wall that sounds like your family."],
+           ["Gift it", "Desi prints are perfect housewarming and Diwali gifts — they arrive framed and ready."]],
+    faq: [["What is the desi edit?", "Our designs inspired by everyday Indian life — chai, jugaad, home food and Indian architecture — in Hindi, Hinglish and English."],
+          ["Are there Hindi posters?", "Yes, including Hindi (Devanagari) typography like चाय और बातें."],
+          ["Are these good housewarming gifts?", "Very — they suit any Indian home and arrive framed and ready to hang."]] }
+];
 window.PP_ROOMS = [
   { id: "living", slug: "living-room-wall-art", name: "Living Room", color: "#FDE351", text: "#0E0B0C",
     title: "Living Room Wall Art – Framed A4 Posters | PosterPanti",

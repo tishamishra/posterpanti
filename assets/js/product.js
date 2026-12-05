@@ -24,7 +24,7 @@
     PP_RECENT.add(p.id);
     PP_TRACK("view_item", { id: p.id, name: p.name, price: PP_price(p), value: PP_price(p) });
 
-    $("#crumbs").innerHTML = `<a href="index.html">Home</a> / <a href="shop.html#${c.id}">${esc(c.name)}</a> / ${esc(p.name)}`;
+    $("#crumbs").innerHTML = `<a href="/">Home</a> / <a href="${PP_CAT_URL(c)}">${esc(c.name)}</a> / ${esc(p.name)}`;
     const fins = PP_AV_FIN;
     let fin = fins[0].id, qty = 1, view = "main";
     const V = p.variants || null, G = p.gallery || [];
@@ -42,14 +42,14 @@
         <div class="main-img" id="mainImg"></div>
       </div>
       <div class="pinfo">
-        <a class="cat-link" href="shop.html#${c.id}" style="--c:${c.color};--t:${c.text}">${esc(c.name)}</a>
+        <a class="cat-link" href="${PP_CAT_URL(c)}" style="--c:${c.color};--t:${c.text}">${esc(c.name)}</a>
         <h1>${esc(p.name)}</h1>
         <div class="price"><span id="price"></span><small>A4 · framed · incl. all taxes</small></div>
         <div class="offer-chip" id="offerChip" hidden></div>
         <p class="desc">${esc(p.desc)}</p>
         ${p.custom ? `
           <div class="fixed-opts"><div><small>Size</small><b>${SZ.label} · ${SZ.dims}</b></div><div><small>Made with</small><b>Your photos &amp; words</b></div></div>
-          <a class="btn btn-blue btn-block" href="custom.html#${p.custom}">Personalise this frame ${I.arrow}</a>` : `
+          <a class="btn btn-blue btn-block" href="/custom-photo-frames#${p.custom}">Personalise this frame ${I.arrow}</a>` : `
           ${varBlock}
           ${finBlock}
           <div class="buy-row"><div class="qty"><button data-d="-1" aria-label="Decrease">−</button><span id="qty">1</span><button data-d="1" aria-label="Increase">+</button></div>
@@ -62,12 +62,12 @@
           <li>A4 artwork (21 × 29.7 cm), delivered in a frame</li>
           <li>${esc(fins.map(f => f.label).join(" / "))}</li>
           <li>Hang it on a wall or stand it on a shelf or desk</li>
-          ${(p.rooms || []).length && window.PP_ROOMS ? `<li>Perfect for: ${p.rooms.map(id => PP_ROOMS.find(r => r.id === id)).filter(Boolean).map(r => `<a href="room/${r.slug}.html" style="text-decoration:underline">${esc(r.name.toLowerCase())}</a>`).join(", ")}</li>` : ""}
+          ${(p.rooms || []).length && window.PP_ROOMS ? `<li>Perfect for: ${p.rooms.map(id => PP_ROOMS.find(r => r.id === id)).filter(Boolean).map(r => `<a href="${PP_ROOM_URL(r)}" style="text-decoration:underline">${esc(r.name.toLowerCase())}</a>`).join(", ")}</li>` : ""}
           <li>Designed in India by PosterPanti</li>
           <li>Country of origin: India</li>
           <li>Sold by ${esc(C.legalName || "PosterPanti")}, ${esc(C.address)}</li></ul></details>
-        <details class="acc"><summary>Shipping</summary><p>Dispatched in 2–4 working days; delivery across India usually takes 3–7 days after that. Free shipping on orders above ${money(C.freeShippingAbove)}, otherwise ${money(C.shippingFee)}. <a href="shipping.html" style="text-decoration:underline">Shipping policy</a></p></details>
-        <details class="acc"><summary>Returns &amp; damage</summary><p>Arrived damaged? Message us within 48 hours of delivery with photos and we'll replace it or refund you. <a href="returns.html" style="text-decoration:underline">Returns &amp; refunds policy</a></p></details>
+        <details class="acc"><summary>Shipping</summary><p>Dispatched in 2–4 working days; delivery across India usually takes 3–7 days after that. Free shipping on orders above ${money(C.freeShippingAbove)}, otherwise ${money(C.shippingFee)}. <a href="/shipping" style="text-decoration:underline">Shipping policy</a></p></details>
+        <details class="acc"><summary>Returns &amp; damage</summary><p>Arrived damaged? Message us within 48 hours of delivery with photos and we'll replace it or refund you. <a href="/returns" style="text-decoration:underline">Returns &amp; refunds policy</a></p></details>
       </div>`;
 
     const upd = () => {
@@ -81,7 +81,7 @@
     if ($("#fins")) $("#fins").onclick = e => { const b = e.target.closest("[data-f]"); if (b) { fin = b.dataset.f; upd(); } };
     const setVariant = id => {
       variant = V.find(v => v.id === id) || V[0]; view = "main";
-      try { history.replaceState(null, "", "#" + variant.id); } catch (err) { location.hash = variant.id; }
+      try { history.replaceState(null, "", location.pathname + location.search + "#" + variant.id); } catch (err) { location.hash = variant.id; }
       upd();
     };
     document.querySelector(".thumbs").onclick = e => {
@@ -103,7 +103,7 @@
       document.querySelector(".qty").onclick = e => { const b = e.target.closest("[data-d]"); if (b) { qty = Math.max(1, Math.min(20, qty + Number(b.dataset.d))); $("#qty").textContent = qty; upd(); } };
       const add = () => PP_CART.add({ id: p.id, name: p.name, img: curImg(), variant: variant ? { id: variant.id, label: variant.label } : undefined, size: SZ.id, finish: fin, qty, price: PP_price(p) });
       $("#add").onclick = add;
-      $("#buyNow").onclick = () => { add(); location.href = "cart.html"; };
+      $("#buyNow").onclick = () => { add(); location.href = "/cart"; };
     }
     // delivery estimate by pincode (remembers the last pincode)
     if ($("#pinf")) {

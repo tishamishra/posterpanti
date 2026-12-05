@@ -2,16 +2,17 @@
 
 Static site (HTML + CSS + JS). No build step, nothing to install.
 
-## Pages
-- `index.html` — home (design ke hisaab se)
-- `shop.html` — all posters + filters (`shop.html#funny`, `#statement`, `#framed`, `#custom`, `#desi`, `#gifts`)
-- `product.html#<product-id>` — product page (size, frame, size guide)
-- `custom.html` — custom photo frame builder (upload photos, layout, words, theme)
-- `cart.html` — bag + checkout (WhatsApp order flow)
-- `gifts.html` — gift guide (occasion, person, picks)
-- `about.html` — our story + FAQ
-- `contact.html` — contact + business details
-- `shipping.html`, `returns.html`, `privacy.html`, `terms.html` — policy pages (payment gateway ke liye)
+## Pages (clean URLs — `.html` kabhi URL mein nahi aata)
+nginx `/<path>` ke liye `<path>.html` serve karta hai. Purane `.html` / `art/` URLs 301 se naye pe jaate hain.
+- `/` (`index.html`) — home
+- `/shop` (`shop.html`) — saare posters. `#new`, `#gift`, `#search-…` sirf browse filters hain (Google ke liye nahi)
+- Category pages: `/quote-wall-art`, `/funny-wall-art`, `/abstract-wall-art` — collection: `/desi-wall-art` (build se bante hain)
+- Product: `/<category-slug>/<product-id>`, jaise `/quote-wall-art/thoda-adjust-kar-lo` (build se banta hai)
+- Room: `/room/<slug>`, jaise `/room/living-room-wall-art` (build se banta hai)
+- `/custom-photo-frames` (`custom-photo-frames.html`) — custom photo frame builder; custom products `/custom-photo-frames/<id>`
+- `/cart`, `/gifts`, `/about`, `/contact`, `/track`, `/account`, `/sitemap`
+- `/shipping`, `/returns`, `/privacy`, `/terms` — policy pages (payment gateway ke liye)
+- Saare SEO rules: `/root/posterpanty-assets/docs/SEO-TECHNICAL.md`
 
 ## Edit karna ho to
 Sab kuch `assets/js/data.js` mein hai:
@@ -22,16 +23,18 @@ Sab kuch `assets/js/data.js` mein hai:
 
 ## Naya product add karna (SEO pages)
 1. Image `assets/img/` mein daalo, `PP_PRODUCTS` (data.js) mein entry add karo
-2. Ye command chalao — har product ka apna page `art/<id>.html`, `sitemap.xml` aur `robots.txt` ban jaayega:
+2. Ye command chalao — har product ka page `<category-slug>/<id>.html`, category/room pages, `sitemap.xml`, `robots.txt` aur `seo/redirects.map` ban jaayega:
 ```
 node tools/build.mjs
 ```
 `PP_CONFIG.siteUrl` mein apna live domain hona chahiye (abhi https://posterpanti.com).
 
+**Product ki category kabhi mat badlo** (URL badal jaata hai). Badalni hi pade to build chalao — purane URL ka 301 `seo/redirects.map` mein khud aa jaata hai, bas map nginx mein copy karo (neeche Deploy).
+
 ## Shop by room (SEO landing pages)
 - Har poster ko `rooms: ["living","bedroom"]` do (data.js). Room ids: living, bedroom, kitchen, bathroom, study.
-- Room ka text/FAQ `PP_ROOMS` (data.js) mein hai. `node tools/build.mjs` → `room/<slug>.html` banta hai.
-- Room page Google mein tabhi jaata hai jab 8+ designs hon (`PP_ROOM_MIN`); build log batata hai kitne aur chahiye.
+- Room ka text/FAQ `PP_ROOMS` (data.js) mein hai. `node tools/build.mjs` → `room/<slug>.html` banta hai (URL `/room/<slug>`).
+- Category / collection / room page Google mein tabhi jaata hai jab 4+ designs hon (`PP_INDEX_MIN`); kam ho to `noindex`; build log batata hai kitne aur chahiye.
 - Aage ka kaam: `ROADMAP.md` (deploy nahi hota).
 
 ## Colour variations (ek art, kai colours — ek hi page)
@@ -42,33 +45,20 @@ variants: [
   { id: "pink",   label: "Bubblegum Pink",  swatch: "#FF9EC7", img: "assets/img/p-xyz-pink.webp" }
 ]
 ```
-Phir `node tools/build.mjs` chalao. Saare colours usi page par dikhenge — `art/xyz.html#pink` seedha pink kholta hai.
+Phir `node tools/build.mjs` chalao. Saare colours usi page par dikhenge — `/funny-wall-art/xyz#pink` seedha pink kholta hai.
 Alag page nahi banta, Google ko ek hi page (ProductGroup) dikhta hai.
 
 ## Run locally
-```
-cd posterpanti
-python -m http.server 8080
-```
-then open http://localhost:8080
+Clean URLs ke liye `try_files` chahiye, `python -m http.server` se `/shop` nahi khulega (`/shop.html` khulega).
+Best: nginx ka ek test server (`root` = repo copy, `location / { try_files $uri $uri.html $uri/ =404; }`).
 
-## Deploy (Coolify / Dokploy)
-Static site ki tarah deploy karo. nginx mein 404 page ke liye ye line honi chahiye:
+## Deploy
 ```
-error_page 404 /404.html;
+node tools/build.mjs
+rsync -a --delete --exclude .git --exclude tools --exclude README.md --exclude ROADMAP.md --exclude seo ./ /var/www/posterpanti/
+chown -R www-data:www-data /var/www/posterpanti
+cp seo/redirects.map /etc/nginx/snippets/posterpanti-redirects.map && nginx -t && systemctl reload nginx
 ```
-Live hone ke baad Google Search Console mein `https://posterpanti.com/sitemap.xml` submit karo.
-
-## Order tracking (`track.html`)
-Page is built; it is `noindex` and linked from the footer, mobile menu and shipping policy.
-- Checkout (`cart.html`) now makes an order ID like `PP261124-7K3F`, puts it in the WhatsApp message and remembers it on the customer's device.
-- Backend is built: /root/posterpanty-api (see its README). `PP_CONFIG.trackApi` empty: the page validates ID + phone, then sends the customer to WhatsApp with a prefilled message. A "Track with courier" box (Delhivery / Shiprocket / 17track) works with any AWB.
-- `PP_CONFIG.trackApi` set: page calls `GET <trackApi>?order=<id>&phone=<10 digits>` and expects
-  `{ ok:true, order:{ id, status, eta, courier, awb, trackUrl, events:[{time,text}] } }`
-  where `status` is `placed | confirmed | printing | dispatched | delivered | cancelled`; or `{ ok:false }` (HTTP 404) when not found.
-- Backend: Node + SQLite + pm2 `posterpanti-api`, nginx `/api/` proxy. `POST /api/orders` saves the order at checkout, `GET /api/track` serves this page; status/courier/AWB are set with `node cli.js set ...` in /root/posterpanty-api.
-
-## Abhi baaki hai (backend)
-- Online payment (Razorpay) — abhi checkout WhatsApp pe order bhejta hai
-- Custom frame ke photos server pe upload — abhi photos sirf customer ke browser mein rehte hain
-- Cart browser ke localStorage mein save hota hai
+nginx mein: `/etc/nginx/conf.d/posterpanti-redirects.conf` (map `$request_uri` → `$pp_redirect`, ye snippet include karta hai),
+aur dono server blocks mein `error_page 404 /404.html;` + `if ($pp_redirect) { return 301 $pp_redirect; }`.
+URL badle to Google Search Console mein `https://posterpanti.com/sitemap.xml` dobara submit karo.

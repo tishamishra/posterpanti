@@ -1,8 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>PosterPanti</title>
+<script src="/assets/js/data.js?v=64322b80"></script>
 <script>
-  var id = location.hash.slice(1).replace(/[^a-z0-9-]/gi, "");
-  location.replace(id ? "art/" + id + ".html" : "shop.html");
+  /* old product.html#<id> links → the product's own page /<category>/<id> */
+  (function () {
+    var id = location.hash.slice(1).replace(/[^a-z0-9-]/gi, ""), p = (window.PP_PRODUCTS || []).filter(function (x) { return x.id === id; })[0];
+    var c = p && (window.PP_CATEGORIES || []).filter(function (x) { return x.id === p.cat; })[0];
+    location.replace(p && c ? (c.id === "custom" ? "/custom-photo-frames" : "/" + c.slug) + "/" + p.id : "/shop");
+  })();
 </script></head>
-<body><p><a href="shop.html">Shop framed art</a></p></body></html>
+<body><p><a href="/shop">Shop framed art</a></p></body></html>

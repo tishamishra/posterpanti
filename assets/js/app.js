@@ -49,8 +49,11 @@
     return s.price;
   }
   const fromPrice = p => priceOf(p, AV_SIZES[0].id);
-  const purl = id => "art/" + id + ".html";
-  window.PP_URL = purl;
+  /* clean SEO URLs: /<category slug>/<product id>, /<category slug>, /room/<slug>, /<collection slug> */
+  const catUrl = c => c ? (c.id === "custom" ? ((window.PP_PAGES || {}).custom || "/custom-photo-frames") : "/" + (c.slug || c.id)) : "/shop";
+  const purl = id => { const p = byId(id); return p ? catUrl(cat(p.cat)) + "/" + p.id : "/shop"; };
+  const roomUrl = r => "/room/" + r.slug;
+  window.PP_URL = purl; window.PP_CAT_URL = id => catUrl(typeof id === "string" ? cat(id) : id); window.PP_ROOM_URL = roomUrl;
   window.PP_AV_SIZES = AV_SIZES; window.PP_AV_FIN = AV_FIN;
 
   /* ---------- storage (safe) ---------- */
@@ -98,7 +101,7 @@
       const box = $("#drawerItems"); if (!box) return;
       const items = Cart.items();
       box.innerHTML = items.length ? items.map(Cart.lineHTML).join("") :
-        `<div style="text-align:center;padding:48px 10px"><div style="width:64px;margin:0 auto 12px;color:#bbb">${I.frame}</div><b style="font-size:18px">Your wall is waiting.</b><p style="color:var(--muted)">Your bag is empty — go find your vibe.</p><a href="shop.html" class="btn btn-blue btn-sm">Shop framed art</a></div>`;
+        `<div style="text-align:center;padding:48px 10px"><div style="width:64px;margin:0 auto 12px;color:#bbb">${I.frame}</div><b style="font-size:18px">Your wall is waiting.</b><p style="color:var(--muted)">Your bag is empty — go find your vibe.</p><a href="/shop" class="btn btn-blue btn-sm">Shop framed art</a></div>`;
       const sub = Cart.subtotal(), left = Math.max(0, C.freeShippingAbove - sub);
       $("#drawerFoot").style.display = items.length ? "" : "none";
       $("#drawerSub").textContent = money(sub);
@@ -129,7 +132,7 @@
   document.addEventListener("click", e => {
     const q = e.target.closest("[data-quick]"); if (!q) return;
     const p = byId(q.dataset.quick);
-    if (p.custom) { location.href = "custom.html#" + p.custom; return; }
+    if (p.custom) { location.href = "/custom-photo-frames#" + p.custom; return; }
     const v = p.variants ? p.variants[0] : null;
     Cart.add({ id: p.id, name: p.name, img: v ? v.img : p.img, variant: v ? { id: v.id, label: v.label } : undefined, size: AV_SIZES[0].id, finish: AV_FIN[0].id, price: priceOf(p) });
   });
@@ -146,13 +149,13 @@
 
   /* ---------- layout chrome ---------- */
   const page = document.body.dataset.page || "";
-  const navItems = [["shop.html", "Framed Art", "shop"], ["custom.html", "Custom Frames", "custom"], ["gifts.html", "Gift Something Cool", "gifts"], ["about.html", "Our Story", "about"]];
+  const navItems = [["/shop", "Framed Art", "shop"], ["/custom-photo-frames", "Custom Frames", "custom"], ["/gifts", "Gift Something Cool", "gifts"], ["/about", "Our Story", "about"]];
   /* "Framed Art" menu: by theme / by room / collections (rooms come from PP_ROOMS in data.js) */
   const ROOMS = window.PP_ROOMS || [];
   const menu = {
-    theme: [...CATS.filter(c => c.id !== "custom").map(c => [`shop.html#${c.id}`, c.name, c.color]), ["shop.html#desi", "Desi Edit", "#FF9EC7"], ["custom.html", "Custom Photo Frames", "#FDE351"]],
-    room: ROOMS.map(r => [`room/${r.slug}.html`, r.name, r.color]),
-    more: [["shop.html", "All framed art"], ["shop.html#new", "New in"], ["shop.html#gift", "Gift picks"], ["gifts.html", "Gift guide"], ["sitemap.html", "All pages (sitemap)"]]
+    theme: [...CATS.filter(c => c.id !== "custom").map(c => [catUrl(c), c.name, c.color]), ["/desi-wall-art", "Desi Edit", "#FF9EC7"], ["/custom-photo-frames", "Custom Photo Frames", "#FDE351"]],
+    room: ROOMS.map(r => [roomUrl(r), r.name, r.color]),
+    more: [["/shop", "All framed art"], ["/shop#new", "New in"], ["/shop#gift", "Gift picks"], ["/gifts", "Gift guide"], ["/sitemap", "All pages (sitemap)"]]
   };
   const mLink = ([h, n, c]) => `<a href="${h}">${c ? `<i style="--c:${c}"></i>` : ""}${esc(n)}</a>`;
   const mega = `<div class="mega" role="menu"><div class="mega-in">
@@ -165,19 +168,19 @@
   <div class="topbar">${I.sparkle}<div class="msgs"><span class="on">Big wall energy. Desi soul.</span><span>A4 framed art, ready to hang</span><span>Free shipping above ${money(C.freeShippingAbove)}</span></div>${I.sparkle}</div>
   <header class="header"><div class="wrap">
     <button class="icon-btn burger" id="burger" aria-label="Open menu">${I.menu}</button>
-    <a href="index.html" class="logo" aria-label="PosterPanti home"><img src="assets/img/logo.webp" alt="PosterPanti" width="190" height="52"></a>
+    <a href="/" class="logo" aria-label="PosterPanti home"><img src="assets/img/logo.webp" alt="PosterPanti" width="190" height="52"></a>
     <nav class="nav" aria-label="Main">${navItems.map(n => n[2] === "shop" ? `<div class="nav-dd"><a href="${n[0]}" data-nav="${n[2]}" aria-haspopup="true">${n[1]}<svg class="caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>${mega}</div>` : `<a href="${n[0]}" data-nav="${n[2]}">${n[1]}</a>`).join("")}</nav>
     <div class="search" role="search">${I.search}<label class="sr" for="q">Search</label><input id="q" type="search" placeholder="Search framed art, gifts, vibes..." autocomplete="off"><div class="search-results" id="sr"></div></div>
-    <a class="icon-btn acct-link" href="account.html" aria-label="Log in or create account" title="Log in / My account">${I.user}<i class="acct-dot"></i></a>
+    <a class="icon-btn acct-link" href="/account" aria-label="Log in or create account" title="Log in / My account">${I.user}<i class="acct-dot"></i></a>
     <button class="icon-btn" id="bagBtn" aria-label="Open bag">${I.bag}<span class="badge cart-count">0</span></button>
   </div></header>
   <div class="mnav" id="mnav"><div class="scrim"></div><div class="panel">
     <button class="icon-btn close" aria-label="Close menu">${I.close}</button>
-    <a href="index.html"><img src="assets/img/logo.webp" alt="PosterPanti" style="height:40px;margin-bottom:18px"></a>
+    <a href="/"><img src="assets/img/logo.webp" alt="PosterPanti" style="height:40px;margin-bottom:18px"></a>
     ${navItems.map(n => `<a class="big" href="${n[0]}">${n[1]}</a>${n[2] === "shop" ? mnavSub : ""}`).join("")}
-    <a class="big acct-link" href="account.html"><span class="acct-txt">Log in / Sign up</span></a>
-    <a class="big" href="track.html">Track order</a>
-    <a class="big" href="contact.html">Contact</a>
+    <a class="big acct-link" href="/account"><span class="acct-txt">Log in / Sign up</span></a>
+    <a class="big" href="/track">Track order</a>
+    <a class="big" href="/contact">Contact</a>
     <div class="search" style="width:100%;margin-top:18px">${I.search}<input id="q2" type="search" placeholder="Search framed art..." aria-label="Search"></div>
   </div></div>`;
   const footer = `
@@ -190,22 +193,22 @@
   </div></section>
   <footer class="footer"><div class="wrap">
     <div class="top">
-      <div><a href="index.html" class="flogo"><img src="assets/img/logo.webp" alt="PosterPanti"></a>
+      <div><a href="/" class="flogo"><img src="assets/img/logo.webp" alt="PosterPanti"></a>
         <p><b>Art with personality. Gifts with a story.</b><br>Designed and printed in India — find something that feels like you.</p>
-        <div class="socials"><a href="https://instagram.com/${C.instagram}" aria-label="Instagram">${I.insta}</a><a href="https://wa.me/${C.whatsapp}" aria-label="WhatsApp">${I.whatsapp}</a><a href="contact.html" aria-label="Contact">${I.mail}</a></div></div>
-      <div><h4>Shop</h4><ul><li><a href="shop.html">All framed art</a></li><li><a href="shop.html#statement">Statement art</a></li><li><a href="shop.html#funny">Funny wall art</a></li><li><a href="shop.html#abstract">Abstract art</a></li><li><a href="shop.html#desi">Desi edit</a></li><li><a href="custom.html">Custom photo frames</a></li><li><a href="gifts.html">Gift guide</a></li></ul></div>
-      ${(window.PP_ROOMS || []).length ? `<div><h4>Shop by room</h4><ul>${PP_ROOMS.map(r => `<li><a href="room/${r.slug}.html">${esc(r.name)} wall art</a></li>`).join("")}</ul></div>` : ""}
-      <div><h4>Need a hand?</h4><ul><li><a href="contact.html">Contact us</a></li><li><a href="about.html#faq">FAQs</a></li><li><a href="account.html">My account</a></li><li><a href="track.html">Track your order</a></li><li><a href="shipping.html">Shipping &amp; delivery</a></li><li><a href="returns.html">Returns, refunds &amp; cancellation</a></li><li><a href="cart.html">Your bag</a></li></ul></div>
-      <div><h4>The brand</h4><ul><li><a href="about.html">Our story</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="terms.html">Terms &amp; conditions</a></li><li><a href="https://instagram.com/${C.instagram}">Instagram @${C.instagram}</a></li></ul></div>
+        <div class="socials"><a href="https://instagram.com/${C.instagram}" aria-label="Instagram">${I.insta}</a><a href="https://wa.me/${C.whatsapp}" aria-label="WhatsApp">${I.whatsapp}</a><a href="/contact" aria-label="Contact">${I.mail}</a></div></div>
+      <div><h4>Shop</h4><ul><li><a href="/shop">All framed art</a></li><li><a href="/quote-wall-art">Statement art</a></li><li><a href="/funny-wall-art">Funny wall art</a></li><li><a href="/abstract-wall-art">Abstract art</a></li><li><a href="/desi-wall-art">Desi edit</a></li><li><a href="/custom-photo-frames">Custom photo frames</a></li><li><a href="/gifts">Gift guide</a></li></ul></div>
+      ${(window.PP_ROOMS || []).length ? `<div><h4>Shop by room</h4><ul>${PP_ROOMS.map(r => `<li><a href="${roomUrl(r)}">${esc(r.name)} wall art</a></li>`).join("")}</ul></div>` : ""}
+      <div><h4>Need a hand?</h4><ul><li><a href="/contact">Contact us</a></li><li><a href="/about#faq">FAQs</a></li><li><a href="/account">My account</a></li><li><a href="/track">Track your order</a></li><li><a href="/shipping">Shipping &amp; delivery</a></li><li><a href="/returns">Returns, refunds &amp; cancellation</a></li><li><a href="/cart">Your bag</a></li></ul></div>
+      <div><h4>The brand</h4><ul><li><a href="/about">Our story</a></li><li><a href="/privacy">Privacy policy</a></li><li><a href="/terms">Terms &amp; conditions</a></li><li><a href="https://instagram.com/${C.instagram}">Instagram @${C.instagram}</a></li></ul></div>
     </div>
-    <div class="bottom"><span>© ${new Date().getFullYear()} ${esc(C.legalName || "PosterPanti")} · ${esc(C.address)}${C.gstin ? " · GSTIN " + esc(C.gstin) : ""}</span><span><a href="sitemap.html">Sitemap</a> &nbsp;|&nbsp; India · English &nbsp;|&nbsp; <a href="#" id="toTop">Back to top ↑</a></span></div>
-  </div><a href="index.html" class="wordmark" aria-label="PosterPanti home"><span class="wm-en" data-t="POSTER">POSTER</span><span class="wm-hi">पंती</span></a></footer>
+    <div class="bottom"><span>© ${new Date().getFullYear()} ${esc(C.legalName || "PosterPanti")} · ${esc(C.address)}${C.gstin ? " · GSTIN " + esc(C.gstin) : ""}</span><span><a href="/sitemap">Sitemap</a> &nbsp;|&nbsp; India · English &nbsp;|&nbsp; <a href="#" id="toTop">Back to top ↑</a></span></div>
+  </div><a href="/" class="wordmark" aria-label="PosterPanti home"><span class="wm-en" data-t="POSTER">POSTER</span><span class="wm-hi">पंती</span></a></footer>
   <div class="drawer" id="drawer" aria-hidden="true"><div class="scrim"></div><aside class="panel" role="dialog" aria-label="Your bag">
     <div class="dh"><h3>Your bag</h3><button class="icon-btn" id="drawerClose" aria-label="Close bag">${I.close}</button></div>
     <div class="items" id="drawerItems"></div>
     <div class="df" id="drawerFoot"><div class="ship-meter"><span id="shipMsg"></span><div class="bar"><i id="shipBar"></i></div></div>
       <div style="display:flex;justify-content:space-between;font-weight:800;font-size:20px"><span>Subtotal</span><span id="drawerSub"></span></div>
-      <a href="cart.html" class="btn btn-blue btn-block">Checkout ${I.arrow}</a></div>
+      <a href="/cart" class="btn btn-blue btn-block">Checkout ${I.arrow}</a></div>
   </aside></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
 
@@ -287,16 +290,16 @@
   const q = $("#q"), sr = $("#sr"); let hl = -1;
   q.addEventListener("input", () => {
     const r = find(q.value).slice(0, 6); hl = -1;
-    sr.innerHTML = q.value.trim() ? (r.length ? r.map(p => `<a href="${purl(p.id)}"><img src="${p.img}" alt="">${esc(p.name)}</a>`).join("") + `<a href="shop.html#search-${slug(q.value)}" style="justify-content:center;color:var(--blue)">See all results ${I.arrow.replace("<svg", '<svg width="16" height="16"')}</a>` : `<div class="none">No matches — try “chai”, “funny” or “birthday”.</div>`) : "";
+    sr.innerHTML = q.value.trim() ? (r.length ? r.map(p => `<a href="${purl(p.id)}"><img src="${p.img}" alt="">${esc(p.name)}</a>`).join("") + `<a href="/shop#search-${slug(q.value)}" style="justify-content:center;color:var(--blue)">See all results ${I.arrow.replace("<svg", '<svg width="16" height="16"')}</a>` : `<div class="none">No matches — try “chai”, “funny” or “birthday”.</div>`) : "";
     sr.classList.toggle("open", !!q.value.trim());
   });
   q.addEventListener("keydown", e => {
     const links = $$("a", sr);
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); hl = (hl + (e.key === "ArrowDown" ? 1 : -1) + links.length) % links.length; links.forEach((l, i) => l.classList.toggle("hl", i === hl)); }
-    if (e.key === "Enter") { e.preventDefault(); if (hl >= 0 && links[hl]) location.href = links[hl].href; else if (q.value.trim()) location.href = "shop.html#search-" + slug(q.value); }
+    if (e.key === "Enter") { e.preventDefault(); if (hl >= 0 && links[hl]) location.href = links[hl].href; else if (q.value.trim()) location.href = "/shop#search-" + slug(q.value); }
   });
   document.addEventListener("click", e => { if (!e.target.closest(".search")) sr.classList.remove("open"); });
-  $("#q2").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.value.trim()) location.href = "shop.html#search-" + slug(e.target.value); });
+  $("#q2").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.value.trim()) location.href = "/shop#search-" + slug(e.target.value); });
 
   /* ---------- reveal on scroll ---------- */
   const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px" }) : null;

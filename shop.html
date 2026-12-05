@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shop A4 Framed Wall Art — PosterPanti</title>
 <meta name="description" content="Shop ready-to-hang A4 framed art: statement, funny, desi and abstract designs, plus custom photo frames. Shipped across India by PosterPanti.">
-<!--seo--><link rel="canonical" href="https://posterpanti.com/shop.html">
+<!--seo--><link rel="canonical" href="https://posterpanti.com/shop">
 <meta property="og:type" content="website"><meta property="og:site_name" content="PosterPanti">
 <meta property="og:title" content="Shop A4 Framed Wall Art — PosterPanti"><meta property="og:description" content="Shop ready-to-hang A4 framed art: statement, funny, desi and abstract designs, plus custom photo frames. Shipped across India by PosterPanti.">
-<meta property="og:url" content="https://posterpanti.com/shop.html"><meta property="og:image" content="https://posterpanti.com/assets/img/hero-art.webp">
+<meta property="og:url" content="https://posterpanti.com/shop"><meta property="og:image" content="https://posterpanti.com/assets/img/hero-art.webp">
 <meta name="twitter:card" content="summary_large_image"><!--/seo-->
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
@@ -20,7 +20,7 @@
   <section class="phero shop-hero" id="phero">
     <div class="wrap shop-hero-grid">
       <div>
-        <div class="crumbs"><a href="index.html">Home</a> / <span id="crumb">Framed art</span></div>
+        <div class="crumbs"><a href="/">Home</a> / <span id="crumb">Framed art</span></div>
         <h1 class="display" id="title">All framed art</h1>
         <p id="blurb"></p>
         <div class="hero-facts"><span id="factPrice"></span><span>A4 · 21 × 29.7 cm</span><span>Comes framed</span></div>
@@ -105,8 +105,8 @@
     </div>
   </section>
 </main>
-<script src="assets/js/data.js?v=78277d24"></script>
-<script src="assets/js/app.js?v=4e50655d"></script>
+<script src="assets/js/data.js?v=64322b80"></script>
+<script src="assets/js/app.js?v=4596df9d"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s), I = PP_ICONS;
@@ -120,7 +120,10 @@
     {id:"bathroom", name:"Bathroom Art", title:"Bathroom art", blurb:"Small room, big laughs.", c:"#B88CFF", t:"#140a2b", tag:true, hidden:true, img:"assets/img/p-sit-relax-scroll.webp"}
   ];
   const chips = $("#chips");
-  chips.innerHTML = filters.filter(f => !f.hidden).map(f => `<button class="chip" role="tab" data-f="${f.id}" style="--c:${f.c}">${f.id ? "<i></i>" : ""}${f.name}</button>`).join("");
+  /* categories and collections have their own pages (SEO); only "All", "Gift picks" and "New in" filter here */
+  const pageOf = id => { const c = PP_CATEGORIES.find(x => x.id === id); if (c) return PP_CAT_URL(c); const col = (window.PP_COLLECTIONS || []).find(x => x.id === id); return col ? "/" + col.slug : ""; };
+  { const h0 = decodeURIComponent(location.hash.slice(1)), to = pageOf(h0); if (to) { location.replace(to); return; } }   // old shop.html#statement links
+  chips.innerHTML = filters.filter(f => !f.hidden).map(f => pageOf(f.id) ? `<a class="chip" href="${pageOf(f.id)}" style="--c:${f.c}"><i></i>${f.name}</a>` : `<button class="chip" role="tab" data-f="${f.id}" style="--c:${f.c}">${f.id ? "<i></i>" : ""}${f.name}</button>`).join("");
   chips.addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) location.hash = b.dataset.f; });
   $("#sort").addEventListener("change", render);
   $("#toGrid").onclick = e => { e.preventDefault(); $("#grid").scrollIntoView({ behavior: "smooth", block: "start" }); };
@@ -153,14 +156,14 @@
     chips.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", !search && c.dataset.f === (f.id || "")));
     $("#count").textContent = list.length + (list.length === 1 ? " design" : " designs");
     $("#grid").innerHTML = list.length ? list.map(PP_CARD).join("") :
-      `<div class="empty" style="grid-column:1/-1"><b style="font-size:20px">Nothing here (yet).</b><p style="color:var(--muted)">Try another word — or design your own custom frame.</p><a class="btn btn-blue btn-sm" href="custom.html">Make it personal</a></div>`;
+      `<div class="empty" style="grid-column:1/-1"><b style="font-size:20px">Nothing here (yet).</b><p style="color:var(--muted)">Try another word — or design your own custom frame.</p><a class="btn btn-blue btn-sm" href="/custom-photo-frames">Make it personal</a></div>`;
     $("#otherCats").innerHTML = PP_CATEGORIES.map(c => `
-      <a class="cat-card" href="${c.id === "custom" ? "custom.html" : "shop.html#" + c.id}" style="--c:${c.color};--t:${c.text}">
+      <a class="cat-card" href="${c.id === "custom" ? "/custom-photo-frames" : PP_CAT_URL(c)}" style="--c:${c.color};--t:${c.text}">
         <div class="img"><img src="${c.img}" alt="${c.name}" loading="lazy"></div>
         <div class="lbl">${c.name}<span class="arrow-circle">${I.arrow}</span></div></a>`).join("");
     const used = new Set();
     $("#roomCats").innerHTML = (window.PP_ROOMS || []).map(r => { const inRoom = PP_PRODUCTS.filter(p => (p.rooms || []).includes(r.id)), pic = inRoom.find(p => !used.has(p.id)) || inRoom[0]; if (pic) used.add(pic.id); return `
-      <a class="cat-card" href="room/${r.slug}.html" style="--c:${r.color};--t:${r.text}">
+      <a class="cat-card" href="${PP_ROOM_URL(r)}" style="--c:${r.color};--t:${r.text}">
         <div class="img">${pic ? `<img src="${pic.img}" alt="${r.name} wall art" loading="lazy">` : ""}</div>
         <div class="lbl">${r.name}<span class="arrow-circle">${I.arrow}</span></div></a>`; }).join("");
     const rec = PP_RECENT.get();
@@ -168,7 +171,7 @@
     $("#recent").innerHTML = rec.slice(0, 4).map(PP_CARD).join("");
     window.scrollTo(0, 0);
   }
-  window.addEventListener("hashchange", render);
+  window.addEventListener("hashchange", () => { const to = pageOf(decodeURIComponent(location.hash.slice(1))); if (to) location.replace(to); else render(); });
   render();
 })();
 </script>

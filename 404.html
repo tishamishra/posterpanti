@@ -67,8 +67,8 @@ if (!/404\.html$/.test(location.pathname)) document.write('<base href="/">');</s
       <h1 class="display">This page took a chai break.</h1>
       <p class="lead">The link is broken, the page moved, or it never existed. Even our walls need a day off sometimes. Let's get you back to the good stuff.</p>
       <div class="ctas">
-        <a href="index.html" class="btn btn-blue">Take me home <span class="i-arrow"></span></a>
-        <a href="shop.html" class="btn btn-outline">Shop framed art</a>
+        <a href="/" class="btn btn-blue">Take me home <span class="i-arrow"></span></a>
+        <a href="/shop" class="btn btn-outline">Shop framed art</a>
       </div>
       <p class="fixmsg" id="fixmsg">Psst — that frame's crooked. <button type="button" id="fixBtn">Straighten it?</button></p>
     </div>
@@ -76,13 +76,13 @@ if (!/404\.html$/.test(location.pathname)) document.write('<base href="/">');</s
 
   <section class="section">
     <div class="wrap">
-      <div class="sec-head"><div><h2 class="display">While you're here…</h2><p class="sec-sub">A few walls that aren't empty.</p></div><a class="link" href="shop.html">Shop all <span class="i-arrow"></span></a></div>
+      <div class="sec-head"><div><h2 class="display">While you're here…</h2><p class="sec-sub">A few walls that aren't empty.</p></div><a class="link" href="/shop">Shop all <span class="i-arrow"></span></a></div>
       <div class="lost-grid" id="lost"></div>
     </div>
   </section>
 </main>
-<script src="assets/js/data.js?v=78277d24"></script>
-<script src="assets/js/app.js?v=4e50655d"></script>
+<script src="assets/js/data.js?v=64322b80"></script>
+<script src="assets/js/app.js?v=4596df9d"></script>
 <script>
 (function(){
   document.querySelectorAll(".i-arrow").forEach(e => e.outerHTML = PP_ICONS.arrow);
@@ -101,7 +101,7 @@ if (!/404\.html$/.test(location.pathname)) document.write('<base href="/">');</s
     clearTimeout(t);
     if (n >= lines.length) {
       sw.classList.remove("fixed"); sw.classList.add("drop");
-      msg.innerHTML = 'Annnnd it fell. 🙈 Better get a new one — <a href="shop.html" style="color:var(--blue);text-decoration:underline">shop framed art</a>.';
+      msg.innerHTML = 'Annnnd it fell. 🙈 Better get a new one — <a href="/shop" style="color:var(--blue);text-decoration:underline">shop framed art</a>.';
       return;
     }
     sw.classList.add("fixed");

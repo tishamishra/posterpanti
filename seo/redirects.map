@@ -33,6 +33,12 @@
 ~^/index\?(?<q>.*)$ https://posterpanti.com/?$q;
 /custom https://posterpanti.com/custom-photo-frames;
 ~^/custom\?(?<q>.*)$ https://posterpanti.com/custom-photo-frames?$q;
+/art/inner-peace.html https://posterpanti.com/quote-wall-art/inner-peace;
+~^/art/inner-peace\.html\?(?<q>.*)$ https://posterpanti.com/quote-wall-art/inner-peace?$q;
+/art/inner-peace https://posterpanti.com/quote-wall-art/inner-peace;
+~^/art/inner-peace\?(?<q>.*)$ https://posterpanti.com/quote-wall-art/inner-peace?$q;
+/quote-wall-art/inner-peace.html https://posterpanti.com/quote-wall-art/inner-peace;
+~^/quote-wall-art/inner-peace\.html\?(?<q>.*)$ https://posterpanti.com/quote-wall-art/inner-peace?$q;
 /art/please-seat-yourself.html https://posterpanti.com/funny-wall-art/please-seat-yourself;
 ~^/art/please-seat-yourself\.html\?(?<q>.*)$ https://posterpanti.com/funny-wall-art/please-seat-yourself?$q;
 /art/please-seat-yourself https://posterpanti.com/funny-wall-art/please-seat-yourself;

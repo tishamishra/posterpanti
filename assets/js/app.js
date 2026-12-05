@@ -134,7 +134,7 @@
     const p = byId(q.dataset.quick);
     if (p.custom) { location.href = "/custom-photo-frames#" + p.custom; return; }
     const v = p.variants ? p.variants[0] : null;
-    Cart.add({ id: p.id, name: p.name, img: v ? v.img : p.img, variant: v ? { id: v.id, label: v.label } : undefined, size: AV_SIZES[0].id, finish: AV_FIN[0].id, price: priceOf(p) });
+    Cart.add({ id: p.id, name: p.name, img: v ? v.img : p.img, variant: v ? { id: v.id, label: v.label } : undefined, size: AV_SIZES[0].id, finish: (p.finishes || [AV_FIN[0].id])[0], price: priceOf(p) });
   });
 
   /* ---------- toast ---------- */

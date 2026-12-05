@@ -120,7 +120,7 @@ for (const p of PP_PRODUCTS) {
         <div class="price"><span>${money(price)}</span><small>A4 · framed · incl. all taxes</small></div>
         <p class="desc">${esc(p.desc)}</p>
         ${V ? `<p><b>Available in ${V.length} colours:</b> ${V.map(v => esc(v.label)).join(", ")}</p>` : ""}
-        <div class="fixed-opts"><div><small>Size</small><b>${size.label} · ${esc(size.dims)}</b></div><div><small>Frame</small><b>${p.custom ? "Your photos &amp; words" : esc(fins.map(f => f.label).join(" / "))}</b></div></div>
+        <div class="fixed-opts"><div><small>Size</small><b>${size.label} · ${esc(size.dims)}</b></div><div><small>Frame</small><b>${p.custom ? "Your photos &amp; words" : esc((p.finishes ? PP_FINISHES.filter(f => p.finishes.includes(f.id)) : fins).map(f => f.label).join(" / "))}</b></div></div>
         ${p.custom ? `<a class="btn btn-blue btn-block" href="${PG.custom}#${p.custom}">Personalise this frame</a>` : `<a class="btn btn-blue btn-block" href="${PG.cart}">Add to bag</a>`}
         <details class="acc" open><summary>Details</summary><ul><li>A4 artwork (21 × 29.7 cm), delivered in a frame</li><li>Hang it on a wall or stand it on a shelf or desk</li>${rooms.length ? `<li>Perfect for: ${rooms.map(r => `<a href="${roomUrl(r)}">${esc(r.name.toLowerCase())}</a>`).join(", ")}</li>` : ""}<li>Designed in India by PosterPanti</li><li>Country of origin: India</li><li>Sold by ${esc(C.legalName || "PosterPanti")}, ${esc(C.address)}</li></ul></details>
       </div>`;

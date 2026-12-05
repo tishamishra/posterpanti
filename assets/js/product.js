@@ -25,12 +25,14 @@
     PP_TRACK("view_item", { id: p.id, name: p.name, price: PP_price(p), value: PP_price(p) });
 
     $("#crumbs").innerHTML = `<a href="/">Home</a> / <a href="${PP_CAT_URL(c)}">${esc(c.name)}</a> / ${esc(p.name)}`;
-    const fins = PP_AV_FIN;
-    let fin = fins[0].id, qty = 1, view = "main";
-    const V = p.variants || null, G = p.gallery || [];
+    const fins = p.finishes ? PP_FINISHES.filter(f => p.finishes.includes(f.id)) : PP_AV_FIN;   // a poster can offer its own frames
+    let fin = (fins.find(f => f.id === location.hash.slice(1)) || fins[0]).id, qty = 1, view = "main";
+    const BF = f => (p.byFinish || {})[f] || {};   // that frame's photos (falls back to the default photos)
+    const V = p.variants || null; let G = BF(fin).gallery || p.gallery || [];
     const pickV = () => V ? (V.find(v => v.id === location.hash.slice(1)) || V[0]) : null;
     let variant = pickV();
-    const curImg = () => variant ? variant.img : p.img;
+    const curImg = () => variant ? variant.img : (BF(fin).img || p.img);
+    const thumbsHtml = () => (V ? V.map(v => `<button data-vt="${v.id}" aria-label="${esc(v.label)}"><img src="${v.img}" alt=""></button>`).join("") : `<button class="on" data-v="main" aria-label="Product photo"><img src="${curImg()}" alt=""></button>` + G.map((g, i) => `<button data-v="g${i}" aria-label="Room view ${i + 1}"><img src="${g}" alt="" loading="lazy"></button>`).join("")) + `<button data-v="scale" aria-label="Size view" style="background:#F6E7B9;display:grid;place-items:center;font-family:Anton;font-size:13px;line-height:1.1">SIZE<br>VIEW</button>`;
     const varBlock = V ? `<div class="opt"><div class="opt-h">Colour <span id="varTxt"></span></div><div class="opts" id="vars">${V.map(v => `<button class="opt-btn swatch-btn" data-v="${v.id}"><i style="background:${v.swatch}"></i><b style="font-size:15px">${esc(v.label)}</b></button>`).join("")}</div></div>` : "";
     const finBlock = fins.length > 1
       ? `<div class="opt"><div class="opt-h">Frame colour <span id="finTxt"></span></div><div class="opts" id="fins">${fins.map(f => `<button class="opt-btn swatch-btn" data-f="${f.id}"><i style="background:${f.swatch}"></i><b style="font-size:15px">${f.label}</b></button>`).join("")}</div></div>`
@@ -38,7 +40,7 @@
 
     $("#pdp").innerHTML = `
       <div class="gallery">
-        <div class="thumbs" id="thumbs">${V ? V.map(v => `<button data-vt="${v.id}" aria-label="${esc(v.label)}"><img src="${v.img}" alt=""></button>`).join("") : `<button class="on" data-v="main" aria-label="Product photo"><img src="${p.img}" alt=""></button>` + G.map((g, i) => `<button data-v="g${i}" aria-label="Room view ${i + 1}"><img src="${g}" alt="" loading="lazy"></button>`).join("")}<button data-v="scale" aria-label="Size view" style="background:#F6E7B9;display:grid;place-items:center;font-family:Anton;font-size:13px;line-height:1.1">SIZE<br>VIEW</button></div>
+        <div class="thumbs" id="thumbs">${thumbsHtml()}</div>
         <div class="main-img" id="mainImg"></div>
       </div>
       <div class="pinfo">
@@ -78,7 +80,10 @@
       document.querySelectorAll(".thumbs button").forEach(b => b.classList.toggle("on", b.dataset.v === view || (view === "main" && variant && b.dataset.vt === variant.id)));
       if (V) { document.querySelectorAll("#vars .opt-btn").forEach(b => b.classList.toggle("on", b.dataset.v === variant.id)); $("#varTxt").textContent = variant.label; }
     };
-    if ($("#fins")) $("#fins").onclick = e => { const b = e.target.closest("[data-f]"); if (b) { fin = b.dataset.f; upd(); } };
+    if ($("#fins")) $("#fins").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; fin = b.dataset.f;
+      if (p.byFinish && !V) { G = BF(fin).gallery || p.gallery || []; if (/^g\d+$/.test(view) && +view.slice(1) >= G.length) view = "main"; $("#thumbs").innerHTML = thumbsHtml();
+        try { history.replaceState(null, "", location.pathname + location.search + (fin === fins[0].id ? "" : "#" + fin)); } catch (err) {} }
+      upd(); };
     const setVariant = id => {
       variant = V.find(v => v.id === id) || V[0]; view = "main";
       try { history.replaceState(null, "", location.pathname + location.search + "#" + variant.id); } catch (err) { location.hash = variant.id; }
@@ -89,12 +94,12 @@
       const b = e.target.closest("[data-v]"); if (b) { view = b.dataset.v; upd(); }
     };
     if (G.length && !V) { // swipe the main image on phones
-      let sx = null; const order = ["main", ...G.map((_, i) => "g" + i)];
+      let sx = null; const order = () => ["main", ...G.map((_, i) => "g" + i)];
       $("#mainImg").addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
       $("#mainImg").addEventListener("touchend", e => {
         if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
-        if (Math.abs(dx) < 40) return; const i = order.indexOf(view); if (i < 0) return;
-        view = order[(i + (dx < 0 ? 1 : -1) + order.length) % order.length]; upd();
+        if (Math.abs(dx) < 40) return; const o = order(), i = o.indexOf(view); if (i < 0) return;
+        view = o[(i + (dx < 0 ? 1 : -1) + o.length) % o.length]; upd();
       }, { passive: true });
     }
     if ($("#vars")) $("#vars").onclick = e => { const b = e.target.closest("[data-v]"); if (b) setVariant(b.dataset.v); };
@@ -134,7 +139,7 @@
     const total = pick.reduce((a, x) => a + PP_price(x), 0);
     $("#setbox").innerHTML = `<div class="set-items">${pick.map((x, i) => `${i ? '<span class="plus">+</span>' : ""}<a href="${PP_URL(x.id)}" class="set-item"><img src="${x.img}" alt="${esc(x.name)}" loading="lazy"><b>${esc(x.name)}</b><span>${money(PP_price(x))}</span></a>`).join("")}</div>
       <div class="set-buy"><small>Set of 3 · A4 framed</small><div class="t">${money(total)}</div>${total >= C.freeShippingAbove ? '<span class="price-pill" style="margin:6px 0 14px">Ships free</span>' : ""}<button class="btn btn-blue btn-block" id="addSet">Add all 3 to bag</button></div>`;
-    $("#addSet").onclick = () => pick.forEach(x => PP_CART.add({ id: x.id, name: x.name, img: x.img, size: SZ.id, finish: PP_AV_FIN[0].id, price: PP_price(x) }));
+    $("#addSet").onclick = () => pick.forEach(x => PP_CART.add({ id: x.id, name: x.name, img: x.img, size: SZ.id, finish: (x.finishes || [PP_AV_FIN[0].id])[0], price: PP_price(x) }));
 
     // spots
     $("#spot1").innerHTML = `<div class="shelf">${spotFrame(p.art || p.img, "38%")}<div class="plant"></div></div>`;

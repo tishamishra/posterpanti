@@ -47,6 +47,8 @@ window.PP_CONFIG = {
 window.PP_SIZES = [
   { id: "a4", label: "A4", dims: "8.3 × 11.7 in (21 × 29.7 cm)", price: 699, available: true }
 ];
+/* A poster can offer frames that aren't on for the whole site: finishes: ["black","oak"] (first = default)
+   plus byFinish: { oak: { img, gallery } } for that frame's photos. Checkout accepts them for that poster only. */
 window.PP_FINISHES = [
   { id: "black", label: "Black frame", swatch: "#141414", available: true },
   { id: "white", label: "White frame", swatch: "#ffffff", available: false },   // set true when you stock it
@@ -111,6 +113,9 @@ window.PP_CATEGORIES = [
    Colour variations: add  variants: [{ id, label, swatch, img }]  — the first one is the default.
    All variations live on ONE product page; each opens with its own #id, e.g. /quote-wall-art/thoda-adjust-kar-lo#pink */
 window.PP_PRODUCTS = [
+  // ops:begin — posters published from /ops (Naya poster → 🌐 Website). Ops rewrites these lines; change them in ops.
+  {id: "inner-peace",name: "Inner Peace",cat: "statement",rooms: ["living","bedroom","study"],tags: ["new","gift"],img: "assets/img/p-inner-peace.webp",art: "assets/img/a-inner-peace.webp",gallery: ["assets/img/p-inner-peace-2.webp","assets/img/p-inner-peace-3.webp","assets/img/p-inner-peace-4.webp","assets/img/p-inner-peace-5.webp"],desc: "A calm panda in deep meditation, robed in rust orange on soft sage green. A gentle reminder to slow down and breathe, for bedrooms, study corners and quiet living-room walls.",finishes: ["black","oak"],byFinish: {oak: {img: "assets/img/p-inner-peace-oak.webp",gallery: ["assets/img/p-inner-peace-oak-2.webp","assets/img/p-inner-peace-oak-3.webp","assets/img/p-inner-peace-oak-4.webp","assets/img/p-inner-peace-oak-5.webp"]}},sku: "PP-STM-008"}, // PP-STM-008
+  // ops:end
   { id: "please-seat-yourself", name: "Please Seat Yourself", cat: "funny", rooms: ["bathroom"], tags: ["bathroom","gift","new"], top: true, img: "assets/img/p-seat-yourself.webp", art: "assets/img/a-seat-yourself.webp",
     gallery: ["assets/img/p-seat-yourself-2.webp","assets/img/p-seat-yourself-3.webp","assets/img/p-seat-yourself-4.webp"],
     desc: "A very polite goose with very clear washroom manners. The funniest way to tell guests where to sit — and a guaranteed smile above the cistern." },
@@ -296,7 +301,7 @@ window.PP_THEMES = {
 (function () {
   const C = window.PP_CONFIG, m = n => "₹" + Number(n).toLocaleString("en-IN");
   const size = window.PP_SIZES.find(s => s.available !== false) || window.PP_SIZES[0];
-  const frame = window.PP_FINISHES.filter(f => f.available !== false).map(f => f.label.toLowerCase()).join(" or ");
+  const frame = window.PP_FINISHES.filter(f => f.available !== false).map(f => f.label.toLowerCase()).join(" or "), frameAll = frame;
   const ship = `Shipping is free on orders of ${m(C.freeShippingAbove)} or more; below that it's a flat ${m(C.shippingFee)}.`;
   const cod = C.codMax ? `Cash on delivery is available on framed art orders up to ${m(C.codMax)}.` : "Cash on delivery is available on framed art orders.";
   const lays = Object.values(window.PP_LAYOUTS).sort((a, b) => a.price.a4 - b.price.a4);
@@ -355,6 +360,7 @@ window.PP_THEMES = {
     const cat = (window.PP_CATEGORIES.find(c => c.id === p.cat) || {}).name || "framed art";
     const rooms = (p.rooms || []).map(id => (window.PP_ROOMS || []).find(r => r.id === id)).filter(Boolean).map(r => r.name.toLowerCase());
     const n = p.name, f = [];
+    const frame = p.finishes ? window.PP_FINISHES.filter(x => p.finishes.includes(x.id)).map(x => x.label.toLowerCase()).join(" or ") : frameAll;   // a poster can offer its own frames
     if (p.custom) {
       const L = window.PP_LAYOUTS[p.custom], k = L ? L.slots.length : 0;
       f.push([`How do I personalise ${n}?`, `Open the builder, upload your ${k} favourite photos, change the words if you like and check the live preview before you order. We look at every photo before printing and message you if one looks blurry.`]);

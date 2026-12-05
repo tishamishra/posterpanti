@@ -72,12 +72,21 @@
         <details class="acc"><summary>Returns &amp; damage</summary><p>Arrived damaged? Message us within 48 hours of delivery with photos and we'll replace it or refund you. <a href="/returns" style="text-decoration:underline">Returns &amp; refunds policy</a></p></details>
       </div>`;
 
+    // thumb strip: fade where more photos are hidden, keep the chosen photo's thumb in view (scrolls the strip only, never the page)
+    const tb = () => $("#thumbs"), vert = () => getComputedStyle(tb()).flexDirection === "column";
+    const fades = () => { const t = tb(); if (!t) return; const v = vert(), pos = v ? t.scrollTop : t.scrollLeft, len = v ? t.scrollHeight - t.clientHeight : t.scrollWidth - t.clientWidth;
+      t.classList.toggle("more-start", pos > 4); t.classList.toggle("more-end", pos < len - 4); };
+    const keepThumb = () => { const t = tb(), on = t && t.querySelector("button.on"); if (!on) return fades();
+      if (vert()) { if (on.offsetTop < t.scrollTop) t.scrollTop = on.offsetTop - 4; else if (on.offsetTop + on.offsetHeight > t.scrollTop + t.clientHeight) t.scrollTop = on.offsetTop + on.offsetHeight - t.clientHeight + 4; }
+      else { if (on.offsetLeft < t.scrollLeft) t.scrollLeft = on.offsetLeft - 4; else if (on.offsetLeft + on.offsetWidth > t.scrollLeft + t.clientWidth) t.scrollLeft = on.offsetLeft + on.offsetWidth - t.clientWidth + 4; }
+      fades(); };
     const upd = () => {
       $("#price").textContent = money(PP_price(p) * (p.custom ? 1 : qty));
       if ($("#fins")) { document.querySelectorAll("#fins .opt-btn").forEach(b => b.classList.toggle("on", b.dataset.f === fin)); $("#finTxt").textContent = fins.find(f => f.id === fin).label; }
       const gi = /^g(\d+)$/.test(view) ? +view.slice(1) : -1;
       $("#mainImg").innerHTML = view === "main" ? `<img src="${curImg()}" alt="${esc(p.name)}${variant ? " in " + esc(variant.label) : ""} — A4 framed art">` : gi >= 0 ? `<img src="${G[gi]}" alt="${esc(p.name)} — framed art on a wall, room view ${gi + 1}">` : scaleSVG(p.art || curImg());
       document.querySelectorAll(".thumbs button").forEach(b => b.classList.toggle("on", b.dataset.v === view || (view === "main" && variant && b.dataset.vt === variant.id)));
+      keepThumb();
       if (V) { document.querySelectorAll("#vars .opt-btn").forEach(b => b.classList.toggle("on", b.dataset.v === variant.id)); $("#varTxt").textContent = variant.label; }
     };
     if ($("#fins")) $("#fins").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; fin = b.dataset.f;
@@ -89,6 +98,7 @@
       try { history.replaceState(null, "", location.pathname + location.search + "#" + variant.id); } catch (err) { location.hash = variant.id; }
       upd();
     };
+    tb().addEventListener("scroll", fades, { passive: true }); window.addEventListener("resize", fades);
     document.querySelector(".thumbs").onclick = e => {
       const t = e.target.closest("[data-vt]"); if (t) return setVariant(t.dataset.vt);
       const b = e.target.closest("[data-v]"); if (b) { view = b.dataset.v; upd(); }

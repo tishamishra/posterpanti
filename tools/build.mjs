@@ -74,6 +74,9 @@ ${robots ? `<meta name="robots" content="${robots}">\n` : ""}<link rel="canonica
 ${extra}</head>
 `;
 const ldTag = ld => `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n`;
+const faqLd = qa => ({ "@context": "https://schema.org", "@type": "FAQPage",
+  mainEntity: qa.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
+const faqItems = qa => qa.map(([q, a], i) => `<details class="acc"${i ? "" : " open"}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
 const crumbLd = items => ({ "@context": "https://schema.org", "@type": "BreadcrumbList",
   itemListElement: items.map(([name, u], i) => ({ "@type": "ListItem", position: i + 1, name, item: abs(u) })) });
 
@@ -104,7 +107,8 @@ for (const p of PP_PRODUCTS) {
     countryOfOrigin: "IN", image: [img, ...(p.gallery || []).map(g => `${SITE}/${g}`)], category: cat.name, brand: { "@type": "Brand", name: "PosterPanti" },
     size: `${size.label} (${size.dims})`, material: "Framed print", offers: offer(url)
   };
-  const ld = [main, crumbLd([["Home", "/"], [cat.name, catUrl(cat)], [p.name, u]])];
+  const pfaq = win.PP_PRODUCT_FAQ(p);
+  const ld = [main, crumbLd([["Home", "/"], [cat.name, catUrl(cat)], [p.name, u]]), faqLd(pfaq)];
   const rooms = (p.rooms || []).map(id => PP_ROOMS.find(r => r.id === id)).filter(Boolean);
   const crumbs = `<a href="/">Home</a> / <a href="${catUrl(cat)}">${esc(cat.name)}</a> / ${esc(p.name)}`;
   // crawlable product content — product.js upgrades it to the interactive version
@@ -122,7 +126,7 @@ for (const p of PP_PRODUCTS) {
       </div>`;
   const head = headTags({ title, desc, url: u, image: p.img, type: "product",
     extra: `<meta property="product:price:amount" content="${price}">\n<meta property="product:price:currency" content="INR">\n${ldTag(ld)}` });
-  const body = template.replace("{{PDP}}", pdp).replace("{{CRUMBS}}", crumbs);
+  const body = template.replace("{{PDP}}", pdp).replace("{{CRUMBS}}", crumbs).replace('<div class="faq-list" id="pfaq"></div>', `<div class="faq-list" id="pfaq">${faqItems(pfaq)}</div>`);
   write(u, head + `<body data-page="shop" data-product="${p.id}">\n` + body +
     `<script src="assets/js/data.js"></script>\n<script src="assets/js/app.js"></script>\n<script src="assets/js/product.js"></script>\n<script src="assets/js/reviews.js"></script>\n</body>\n</html>\n`);
 }
@@ -149,10 +153,7 @@ for (const L of listings) {
   const ld = [{
     "@context": "https://schema.org", "@type": "CollectionPage", name: x.h1, description: x.desc, url: abs(url),
     mainEntity: { "@type": "ItemList", numberOfItems: list.length, itemListElement: list.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: abs(productUrl(p)), name: p.name })) }
-  }, crumbLd([["Home", "/"], ["Framed art", PG.shop], [name, url]]), {
-    "@context": "https://schema.org", "@type": "FAQPage",
-    mainEntity: x.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))
-  }];
+  }, crumbLd([["Home", "/"], ["Framed art", PG.shop], [name, url]]), faqLd(x.faq)];
   const html = headTags({ title: x.title, desc: x.desc, url, image: hero[0] && hero[0].img, robots: indexed ? "" : "noindex, follow", extra: ldTag(ld) }) +
 `<body data-page="shop" data-list="${kind}:${x.id}">
 <main>
@@ -186,7 +187,7 @@ for (const L of listings) {
   <section class="section">
     <div class="wrap faq-home" style="align-items:start">
       <div class="faq-left"><div class="eyebrow" style="color:var(--blue)">Good to know</div><h2 class="display">${esc(name)}, answered.</h2><p>Anything else? <a href="${PG.contact}" style="text-decoration:underline;font-weight:600">Message us</a> — we reply fast.</p></div>
-      <div class="faq-list">${x.faq.map(([q, a], i) => `<details class="acc"${i ? "" : " open"}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
+      <div class="faq-list">${faqItems(x.faq)}</div>
     </div>
   </section>
   <section class="section" style="padding-top:0">
@@ -264,6 +265,24 @@ for (const [f, u] of Object.entries(MAIN)) {
       ldTag({ "@context": "https://schema.org", "@type": "WebSite", name: "PosterPanti", url: SITE + "/" }) + "</head>");
   }
   fs.writeFileSync(fp, h);
+}
+
+// page FAQs: <!--faq:KEY--><!--/faq--> in a page → visible FAQ section + FAQPage schema (text lives in PP_PAGE_FAQ, data.js)
+const FAQ_HEAD = { shop: "Framed art, answered.", custom: "Custom frames, answered.", shipping: "Delivery, answered.", returns: "Returns, answered.", contact: "Before you message us.", track: "Tracking, answered." };
+for (const f of fs.readdirSync(ROOT).filter(f => f.endsWith(".html"))) {
+  const fp = path.join(ROOT, f), h = fs.readFileSync(fp, "utf8");
+  const n = h.replace(/<!--faq:(\w+)-->[\s\S]*?<!--\/faq-->/g, (m, k) => {
+    const qa = win.PP_PAGE_FAQ[k]; if (!qa) throw new Error(`${f}: no PP_PAGE_FAQ.${k}`);
+    return `<!--faq:${k}-->
+<section class="section" id="faq" style="background:var(--cream)">
+  <div class="wrap faq-home" style="align-items:start">
+    <div class="faq-left"><div class="eyebrow" style="color:var(--blue)">FAQs</div><h2 class="display">${esc(FAQ_HEAD[k] || "Good to know.")}</h2><p>Anything else? <a href="${PG.contact}" style="text-decoration:underline;font-weight:600">Message us</a> — we reply fast.</p></div>
+    <div class="faq-list">${faqItems(qa)}</div>
+  </div>
+</section>
+${ldTag(faqLd(qa))}<!--/faq-->`;
+  });
+  if (n !== h) fs.writeFileSync(fp, n);
 }
 
 // bake contact details into the static HTML (crawlers / payment-gateway reviewers see real values without JS)

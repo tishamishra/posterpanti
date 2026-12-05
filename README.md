@@ -37,6 +37,12 @@ node tools/build.mjs
 - Category / collection / room page Google mein tabhi jaata hai jab 4+ designs hon (`PP_INDEX_MIN`); kam ho to `noindex`; build log batata hai kitne aur chahiye.
 - Aage ka kaam: `ROADMAP.md` (deploy nahi hota).
 
+## FAQs
+- Product FAQ har product ke liye apne aap banta hai (naam, colours, rooms, gift) — `PP_PRODUCT_FAQ` in data.js.
+- Page FAQs (shop, custom, shipping, returns, contact, track): `PP_PAGE_FAQ` in data.js. Page mein `<!--faq:KEY--><!--/faq-->` jahan FAQ dikhana hai.
+- Category/room FAQ: `faq` in `PP_CATEGORIES` / `PP_ROOMS`.
+- `node tools/build.mjs` sab FAQs HTML + FAQPage schema mein bake karta hai. Policy badle to FAQ answers bhi badlo.
+
 ## Colour variations (ek art, kai colours — ek hi page)
 Product ke andar `variants` add karo (pehla wala default):
 ```

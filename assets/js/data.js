@@ -289,3 +289,87 @@ window.PP_THEMES = {
   cobalt:   { paper: "#f3f6ff", note: "#dde7ff", accent: "#0046E8", stage: "#9DB8FF" },
   lavender: { paper: "#f8f3ff", note: "#ebdcff", accent: "#8a4dff", stage: "#B88CFF" }
 };
+
+/* ---------- FAQs for pages and products ----------
+   Plain text only (also used for FAQPage schema). tools/build.mjs bakes them into the HTML;
+   a page shows its FAQ where it has <!--faq:KEY--><!--/faq-->. Keep every answer true to the policy pages. */
+(function () {
+  const C = window.PP_CONFIG, m = n => "₹" + Number(n).toLocaleString("en-IN");
+  const size = window.PP_SIZES.find(s => s.available !== false) || window.PP_SIZES[0];
+  const frame = window.PP_FINISHES.filter(f => f.available !== false).map(f => f.label.toLowerCase()).join(" or ");
+  const ship = `Shipping is free on orders of ${m(C.freeShippingAbove)} or more; below that it's a flat ${m(C.shippingFee)}.`;
+  const cod = C.codMax ? `Cash on delivery is available on framed art orders up to ${m(C.codMax)}.` : "Cash on delivery is available on framed art orders.";
+  const lays = Object.values(window.PP_LAYOUTS).sort((a, b) => a.price.a4 - b.price.a4);
+  const join = (a, w = "or") => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + ` ${w} ` + a[a.length - 1];
+  const F = window.PP_FAQ;
+  const photos = "Photos you upload are used only to make your order. We never use them for marketing or share them publicly without your permission, and we delete them once your order is complete and the replacement period is over.";
+  const custCancel = "You can cancel until we start printing. Because it's made just for you, it can't be returned unless it arrives damaged or defective — then message us within 48 hours of delivery with photos and we'll replace it free.";
+
+  window.PP_PAGE_FAQ = {
+    shop: [
+      F[0],
+      ["How much does framed wall art cost?", `Every design is ${m(size.price)} for an A4 print in a frame, including all taxes. Custom photo frames cost ${m(lays[0].price.a4)}–${m(lays[lays.length - 1].price.a4)} depending on the layout. ${ship}`],
+      ["How do I choose the right design?", "Shop by personality — quote, funny, abstract or desi — or by room: living room, bedroom, kitchen, bathroom and study. A4 frames look best in groups, so a row of three on one wall is an easy win."],
+      F[2], F[1], F[7]
+    ],
+    custom: [
+      F[3],
+      ["Which layouts are there, and what do they cost?", "Prices include the frame and all taxes: " + lays.map(l => `${l.name} ${m(l.price.a4)}`).join(", ") + "."],
+      ["What kind of photos work best?", "Clear, well-lit photos straight from your phone camera work well. Screenshots and photos forwarded many times on WhatsApp are often compressed and can print blurry. We check every photo before printing and message you if one doesn't look sharp."],
+      ["How long does a custom photo frame take?", "We dispatch within 3–5 working days, after checking your photos. Delivery across India then usually takes 3–7 working days, depending on your pincode."],
+      ["Can I pay cash on delivery for a custom frame?", "No. Cash on delivery isn't available for custom photo frames because each one is made just for you. You can pay by UPI, card or netbanking."],
+      ["Can I cancel or return a custom frame?", custCancel],
+      ["What happens to my photos?", photos]
+    ],
+    shipping: [
+      ["Do you deliver to my pincode?", "We ship to most serviceable pincodes across India. Enter your pincode on any product page to check the delivery date. If we can't reach your pincode, we'll contact you and refund you in full."],
+      ["How long does delivery take?", "Framed art is dispatched in 2–4 working days, custom photo frames in 3–5. Delivery then usually takes 3–7 working days. Orders placed after 5 pm IST are processed from the next working day (Monday to Saturday)."],
+      ["How much is shipping?", ship + " The exact charge is shown in your bag before you pay."],
+      ["Do you offer cash on delivery?", cod + " It isn't available for custom photo frames."],
+      ["How do I track my order?", "Once dispatched, we send tracking details by WhatsApp, SMS or email. You can also check any time on our Track your order page with your order ID and mobile number."]
+    ],
+    returns: [
+      F[6],
+      ["What if my order arrives damaged or wrong?", "Message us within 48 hours of delivery with clear photos of the item and packaging (an unboxing video helps). Once we've checked, we send a free replacement — or a full refund if a replacement isn't possible."],
+      ["Do I pay anything for a replacement?", "No. Replacing a damaged, defective or wrong item is free."],
+      ["Can I return it if I change my mind?", "No. Framed art is fragile and packed specially for each order, so we don't accept returns for change of mind, colour or size. Please check the size (A4 — 21 × 29.7 cm) before you order."],
+      ["Can custom photo frames be returned?", "Only if they arrive damaged or defective, because they're made just for you."]
+    ],
+    contact: [
+      ["What's the fastest way to reach you?", "WhatsApp. We're around Monday to Saturday, 10 am – 7 pm IST, and usually reply within one working day."],
+      ["What should I send if there's a problem with my order?", "Your name, the mobile number you ordered with and your order ID (it's in your WhatsApp order message). For a damaged item, add photos of the item and the packaging."],
+      ["Where are you based?", "We design and pack in Yamunanagar, Haryana, and ship across India."],
+      F[7],
+      ["How do you handle complaints?", "We acknowledge every complaint within 48 hours and resolve it within one month of receiving it."]
+    ],
+    track: [
+      ["Where do I find my order ID?", "It's in the WhatsApp message you sent when you placed the order. It looks like PP261124-7K3F."],
+      ["When will tracking details show up?", "After dispatch — 2–4 working days for framed art, 3–5 for custom photo frames. We then send the courier tracking number by WhatsApp, SMS or email."],
+      ["My tracking hasn't changed — what should I do?", "Courier updates can lag by a day. If nothing has changed for a few days, message us with your order ID and mobile number and we'll chase it."],
+      ["How long does delivery take after dispatch?", "Usually 3–7 working days, depending on your pincode. Remote areas can take a little longer."]
+    ]
+  };
+
+  /* Product FAQ — written from the product's own details, so every product page has its own answers */
+  window.PP_PRODUCT_FAQ = function (p) {
+    const cat = (window.PP_CATEGORIES.find(c => c.id === p.cat) || {}).name || "framed art";
+    const rooms = (p.rooms || []).map(id => (window.PP_ROOMS || []).find(r => r.id === id)).filter(Boolean).map(r => r.name.toLowerCase());
+    const n = p.name, f = [];
+    if (p.custom) {
+      const L = window.PP_LAYOUTS[p.custom], k = L ? L.slots.length : 0;
+      f.push([`How do I personalise ${n}?`, `Open the builder, upload your ${k} favourite photos, change the words if you like and check the live preview before you order. We look at every photo before printing and message you if one looks blurry.`]);
+      f.push([`What size is ${n}?`, `It's an A4 print (21 × 29.7 cm) in a ${frame}, ready to hang on a wall or stand on a shelf.`]);
+      f.push([`When will ${n} reach me?`, `We dispatch within 3–5 working days after checking your photos, and delivery takes 3–7 working days after that. ${ship} Cash on delivery isn't available for custom frames.`]);
+      f.push([`Can I cancel or return ${n}?`, custCancel]);
+      f.push(["What happens to my photos?", photos]);
+      return f;
+    }
+    f.push([`What size is ${n}, and is the frame included?`, `Yes, the frame is included. ${n} is an A4 print (21 × 29.7 cm) in a ${frame}, ready to hang on a wall or stand on a shelf or desk — nothing else to buy.`]);
+    if (p.variants) f.push([`Which colours does ${n} come in?`, `${p.variants.length} colours: ${join(p.variants.map(v => v.label), "and")}. Every colour is the same price — pick yours on this page.`]);
+    if (rooms.length) f.push([`Where does ${n} look best?`, `It's made for the ${join(rooms)}. Hang it on its own at eye level, or in a row of three with other ${cat.toLowerCase()} designs.`]);
+    if (p.tags.includes("gift")) f.push([`Is ${n} a good gift?`, `Yes — it's one of our gift picks. It arrives already framed, so it's ready to give.`]);
+    f.push([`When will ${n} reach me?`, `We dispatch in 2–4 working days, and delivery across India takes 3–7 working days after that. ${ship} ${cod}`]);
+    f.push([`What if ${n} arrives damaged?`, F[4][1]]);
+    return f;
+  };
+})();

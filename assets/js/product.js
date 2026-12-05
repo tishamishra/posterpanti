@@ -142,7 +142,7 @@
     $("#spot3").innerHTML = `<div class="wall3">${pick.map(x => spotFrame(x.art || x.img, "24%")).join("")}</div>`;
 
     // product FAQ
-    $("#pfaq").innerHTML = PP_FAQ.filter((f, i) => [0, 1, 4, 5].includes(i)).map((f, i) => `<details class="acc" ${i === 0 ? "open" : ""}><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join("");
+    $("#pfaq").innerHTML = PP_PRODUCT_FAQ(p).map((f, i) => `<details class="acc" ${i === 0 ? "open" : ""}><summary>${PP_esc(f[0])}</summary><p>${PP_esc(f[1])}</p></details>`).join("");
 
     const rel = PP_PRODUCTS.filter(x => x.id !== p.id && x.cat === p.cat).concat(PP_PRODUCTS.filter(x => x.cat !== p.cat && x.tags.includes("gift"))).filter(x => !pick.includes(x)).slice(0, 4);
     $("#related").innerHTML = rel.map(PP_CARD).join("");

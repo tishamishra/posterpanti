@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
-<link rel="stylesheet" href="assets/css/style.css?v=4bd97a05">
+<link rel="stylesheet" href="assets/css/style.css?v=2dbb24fc">
 </head>
 <body data-page="confirm">
 <main class="ckpage">
@@ -22,7 +22,7 @@
   </div>
 </main>
 <script src="assets/js/data.js?v=c54e6e7a"></script>
-<script src="assets/js/app.js?v=3e0dadd6"></script>
+<script src="assets/js/app.js?v=a524b33d"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -86,8 +86,7 @@
         <h1 class="ckh">Verify your number</h1>
         <p class="cksub">Enter the 6-digit code we sent to <b id="shownum"></b>.</p>
         <div id="demohint"></div>
-        <div class="otpcells" id="cells">${Array.from({ length: 6 }, (_, i) =>
-          `<input class="otpcell" inputmode="numeric" maxlength="1" aria-label="Digit ${i + 1}"${i ? "" : ' autocomplete="one-time-code"'}>`).join("")}</div>
+        <div class="otpcells" id="cells"></div>
         <button class="btn btn-blue btn-block" id="ver" style="margin-top:18px">Verify &amp; continue ${I.arrow}</button>
         <p class="ckresend">Didn't get the code? <a href="#" id="resend">Resend</a> <span id="timer"></span></p>
       </div>
@@ -105,14 +104,12 @@
     if (cfg.google) PP_GOOGLE_BUTTON($("#gbtn"), cfg, () => go(), () => err("Google sign-in didn't work. Please use your mobile number."));
     const saved = PP_store.get("pp_addr", {}); if (saved.phone) $("#ph").value = saved.phone;
 
-    const cells = $$("#cells .otpcell");
     let phone = "", tmr;
     const err = m => {
       $("#err").textContent = m || "";
       $("#pbox").classList.toggle("bad", !!m && !$("#step1").hidden);
       $("#cells").classList.toggle("bad", !!m && $("#step1").hidden);
     };
-    const code = () => cells.map(c => c.value).join("");
     const countdown = s => {
       clearInterval(tmr); const r = $("#resend"); r.classList.add("off");
       tmr = setInterval(() => {
@@ -122,30 +119,7 @@
       }, 1000);
     };
 
-    /* One box per digit, like every checkout people already know: typing walks forward,
-       backspace walks back, and a pasted or autofilled code spreads across the boxes. */
-    const spread = (digits, from) => {
-      for (let k = 0; k < digits.length && from + k < 6; k++) { cells[from + k].value = digits[k]; cells[from + k].classList.add("full"); }
-      cells[Math.min(from + digits.length, 5)].focus();
-      if (code().length === 6) verify();
-    };
-    cells.forEach((c, i) => {
-      c.oninput = () => {
-        const v = c.value.replace(/\D/g, "");
-        if (v.length > 1) return spread(v, i);          // autofill / paste landing in one box
-        c.value = v; c.classList.toggle("full", !!v); err();
-        if (v && i < 5) cells[i + 1].focus();
-        if (code().length === 6) verify();
-      };
-      c.onkeydown = e => {
-        if (e.key === "Backspace" && !c.value && i) { e.preventDefault(); cells[i - 1].value = ""; cells[i - 1].classList.remove("full"); cells[i - 1].focus(); }
-        else if (e.key === "ArrowLeft" && i) cells[i - 1].focus();
-        else if (e.key === "ArrowRight" && i < 5) cells[i + 1].focus();
-      };
-      c.onpaste = e => { e.preventDefault(); spread(((e.clipboardData || {}).getData ? e.clipboardData.getData("text") : "").replace(/\D/g, ""), i); };
-      c.onfocus = () => c.select();
-    });
-    const clearCells = () => cells.forEach(c => { c.value = ""; c.classList.remove("full"); });
+    const cells = PP_OTP_CELLS($("#cells"), () => verify());   // shared with the account login (app.js)
 
     async function send(){
       err(); const n = $("#ph").value.replace(/\D/g, "").slice(-10);
@@ -165,19 +139,19 @@
       if (j.demo) $("#demohint").innerHTML = `<p class="notice" style="margin:0 0 14px;font-size:14px"><b>Demo mode</b> — no real SMS is sent yet. Enter <b>${esc(j.demoCode || "")}</b> to continue.</p>`;
       phone = n; $("#shownum").textContent = pretty(n);
       $("#step1").hidden = true; $("#step2").hidden = false;
-      clearCells(); cells[0].focus(); countdown(30);
+      cells.clear(); cells.focus(); countdown(30);
     }
 
     let busy = false;
     async function verify(){
       if (busy) return; err();
-      const c = code();
+      const c = cells.code();
       if (!/^\d{6}$/.test(c)) return err("Enter the 6-digit code.");
       busy = true; $("#ver").disabled = true; $("#ver").textContent = "Checking…";
       const j = await call("verify", { phone, code: c });
       busy = false; $("#ver").disabled = false; $("#ver").innerHTML = "Verify &amp; continue " + I.arrow;
       if (!j.ok) {
-        clearCells(); cells[0].focus();
+        cells.clear(); cells.focus();
         return err(j.error === "wrong_code" ? `That code isn't right${j.left > 0 ? ` — ${j.left} tries left` : ""}.`
           : j.error === "expired" || j.error === "too_many" ? "That code has expired. Tap Resend."
           : "Couldn't check the code. Please try again.");

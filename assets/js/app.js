@@ -67,13 +67,14 @@
   const Cart = {
     items() { return store.get("pp_cart", []); },
     save(items) { store.set("pp_cart", items); Cart.render(); document.dispatchEvent(new CustomEvent("cart:change")); },
-    add(item) {
+    add(item, quiet) {
       const items = Cart.items();
       const key = item.custom ? "c" + Date.now() : `${item.id}|${item.variant ? item.variant.id : ""}|${item.size}|${item.finish}`;
       const ex = items.find(i => i.key === key);
       if (ex) ex.qty += item.qty || 1; else items.push({ ...item, key, qty: item.qty || 1 });
       Cart.save(items);
-      toast(item);
+      if (!quiet) openDrawer();   // seeing the bag beats a toast that disappears
+      else toast(item);
       if (window.PP_TRACK) PP_TRACK("add_to_cart", { id: item.id, name: item.name, price: item.price, qty: item.qty || 1, value: item.price * (item.qty || 1) });
     },
     setQty(key, q) { let items = Cart.items(); const it = items.find(i => i.key === key); if (!it) return; it.qty = q; if (q <= 0) items = items.filter(i => i.key !== key); Cart.save(items); },
@@ -102,11 +103,15 @@
       const items = Cart.items();
       box.innerHTML = items.length ? items.map(Cart.lineHTML).join("") :
         `<div style="text-align:center;padding:48px 10px"><div style="width:64px;margin:0 auto 12px;color:#bbb">${I.frame}</div><b style="font-size:18px">Your wall is waiting.</b><p style="color:var(--muted)">Your bag is empty — go find your vibe.</p><a href="/shop" class="btn btn-blue btn-sm">Shop framed art</a></div>`;
-      const sub = Cart.subtotal(), left = Math.max(0, C.freeShippingAbove - sub);
-      $("#drawerFoot").style.display = items.length ? "" : "none";
+      const sub = Cart.subtotal(), ship = Cart.shipping(), left = Math.max(0, C.freeShippingAbove - sub), on = items.length > 0;
+      $("#dCount").textContent = on ? ` (${n})` : "";
+      $("#drawerFoot").style.display = $("#dShip").style.display = on ? "" : "none";
       $("#drawerSub").textContent = money(sub);
+      $("#dShipLine").innerHTML = ship ? money(ship) : `<b style="color:#0a7a2f">FREE</b>`;
+      $("#dTotal").textContent = money(sub + ship);
       $("#shipMsg").innerHTML = left > 0 ? `Add <b>${money(left)}</b> more for <b>free shipping</b>` : `🎉 You've unlocked <b>free shipping</b>`;
       $("#shipBar").style.width = Math.min(100, sub / C.freeShippingAbove * 100) + "%";
+      reco();
     }
   };
   window.PP_CART = Cart;
@@ -116,6 +121,24 @@
     if (e.target.matches("[data-q]")) Cart.setQty(key, it.qty + Number(e.target.dataset.q));
     if (e.target.matches(".rm")) Cart.remove(key);
   });
+
+  /* Two designs they haven't got yet, nearest category first. Keyed on the bag's
+     contents so a qty change doesn't reshuffle them under the customer's thumb. */
+  let recoKey = "";
+  function reco() {
+    const box = $("#dReco"); if (!box) return;
+    const items = Cart.items(), have = new Set(items.map(i => i.id)), key = [...have].sort().join(",");
+    if (!items.length) { box.hidden = true; recoKey = ""; return; }
+    if (key === recoKey) return;
+    recoKey = key;
+    const first = byId(items[0].id), near = p => (first && p.cat === first.cat ? 0 : 1);
+    const picks = PRODUCTS.filter(p => !p.custom && !have.has(p.id)).sort((a, b) => near(a) - near(b)).slice(0, 2);
+    box.hidden = !picks.length;
+    box.innerHTML = `<h4>Goes well with this</h4>${picks.map(p => `<div class="rl">
+      <a href="${purl(p.id)}"><img src="${p.img}" alt="" loading="lazy"></a>
+      <div><a href="${purl(p.id)}"><b>${esc(p.name)}</b></a><span>${money(fromPrice(p))}</span></div>
+      <button type="button" data-quick="${p.id}">Add</button></div>`).join("")}`;
+  }
 
   /* ---------- product card ---------- */
   function card(p) {
@@ -136,6 +159,38 @@
     const v = p.variants ? p.variants[0] : null;
     Cart.add({ id: p.id, name: p.name, img: v ? v.img : p.img, variant: v ? { id: v.id, label: v.label } : undefined, size: AV_SIZES[0].id, finish: (p.finishes || [AV_FIN[0].id])[0], price: priceOf(p) });
   });
+
+  /* Six one-digit boxes, shared by /confirm and the account login: typing walks forward,
+     backspace walks back, and a pasted or autofilled code spreads itself across them.
+     Returns {code, clear, focus}; onFull fires the moment all six are filled. */
+  window.PP_OTP_CELLS = (box, onFull) => {
+    box.innerHTML = Array.from({ length: 6 }, (_, i) =>
+      `<input class="otpcell" inputmode="numeric" maxlength="1" aria-label="Digit ${i + 1}"${i ? "" : ' autocomplete="one-time-code"'}>`).join("");
+    const cells = [...box.querySelectorAll(".otpcell")];
+    const code = () => cells.map(c => c.value).join("");
+    const done = () => { if (code().length === 6) onFull(code()); };
+    const spread = (d, from) => {
+      for (let k = 0; k < d.length && from + k < 6; k++) { cells[from + k].value = d[k]; cells[from + k].classList.add("full"); }
+      cells[Math.min(from + d.length, 5)].focus(); done();
+    };
+    cells.forEach((c, i) => {
+      c.oninput = () => {
+        const v = c.value.replace(/\D/g, "");
+        if (v.length > 1) return spread(v, i);          // autofill / paste landing in one box
+        c.value = v; c.classList.toggle("full", !!v); box.classList.remove("bad");
+        if (v && i < 5) cells[i + 1].focus();
+        done();
+      };
+      c.onkeydown = e => {
+        if (e.key === "Backspace" && !c.value && i) { e.preventDefault(); cells[i - 1].value = ""; cells[i - 1].classList.remove("full"); cells[i - 1].focus(); }
+        else if (e.key === "ArrowLeft" && i) cells[i - 1].focus();
+        else if (e.key === "ArrowRight" && i < 5) cells[i + 1].focus();
+      };
+      c.onpaste = e => { e.preventDefault(); spread(String((e.clipboardData || {}).getData ? e.clipboardData.getData("text") : "").replace(/\D/g, ""), i); };
+      c.onfocus = () => c.select();
+    });
+    return { code, clear: () => cells.forEach(c => { c.value = ""; c.classList.remove("full"); }), focus: () => cells[0].focus() };
+  };
 
   /* ---------- toast ---------- */
   let tt;
@@ -203,12 +258,19 @@
     </div>
     <div class="bottom"><span>© ${new Date().getFullYear()} ${esc(C.legalName || "PosterPanti")} · ${esc(C.address)}${C.gstin ? " · GSTIN " + esc(C.gstin) : ""}</span><span><a href="/sitemap">Sitemap</a> &nbsp;|&nbsp; India · English &nbsp;|&nbsp; <a href="#" id="toTop">Back to top ↑</a></span></div>
   </div><a href="/" class="wordmark" aria-label="PosterPanti home"><span class="wm-en" data-t="POSTER">POSTER</span><span class="wm-hi">पंती</span></a></footer>
-  <div class="drawer" id="drawer" aria-hidden="true"><div class="scrim"></div><aside class="panel" role="dialog" aria-label="Your bag">
-    <div class="dh"><h3>Your bag</h3><button class="icon-btn" id="drawerClose" aria-label="Close bag">${I.close}</button></div>
-    <div class="items" id="drawerItems"></div>
-    <div class="df" id="drawerFoot"><div class="ship-meter"><span id="shipMsg"></span><div class="bar"><i id="shipBar"></i></div></div>
-      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:20px"><span>Subtotal</span><span id="drawerSub"></span></div>
-      <a href="/cart" class="btn btn-blue btn-block">Checkout ${I.arrow}</a></div>
+  <div class="drawer" id="drawer" aria-hidden="true"><div class="scrim"></div><aside class="panel" role="dialog" aria-modal="true" aria-label="Your bag">
+    <div class="dh"><h3>Your bag<span class="dn" id="dCount"></span></h3><button class="icon-btn" id="drawerClose" aria-label="Close bag">${I.close}</button></div>
+    <div class="ship-meter dship" id="dShip"><span id="shipMsg"></span><div class="bar"><i id="shipBar"></i></div></div>
+    <div class="dscroll"><div class="items" id="drawerItems"></div>
+    <div class="dreco" id="dReco" hidden></div></div>
+    <div class="df" id="drawerFoot">
+      <div class="drow"><span>Subtotal</span><b id="drawerSub"></b></div>
+      <div class="drow sm"><span>Shipping</span><span id="dShipLine"></span></div>
+      <div class="drow big"><span>Total</span><span id="dTotal"></span></div>
+      <button type="button" class="btn btn-blue btn-block" id="dGo">Checkout ${I.arrow}</button>
+      <button type="button" class="dkeep" id="dKeep">Keep shopping</button>
+      <div class="dtrust"><span>${I.shield}Secure checkout</span><span>${I.truck}Free over ${money(C.freeShippingAbove)}</span><span>${I.sparkle}Cash on delivery</span></div>
+    </div>
   </aside></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
 
@@ -263,6 +325,14 @@
   function closeDrawer() { $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden", "true"); }
   window.PP_OPEN_BAG = openDrawer;
   $("#bagBtn").onclick = openDrawer; $("#drawerClose").onclick = closeDrawer; $("#drawer .scrim").onclick = closeDrawer;
+  $("#dKeep").onclick = closeDrawer;
+  /* Checkout detours via /confirm only when OTP login is on and they are not verified yet.
+     /confirm keeps its own guards, so a stale flag here can never strand anyone. */
+  $("#dGo").onclick = () => {
+    const P = window.PP_PAGES || { cart: "/cart", confirm: "/confirm" };
+    const gate = window.PP_ACCOUNT && PP_ACCOUNT.enabled && !PP_ACCOUNT.loggedIn;
+    location.href = gate ? P.confirm + "?next=" + encodeURIComponent(P.cart) : P.cart;
+  };
   // mobile nav
   $("#burger").onclick = () => $("#mnav").classList.add("open");
   $$("#mnav .scrim, #mnav .close").forEach(b => b.onclick = () => $("#mnav").classList.remove("open"));

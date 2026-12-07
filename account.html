@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Account — PosterPanti</title>
-<meta name="description" content="Log in with your mobile number to see your PosterPanti orders and saved addresses.">
+<meta name="description" content="Log in with your mobile number or email — no password — to see your PosterPanti orders and saved addresses.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
-<link rel="stylesheet" href="assets/css/style.css?v=4bd97a05">
+<link rel="stylesheet" href="assets/css/style.css?v=2dbb24fc">
 </head>
 <body data-page="account">
 <main>
@@ -17,13 +17,13 @@
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> / My account</div>
       <h1 class="display" id="hi">Your account.</h1>
-      <p id="sub">Log in or create your account with just your mobile number — no password to remember.</p>
+      <p id="sub">Log in with your mobile number or email — a 6-digit code, no password to remember.</p>
     </div>
   </section>
   <section class="section"><div class="wrap" id="acct" style="max-width:900px"></div></section>
 </main>
 <script src="assets/js/data.js?v=c54e6e7a"></script>
-<script src="assets/js/app.js?v=3e0dadd6"></script>
+<script src="assets/js/app.js?v=a524b33d"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s), C = PP_CONFIG, esc = PP_esc, money = PP_money, A = C.accountApi, box = $("#acct");
@@ -45,7 +45,7 @@
   function login(cfg){
     if (typeof cfg === "object" && cfg) CFG = cfg;
     $("#hi").textContent = "Your account.";
-    if (!CFG.sms && !CFG.google) {
+    if (!CFG.sms && !CFG.google && !CFG.email) {
       $("#sub").textContent = "Mobile-number login is switching on very soon. Till then, find any order below.";
       box.innerHTML = `<div class="acct-grid"><form class="panelbox" id="tf" novalidate>
         <span class="soon">Login coming soon</span>
@@ -63,68 +63,133 @@
         location.href = `/track?order=${encodeURIComponent(id)}&phone=${ph}`; };
       return;
     }
-    box.innerHTML = `<div class="acct-grid"><form class="panelbox" id="lf" novalidate>
-      <h3>Log in or create account</h3>
-      <p style="margin:-4px 0 14px;color:var(--muted)">New here? Your account is created automatically — no password needed.</p>
-      ${CFG.google ? `<div class="gbtn" id="gbtn"></div>${CFG.sms ? `<div class="or"><span>or use your mobile</span></div>` : `<p style="font-size:14px;color:var(--muted);margin:14px 0 0">Mobile-number login is coming soon. Looking for an order? <a href="/track" style="text-decoration:underline">Track it here</a>.</p>`}` : ""}
-      <div id="sms"${CFG.sms ? "" : " hidden"}>
-      <div id="step1"><div class="field"><label for="ph">Mobile number</label><input class="input" id="ph" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number"></div>
-        <button class="btn btn-blue btn-block" id="send">Send OTP</button></div>
-      <div id="step2" hidden><p style="margin:0 0 10px">We sent a 6-digit code to <b id="shownum"></b>. <a href="#" id="chg" style="text-decoration:underline">Change</a></p>
-        <div class="field"><label for="otp">OTP</label><input class="input otp-input" id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••"></div>
-        <button class="btn btn-blue btn-block" id="ver">Verify &amp; log in</button>
-        <p style="margin:12px 0 0;font-size:14px"><a href="#" id="resend" style="text-decoration:underline">Resend OTP</a> <span id="timer" style="color:var(--muted)"></span></p></div>
-      </div>
-      <p id="lerr" style="color:#b4301b;font-weight:600;margin:12px 0 0"></p>
-      <p style="font-size:13px;color:var(--muted);margin:14px 0 0">By continuing you agree to our <a href="/terms" style="text-decoration:underline">Terms</a> and <a href="/privacy" style="text-decoration:underline">Privacy Policy</a>.</p>
-    </form>${perks()}</div>`;
-    PP_GOOGLE_BUTTON($("#gbtn"), CFG, m => { ME = m; dash(); }, () => $("#lerr").textContent = "Google login didn't work. Please try again.");
-    const saved = PP_store.get("pp_addr", {}); if (saved.phone) $("#ph").value = saved.phone;
-    let phone = "", tmr;
-    const err = m => $("#lerr").textContent = m || "";
-    const countdown = s => { clearInterval(tmr); $("#resend").style.pointerEvents = "none"; $("#resend").style.opacity = .5;
-      tmr = setInterval(() => { if (!$("#timer")) return clearInterval(tmr); $("#timer").textContent = s > 0 ? `(in ${s--}s)` : ""; if (s < 0) { clearInterval(tmr); $("#resend").style.pointerEvents = ""; $("#resend").style.opacity = 1; } }, 1000); };
-    async function send(){
-      err(); const n = $("#ph").value.replace(/\D/g, "").slice(-10);
-      if (!/^[6-9]\d{9}$/.test(n)) return err("Enter a valid 10-digit mobile number.");
-      $("#send").disabled = true; $("#send").textContent = "Sending…";
-      const j = await call("otp", { phone: n });
-      $("#send").disabled = false; $("#send").textContent = "Send OTP";
-      if (!j.ok) return err(j.error === "wait" ? "Please wait 30 seconds before asking for another OTP." : j.error === "rate_limited" ? "Too many OTP requests. Please try again in an hour." : j.error === "sms_failed" ? "We couldn't send the SMS right now. Please try again in a minute." : "Something went wrong. Please try again.");
-      if (j.devCode) PP_TOAST("Preview mode — your OTP is " + j.devCode);
-      if (j.demo) PP_TOAST("Demo mode — your OTP is " + j.demoCode);
-      phone = n; $("#shownum").textContent = "+91 " + n; $("#step1").hidden = true; $("#step2").hidden = false; $("#otp").value = ""; $("#otp").focus(); countdown(30);
-    }
-    $("#lf").onsubmit = e => { e.preventDefault(); $("#step1").hidden ? $("#ver").click() : send(); };
-    $("#send").onclick = e => { e.preventDefault(); send(); };
-    $("#resend").onclick = e => { e.preventDefault(); $("#step1").hidden = false; $("#step2").hidden = true; send(); };
-    $("#chg").onclick = e => { e.preventDefault(); err(); $("#step1").hidden = false; $("#step2").hidden = true; $("#ph").focus(); };
-    $("#otp").oninput = e => { e.target.value = e.target.value.replace(/\D/g, ""); if (e.target.value.length === 6) $("#ver").click(); };
-    $("#ver").onclick = async e => {
-      e.preventDefault(); err(); const code = $("#otp").value;
-      if (!/^\d{6}$/.test(code)) return err("Enter the 6-digit code.");
-      $("#ver").disabled = true;
-      const j = await call("verify", { phone, code });
-      $("#ver").disabled = false;
-      if (!j.ok) return err(j.error === "wrong_code" ? `That code isn't right.${j.left > 0 ? " " + j.left + " tries left." : ""}` : j.error === "too_many" ? "Too many wrong tries. Ask for a new OTP." : j.error === "expired" ? "That code has expired. Ask for a new OTP." : "Couldn't verify. Please try again.");
-      ME = j.me; document.querySelectorAll(".acct-link").forEach(a => a.classList.add("in")); dash();
+    const tabs = [CFG.sms ? "sms" : "", CFG.email ? "email" : ""].filter(Boolean);
+    const remembered = PP_store.get("pp_login_ch", "");
+    let ch = tabs.includes(remembered) ? remembered : (tabs[0] || "sms");
+    let to = "", tmr, cells = null, busy = false;
+    const err = m => {
+      const e = $("#lerr"); if (e) e.textContent = m || "";
+      const onCode = $("#step1") && $("#step1").hidden;
+      if ($("#cells")) $("#cells").classList.toggle("bad", !!m && onCode);
+      if ($("#pbox")) $("#pbox").classList.toggle("bad", !!m && !onCode);
     };
+    const step = n => { $("#step1").hidden = n !== 1; $("#step2").hidden = n !== 2; };
+    const countdown = s2 => {
+      clearInterval(tmr); const r = $("#resend"); r.classList.add("off");
+      tmr = setInterval(() => { const t = $("#timer"); if (!t) return clearInterval(tmr);
+        t.textContent = s2 > 0 ? `(wait ${s2--}s)` : ""; if (s2 < 0) { clearInterval(tmr); r.classList.remove("off"); } }, 1000);
+    };
+
+    function paint(){
+      box.innerHTML = `<div class="acct-grid"><form class="ckcard" id="lf" novalidate>
+        <span class="cklock">${PP_ICONS.shield} No password needed</span>
+        <div id="step1">
+          <h1 class="ckh">Log in or sign up</h1>
+          <p class="cksub">We send you a 6-digit code &mdash; that is the whole login. New here? Your account is made for you.</p>
+          ${CFG.google ? `<div class="gbtn" id="gbtn"></div><div class="or"><span>or</span></div>` : ""}
+          ${tabs.length > 1 ? `<div class="lgtabs">${tabs.map(t => `<button type="button" data-ch="${t}" class="${t === ch ? "on" : ""}">${t === "sms" ? "Mobile" : "Email"}</button>`).join("")}</div>` : ""}
+          ${ch === "sms"
+            ? `<label class="sr" for="ph">Mobile number</label><div class="phonebox" id="pbox"><span class="cc">&#127470;&#127475; +91</span><input id="ph" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="98765 43210"></div>`
+            : `<label class="sr" for="em">Email address</label><div class="phonebox mail" id="pbox"><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com"></div>`}
+          <button class="btn btn-blue btn-block" id="send" style="margin-top:16px">Continue</button>
+        </div>
+        <div id="step2" hidden>
+          <button type="button" class="ckback" id="chg">&larr; Change ${ch === "sms" ? "number" : "email"}</button>
+          <h1 class="ckh">Enter the code</h1>
+          <p class="cksub">6-digit code sent to <b id="shownum"></b>.</p>
+          <div id="demohint"></div>
+          <div class="otpcells" id="cells"></div>
+          <button class="btn btn-blue btn-block" id="ver" style="margin-top:18px">Verify &amp; log in</button>
+          <p class="ckresend">Didn't get it? <a href="#" id="resend">Resend</a> <span id="timer"></span></p>
+        </div>
+        <p class="ckerr" id="lerr" role="alert"></p>
+        <p class="ckterms">By continuing you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
+      </form>${perks()}</div>`;
+
+      if (CFG.google) PP_GOOGLE_BUTTON($("#gbtn"), CFG, m => { ME = m; dash(); }, () => err("Google login didn't work. Please try again."));
+      box.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => { ch = b.dataset.ch; PP_store.set("pp_login_ch", ch); paint(); });
+      const saved = PP_store.get("pp_addr", {});
+      if (ch === "sms" && saved.phone) $("#ph").value = saved.phone;
+      if (ch === "email" && saved.email) $("#em").value = saved.email;
+      cells = PP_OTP_CELLS($("#cells"), () => verify());
+      $("#lf").onsubmit = e => { e.preventDefault(); $("#step1").hidden ? verify() : send(); };
+      $("#send").onclick = e => { e.preventDefault(); send(); };
+      $("#ver").onclick = e => { e.preventDefault(); verify(); };
+      $("#resend").onclick = e => { e.preventDefault(); if (!$("#resend").classList.contains("off")) { step(1); send(); } };
+      $("#chg").onclick = () => { err(); cells.clear(); step(1); ($("#ph") || $("#em")).focus(); };
+      if ($("#ph")) $("#ph").oninput = e => { e.target.value = e.target.value.replace(/\D/g, ""); err(); };
+      if ($("#em")) $("#em").oninput = () => err();
+    }
+
+    async function send(){
+      err();
+      let body;
+      if (ch === "sms") {
+        const n = $("#ph").value.replace(/\D/g, "").slice(-10);
+        if (!/^[6-9]\d{9}$/.test(n)) return err("Enter a valid 10-digit mobile number.");
+        to = n; body = { phone: n };
+      } else {
+        const a = $("#em").value.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(a)) return err("Enter a valid email address.");
+        to = a; body = { email: a };
+      }
+      $("#send").disabled = true; $("#send").textContent = "Sending\u2026";
+      const j = await call(ch === "sms" ? "otp" : "email-otp", body);
+      $("#send").disabled = false; $("#send").textContent = "Continue";
+      if (!j.ok) return err(j.error === "wait" ? "A code was just sent \u2014 wait 30 seconds before asking for another."
+        : j.error === "rate_limited" ? "Too many codes asked for. Please try again in an hour."
+        : j.error === "sms_failed" ? "We couldn't send the SMS right now. Please try again in a minute."
+        : j.error === "mail_failed" ? "We couldn't send that email right now. Please try again in a minute."
+        : j.error === "bad_email" ? "Enter a valid email address."
+        : "Something went wrong. Please try again.");
+      $("#shownum").textContent = ch === "sms" ? "+91 " + to.slice(0, 5) + " " + to.slice(5) : to;
+      $("#demohint").innerHTML = j.demo
+        ? `<p class="notice" style="margin:0 0 14px;font-size:14px"><b>Demo mode</b> &mdash; no real ${ch === "sms" ? "SMS" : "email"} is sent yet. Enter <b>${esc(j.demoCode || "")}</b> to continue.</p>` : "";
+      if (j.devCode) PP_TOAST("Preview mode \u2014 your OTP is " + j.devCode);
+      step(2); cells.clear(); cells.focus(); countdown(30);
+    }
+
+    async function verify(){
+      if (busy) return; err();
+      const code = cells.code();
+      if (!/^\d{6}$/.test(code)) return err("Enter the 6-digit code.");
+      busy = true; $("#ver").disabled = true; $("#ver").textContent = "Checking\u2026";
+      const j = await call(ch === "sms" ? "verify" : "email-verify", ch === "sms" ? { phone: to, code } : { email: to, code });
+      busy = false; $("#ver").disabled = false; $("#ver").textContent = "Verify & log in";
+      if (!j.ok) {
+        cells.clear(); cells.focus();
+        return err(j.error === "wrong_code" ? `That code isn't right${j.left > 0 ? ` \u2014 ${j.left} tries left` : ""}.`
+          : j.error === "too_many" ? "Too many wrong tries. Ask for a new code."
+          : j.error === "expired" ? "That code has expired. Tap Resend."
+          : "Couldn't verify. Please try again.");
+      }
+      clearInterval(tmr);
+      if (window.PP_TRACK) PP_TRACK("login", { method: ch === "sms" ? "otp" : "email" });
+      const keep = Object.assign({}, PP_store.get("pp_addr", {}));
+      if (ch === "sms") keep.phone = to; else keep.email = to;
+      PP_store.set("pp_addr", keep);   // so checkout fills it even before /me answers
+      ME = j.me; document.querySelectorAll(".acct-link").forEach(a => a.classList.add("in")); dash();
+    }
+    paint();
   }
 
   /* ---------- dashboard ---------- */
   function dash(){
     $("#hi").textContent = ME.name ? `Hi, ${ME.name.split(" ")[0]}.` : "Hi there.";
-    $("#sub").textContent = ME.google ? "Logged in with Google · " + ME.email + (ME.phone ? " · +91 " + ME.phone : "") : "Logged in as +91 " + ME.phone;
+    const via = ME.google ? "Logged in with Google · " + ME.email
+      : ME.mail ? "Logged in as " + ME.email
+      : "Logged in as +91 " + ME.phone;
+    $("#sub").textContent = via + ((ME.google || ME.mail) && ME.phone ? " · +91 " + ME.phone : "");
     box.innerHTML = `<div class="acct-tabs">${[["orders", "My orders"], ["addresses", "Saved addresses"], ["profile", "Profile"]].map(([k, l]) => `<button data-t="${k}" class="${tab === k ? "on" : ""}">${l}</button>`).join("")}
       <button id="out" style="margin-left:auto">Log out</button></div><div id="pane"></div>`;
     box.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; dash(); });
-    $("#out").onclick = async () => { await call("logout", {}); ME = null; PP_TOAST("Logged out"); $("#sub").textContent = "Log in or create your account with just your mobile number — no password to remember."; document.querySelectorAll(".acct-link").forEach(a => a.classList.remove("in")); login(); };
+    $("#out").onclick = async () => { await call("logout", {}); ME = null; PP_TOAST("Logged out"); $("#sub").textContent = "Log in with your mobile number or email — a 6-digit code, no password to remember."; document.querySelectorAll(".acct-link").forEach(a => a.classList.remove("in")); login(); };
     ({ orders, addresses, profile })[tab]();
   }
   async function orders(){
     const p = $("#pane"); p.innerHTML = `<p style="color:var(--muted)">Loading your orders…</p>`;
     const j = await call("orders"); if (j.status === 401) return login();
-    const hint = ME.google && !ME.phone ? `<div class="notice" style="margin:0 0 16px">Showing orders placed with <b>${esc(ME.email)}</b>. Ordered with a different email? ${CFG.sms ? `<a href="#" id="addph" style="text-decoration:underline">Add your mobile number</a> to see those too.` : `<a href="/track" style="text-decoration:underline">Track it with your order ID</a>.`}</div>` : "";
+    const hint = !ME.phone && ME.email ? `<div class="notice" style="margin:0 0 16px">Showing orders placed with <b>${esc(ME.email)}</b>. Ordered with a different email? ${CFG.sms ? `<a href="#" id="addph" style="text-decoration:underline">Add your mobile number</a> to see those too.` : `<a href="/track" style="text-decoration:underline">Track it with your order ID</a>.`}</div>` : "";
     if (!j.orders.length) { p.innerHTML = hint + `<div class="empty" style="margin:10px 0 40px"><b style="font-size:20px">No orders yet.</b><p style="color:var(--muted)">Your wall is waiting.</p><a class="btn btn-blue" href="/shop">Shop framed art</a></div>`; return; }
     p.innerHTML = hint + j.orders.map(o => `<div class="ocard"><div class="top"><div><b>${esc(o.id)}</b> <span class="ostat ${esc(o.status)}">${esc(STAT[o.status] || o.status)}</span><br><small style="color:var(--muted)">${when(o.created_at)} · ${o.pay === "online" ? "Paid online" : o.pay === "cod" ? "Cash on delivery" : ""}</small></div><b>${money(o.total)}</b></div>
       <ul style="margin:10px 0;padding-left:18px">${o.items.map(i => `<li>${esc(i.name)} <small style="color:var(--muted)">× ${i.qty}</small></li>`).join("")}</ul>
@@ -151,7 +216,7 @@
         <div id="lstep2" style="display:none;gap:8px;margin-top:8px"><input class="input otp-input" id="lotp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code"><button type="button" class="btn btn-blue btn-sm" id="lver">Confirm</button></div>
         <small style="color:var(--muted)">One-time check. Links orders placed with this number and skips the cash-on-delivery code.</small><p id="lerr2" style="color:#b4301b;font-weight:600;margin:6px 0 0"></p></div>` : `<input class="input" value="Not added" disabled>`}</div>
       <div class="field"><label for="pn">Name</label><input class="input" id="pn" value="${esc(ME.name || "")}" maxlength="80" autocomplete="name"></div>
-      <div class="field"><label for="pe">Email (for order updates)</label><input class="input" id="pe" type="email" value="${esc(ME.email || "")}" maxlength="120" autocomplete="email"${ME.google ? " disabled" : ""}>${ME.google ? `<small style="color:var(--muted)">Your Google email.</small>` : ""}</div>
+      <div class="field"><label for="pe">Email (for order updates)</label><input class="input" id="pe" type="email" value="${esc(ME.email || "")}" maxlength="120" autocomplete="email"${ME.google || ME.mail ? " disabled" : ""}>${ME.google ? `<small style="color:var(--muted)">Your Google email.</small>` : ME.mail ? `<small style="color:var(--muted)">The address you log in with.</small>` : ""}</div>
       <p id="perr" style="color:#b4301b;font-weight:600"></p><button class="btn btn-blue">Save</button></form>`;
     if ($("#lsend")) {
       let lp = "";
@@ -169,7 +234,7 @@
     }
     $("#pf").onsubmit = async e => {
       e.preventDefault(); const j = await call("profile", { name: $("#pn").value, email: $("#pe").value });
-      if (!j.ok) { $("#perr").textContent = j.error === "bad_email" ? "That email doesn't look right." : "Couldn't save."; return; }
+      if (!j.ok) { $("#perr").textContent = j.error === "bad_email" ? "That email doesn't look right." : j.error === "email_taken" ? "That email already has its own login here. Log in with it instead." : "Couldn't save."; return; }
       ME = j.me; PP_TOAST("Saved"); $("#hi").textContent = ME.name ? `Hi, ${ME.name.split(" ")[0]}.` : "Hi there.";
     };
   }

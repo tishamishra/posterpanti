@@ -114,15 +114,15 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What exactly do I get?","acceptedAnswer":{"@type":"Answer","text":"Every design comes as an A4 (21 × 29.7 cm) print inside a frame — ready to hang on a wall or stand on a shelf or desk. You don't need to buy a frame separately."}},{"@type":"Question","name":"How much does framed wall art cost?","acceptedAnswer":{"@type":"Answer","text":"Every design is ₹699 for an A4 print in a frame, including all taxes. Custom photo frames cost ₹699–₹999 depending on the layout. Shipping is free on orders of ₹999 or more; below that it's a flat ₹79."}},{"@type":"Question","name":"How do I choose the right design?","acceptedAnswer":{"@type":"Answer","text":"Shop by personality — quote, funny, abstract or desi — or by room: living room, bedroom, kitchen, bathroom and study. A4 frames look best in groups, so a row of three on one wall is an easy win."}},{"@type":"Question","name":"Do you sell posters or bigger sizes?","acceptedAnswer":{"@type":"Answer","text":"Right now everything is A4 framed art. Silk posters are coming soon — join our newsletter and you'll be the first to know."}},{"@type":"Question","name":"How long does delivery take?","acceptedAnswer":{"@type":"Answer","text":"We dispatch in 2–4 working days (custom photo frames in 3–5, after we check your photos). Delivery across India then usually takes 3–7 days depending on your pincode."}},{"@type":"Question","name":"Do you do bulk or office orders?","acceptedAnswer":{"@type":"Answer","text":"Yes! Cafés, offices, hostels, team gifting — message us with what you need and we'll share a quote."}}]}</script>
 <!--/faq-->
 </main>
-<script src="assets/js/data.js?v=bae76fd4"></script>
-<script src="assets/js/app.js?v=f880bf4a"></script>
+<script src="assets/js/data.js?v=66203313"></script>
+<script src="assets/js/app.js?v=3e0dadd6"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s), I = PP_ICONS;
   document.querySelectorAll(".i-arrow").forEach(e => e.outerHTML = I.arrow);
   const filters = [
     {id:"", name:"All", title:"All framed art", blurb:"Every design, framed and ready. Pick your personality.", c:"#FDE351", t:"#0E0B0C", img:"assets/img/cat-statement.webp"},
-    ...PP_CATEGORIES.map(c => ({id:c.id, name:c.name, title:c.name, blurb:c.blurb, c:c.color, t:c.text, img:c.img})),
+    ...PP_OPEN_CATS.map(c => ({id:c.id, name:c.name, title:c.name, blurb:c.blurb, c:c.color, t:c.text, img:c.img})),
     {id:"desi", name:"Desi Edit", title:"The desi edit", blurb:"Chai, jugaad and ghar ka khana — the things we all live by, framed.", c:"#FF9EC7", t:"#0E0B0C", tag:true, img:"assets/img/p-chai-break.webp"},
     {id:"gift", name:"Gift picks", title:"Gift picks", blurb:"Our favourite designs to give — they end up on the wall, not in a drawer.", c:"#D7F23A", t:"#0E0B0C", tag:true, img:"assets/img/gift-bestie.webp"},
     {id:"new", name:"New in", title:"New in", blurb:"Fresh off the press.", c:"#D7F23A", t:"#0E0B0C", tag:true, img:"assets/img/p-social-battery.webp"},
@@ -166,7 +166,7 @@
     $("#count").textContent = list.length + (list.length === 1 ? " design" : " designs");
     $("#grid").innerHTML = list.length ? list.map(PP_CARD).join("") :
       `<div class="empty" style="grid-column:1/-1"><b style="font-size:20px">Nothing here (yet).</b><p style="color:var(--muted)">Try another word — or design your own custom frame.</p><a class="btn btn-blue btn-sm" href="/custom-photo-frames">Make it personal</a></div>`;
-    $("#otherCats").innerHTML = PP_CATEGORIES.map(c => `
+    $("#otherCats").innerHTML = PP_OPEN_CATS.map(c => `
       <a class="cat-card" href="${c.id === "custom" ? "/custom-photo-frames" : PP_CAT_URL(c)}" style="--c:${c.color};--t:${c.text}">
         <div class="img"><img src="${c.img}" alt="${c.name}" loading="lazy"></div>
         <div class="lbl">${c.name}<span class="arrow-circle">${I.arrow}</span></div></a>`).join("");

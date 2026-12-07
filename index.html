@@ -201,14 +201,14 @@
   </section>
 </main>
 
-<script src="assets/js/data.js?v=bae76fd4"></script>
-<script src="assets/js/app.js?v=f880bf4a"></script>
+<script src="assets/js/data.js?v=66203313"></script>
+<script src="assets/js/app.js?v=3e0dadd6"></script>
 <script src="assets/js/reviews.js?v=61975286"></script>
 <script>
 (function(){
   const I = PP_ICONS;
   document.querySelectorAll("[data-i]").forEach(el => el.outerHTML = I[el.dataset.i]);
-  document.getElementById("cats").innerHTML = PP_CATEGORIES.map(c => `
+  document.getElementById("cats").innerHTML = PP_OPEN_CATS.map(c => `
     <a class="cat-card rv" href="${c.id === "custom" ? "/custom-photo-frames" : PP_CAT_URL(c)}" style="--c:${c.color};--t:${c.text}">
       <div class="img"><img src="${c.img}" alt="${c.name}" loading="lazy"></div>
       <div class="lbl">${c.name}<span class="arrow-circle">${I.arrow}</span></div>

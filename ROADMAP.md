@@ -33,7 +33,7 @@ Tick items as they ship, and add the date.
 - [ ] Gift landing pages: **Housewarming, Birthday, Anniversary**.
   - Same pattern as rooms: a `PP_GIFTS` list + `/gifts/<slug>` (file `gifts/<slug>.html`; `gifts.html` and a `gifts/` folder can live side by side, like `quote-wall-art.html` + `quote-wall-art/`).
   - Products join through an `occasions: [...]` field.
-- [ ] New website themes (`PP_CATEGORIES`) only when a theme has designs: Kitchen & Chai (FOD), Love (LOV), Desi Definitions (DEF).
+- [x] **2026-12-05 · All theme categories added** to `PP_CATEGORIES` (definitions, food, love, shayari, animals, folk, spiritual, regional, travel, sports, kids, space, vehicles, office) with `codes` = SKU themes. A non-core category stays out of menus/home/shop until it has 4 designs (`PP_CAT_OPEN`), then opens by itself on the next deploy. Ops lists all of them with counts.
 - [ ] Every new poster: add `rooms: [...]` (and later `occasions: [...]`) in data.js, then run `node tools/build.mjs`.
 
 ## ⏭ Phase 2: Personalised engine

@@ -136,7 +136,7 @@ const staticCard = p => `<article class="pcard"><div class="phw"><a href="${prod
       <a href="${productUrl(p)}"><h3>${esc(p.name)}</h3></a><div class="meta"><span class="from">A4 framed</span><b>${money(priceOf(p))}</b></div></article>`;
 const pickPics = (list, getItems) => { const used = new Set(), out = {}; for (const x of list) { const items = getItems(x), pic = items.find(p => !used.has(p.id)) || items[0]; if (pic) { used.add(pic.id); out[x.id] = pic; } } return out; };
 const listings = [
-  ...PP_CATEGORIES.filter(c => c.id !== "custom").map(c => ({ kind: "theme", x: c, url: catUrl(c), items: inCat(c) })),
+  ...PP_CATEGORIES.filter(c => c.id !== "custom" && (win.PP_CAT_OPEN(c) || inCat(c).length)).map(c => ({ kind: "theme", x: c, url: catUrl(c), items: inCat(c), closed: !win.PP_CAT_OPEN(c) })),
   ...PP_COLLECTIONS.map(c => ({ kind: "theme", x: c, url: colUrl(c), items: inCol(c) })),
   ...PP_ROOMS.map(r => ({ kind: "room", x: r, url: roomUrl(r), items: inRoom(r) }))
 ];
@@ -146,7 +146,7 @@ const indexedListings = [];
 for (const L of listings) {
   const { x, url, items: list, kind } = L, indexed = list.length >= INDEX_MIN;
   if (indexed) indexedListings.push(L);
-  const sibs = listings.filter(o => o.kind === kind);
+  const sibs = listings.filter(o => o.kind === kind && (!o.closed || o === L));   // closed themes (under 4 designs) stay out of menus and "other" cards
   const pics = kind === "room" ? roomPics : themePics;
   const hero = list.slice(0, 3);
   const name = x.name;
@@ -222,10 +222,10 @@ for (const L of listings) {
   const sec = (t, items) => `<section><h2 class="display">${esc(t)}</h2><ul>${items.join("")}</ul></section>`;
   const n = k => `${k} design${k === 1 ? "" : "s"}`;
   const body = [
-    sec("Shop", [li("/", "Home"), li(PG.shop, "All framed art"), ...listings.filter(l => l.kind === "theme").map(l => li(l.url, l.x.name, n(l.items.length))),
+    sec("Shop", [li("/", "Home"), li(PG.shop, "All framed art"), ...listings.filter(l => l.kind === "theme" && !l.closed).map(l => li(l.url, l.x.name, n(l.items.length))),
       li(PG.custom, "Custom photo frames"), li(PG.shop + "#new", "New in"), li(PG.shop + "#gift", "Gift picks"), li(PG.gifts, "Gift guide")]),
     sec("Shop by room", listings.filter(l => l.kind === "room").map(l => li(l.url, `${l.x.name} wall art`, n(l.items.length)))),
-    ...PP_CATEGORIES.map(c => sec(c.name, inCat(c).map(p => li(productUrl(p), p.name)))),
+    ...PP_CATEGORIES.filter(c => inCat(c).length).map(c => sec(c.name, inCat(c).map(p => li(productUrl(p), p.name)))),
     sec("Help & orders", [li(PG.account, "My account"), li(PG.track, "Track your order"), li(PG.cart, "Your bag"), li(PG.about + "#faq", "FAQs"), li(PG.contact, "Contact us")]),
     sec("About & policies", [li(PG.about, "Our story"), li(PG.shipping, "Shipping & delivery"), li(PG.returns, "Returns, refunds & cancellation"), li(PG.privacy, "Privacy policy"), li(PG.terms, "Terms & conditions")])
   ].join("\n      ");

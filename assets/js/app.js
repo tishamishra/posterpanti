@@ -153,7 +153,7 @@
   /* "Framed Art" menu: by theme / by room / collections (rooms come from PP_ROOMS in data.js) */
   const ROOMS = window.PP_ROOMS || [];
   const menu = {
-    theme: [...CATS.filter(c => c.id !== "custom").map(c => [catUrl(c), c.name, c.color]), ["/desi-wall-art", "Desi Edit", "#FF9EC7"], ["/custom-photo-frames", "Custom Photo Frames", "#FDE351"]],
+    theme: [...CATS.filter(c => c.id !== "custom" && (!window.PP_CAT_OPEN || PP_CAT_OPEN(c))).map(c => [catUrl(c), c.name, c.color]), ["/desi-wall-art", "Desi Edit", "#FF9EC7"], ["/custom-photo-frames", "Custom Photo Frames", "#FDE351"]],
     room: ROOMS.map(r => [roomUrl(r), r.name, r.color]),
     more: [["/shop", "All framed art"], ["/shop#new", "New in"], ["/shop#gift", "Gift picks"], ["/gifts", "Gift guide"], ["/sitemap", "All pages (sitemap)"]]
   };

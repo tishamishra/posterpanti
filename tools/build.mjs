@@ -311,6 +311,7 @@ ${urls.map(([u, pr]) => `  <url><loc>${abs(u)}</loc><lastmod>${today}</lastmod><
 fs.writeFileSync(path.join(ROOT, "robots.txt"), `User-agent: *
 Allow: /
 Disallow: /cart
+Disallow: /confirm
 Disallow: /product.html
 Disallow: /tools/
 
@@ -324,7 +325,7 @@ Sitemap: ${SITE}/sitemap.xml
   const rx = s => s.replace(/[.?+*[\]()|^$\\{}]/g, "\\$&");
   const both = (from, to) => { R.push(`${from} ${SITE}${to};`); R.push(`~^${rx(from)}\\?(?<q>.*)$ ${SITE}${to}?$q;`); };   // absolute https target: no extra http hop
   const pages = { index: "/", shop: PG.shop, custom: PG.custom, gifts: PG.gifts, about: PG.about, contact: PG.contact, shipping: PG.shipping, returns: PG.returns,
-    privacy: PG.privacy, terms: PG.terms, track: PG.track, account: PG.account, cart: PG.cart, sitemap: PG.sitemap, "custom-photo-frames": PG.custom };
+    privacy: PG.privacy, terms: PG.terms, track: PG.track, account: PG.account, cart: PG.cart, confirm: PG.confirm, sitemap: PG.sitemap, "custom-photo-frames": PG.custom };
   for (const [f, u] of Object.entries(pages)) both(`/${f}.html`, u);
   both("/index", "/"); both("/custom", PG.custom);
   for (const p of PP_PRODUCTS) { both(`/art/${p.id}.html`, productUrl(p)); both(`/art/${p.id}`, productUrl(p)); both(`${productUrl(p)}.html`, productUrl(p)); }

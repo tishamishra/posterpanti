@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirm Your Mobile — PosterPanti</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0046E8">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
+<link rel="stylesheet" href="assets/css/style.css?v=c2dcd43c">
+</head>
+<body data-page="confirm">
+<main>
+  <section class="phero" style="--c:var(--yellow);--t:var(--ink)">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Home</a> / <a href="/cart">Bag</a> / Confirm mobile</div>
+      <h1 class="display" id="h1">Confirm your mobile.</h1>
+      <p id="sub">One quick step. We'll text you a 6-digit code, then fill in your saved address at checkout.</p>
+    </div>
+  </section>
+  <section class="section"><div class="wrap" id="box" style="max-width:900px"></div></section>
+</main>
+<script src="assets/js/data.js?v=c54e6e7a"></script>
+<script src="assets/js/app.js?v=3e0dadd6"></script>
+<script>
+(function(){
+  const $ = s => document.querySelector(s), C = PP_CONFIG, esc = PP_esc, money = PP_money, A = C.accountApi, box = $("#box");
+
+  /* Where to go once the number is confirmed. Same-site paths only — never trust ?next= blindly. */
+  const NEXT = (() => {
+    const n = new URL(location.href).searchParams.get("next") || PP_PAGES.cart;
+    return /^\/[A-Za-z0-9\-._~/?=&#%]*$/.test(n) && n.slice(0, 2) !== "//" ? n : PP_PAGES.cart;
+  })();
+  const go = () => location.replace(NEXT);
+
+  const call = async (p, body) => {
+    const r = await fetch(A + "/" + p, body
+      ? { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-PP": "1" }, body: JSON.stringify(body) }
+      : { credentials: "same-origin" });
+    const j = await r.json().catch(() => ({ ok: false })); j.status = r.status; return j;
+  };
+
+  /* The bag, so this reads as a step inside checkout rather than a detour. */
+  function bagCard(){
+    const items = PP_CART.items(); if (!items.length) return "";
+    const sub = PP_CART.subtotal(), ship = PP_CART.shipping();
+    const row = (l, v, big) => `<div style="display:flex;justify-content:space-between;gap:10px${big ? ";font-size:19px;margin-top:6px" : ""}"><span>${l}</span><b>${v}</b></div>`;
+    return `<aside class="panelbox" style="align-self:start">
+      <h3 style="margin-top:0">Your bag</h3>
+      ${items.slice(0, 3).map(i => `<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+        <img src="${esc(i.img)}" alt="" width="46" height="58" style="border-radius:6px;object-fit:cover;flex:none">
+        <div style="min-width:0"><b style="display:block;font-size:14px">${esc(i.name)}</b><small style="color:var(--muted)">${esc(PP_CART.variantText(i))} &times; ${i.qty}</small></div>
+        <span style="margin-left:auto;font-weight:700;white-space:nowrap">${money(i.price * i.qty)}</span></div>`).join("")}
+      ${items.length > 3 ? `<small style="color:var(--muted)">+ ${items.length - 3} more item${items.length - 3 > 1 ? "s" : ""}</small>` : ""}
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(0,0,0,.1)">
+        ${row("Subtotal", money(sub))}${row("Shipping", ship ? money(ship) : "Free")}${row("<b>Total</b>", money(sub + ship), true)}
+      </div></aside>`;
+  }
+
+  /* Shown only when a code genuinely cannot be sent, so a broken SMS provider never costs a sale. */
+  const fallback = () => `<p style="margin:14px 0 0;font-size:14px"><a href="${esc(NEXT)}" style="text-decoration:underline;font-weight:700">Continue to checkout without verifying</a></p>`;
+
+  function form(cfg){
+    box.innerHTML = `<div class="acct-grid"><form class="panelbox" id="cf" novalidate>
+      <h3 style="margin-top:0">Your mobile number</h3>
+      <p style="margin:-4px 0 14px;color:var(--muted)">We use it for delivery updates and to keep your addresses for next time. No password, no spam.</p>
+      ${cfg.google ? `<div class="gbtn" id="gbtn"></div>${cfg.sms ? `<div class="or"><span>or use your mobile</span></div>` : ""}` : ""}
+      <div id="sms"${cfg.sms ? "" : " hidden"}>
+        <div id="step1">
+          <div class="field"><label for="ph">Mobile number</label><input class="input" id="ph" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number"></div>
+          <button class="btn btn-blue btn-block" id="send">Send OTP</button>
+        </div>
+        <div id="step2" hidden>
+          <p style="margin:0 0 10px">We sent a 6-digit code to <b id="shownum"></b>. <a href="#" id="chg" style="text-decoration:underline">Change</a></p>
+          <div class="field"><label for="otp">OTP</label><input class="input otp-input" id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;"></div>
+          <button class="btn btn-blue btn-block" id="ver">Verify &amp; continue</button>
+          <p style="margin:12px 0 0;font-size:14px"><a href="#" id="resend" style="text-decoration:underline">Resend OTP</a> <span id="timer" style="color:var(--muted)"></span></p>
+        </div>
+      </div>
+      <p id="err" style="color:#b4301b;font-weight:600;margin:12px 0 0"></p>
+      <div id="out"></div>
+      <p style="font-size:13px;color:var(--muted);margin:14px 0 0">By continuing you agree to our <a href="/terms" style="text-decoration:underline">Terms</a> and <a href="/privacy" style="text-decoration:underline">Privacy Policy</a>.</p>
+    </form>${bagCard()}</div>`;
+
+    if (cfg.google) PP_GOOGLE_BUTTON($("#gbtn"), cfg, () => go(), () => err("Google sign-in didn't work. Please use your mobile number."));
+    const saved = PP_store.get("pp_addr", {}); if (saved.phone) $("#ph").value = saved.phone;
+
+    let phone = "", tmr;
+    const err = m => { $("#err").textContent = m || ""; };
+    const countdown = s => {
+      clearInterval(tmr); const r = $("#resend"); r.style.pointerEvents = "none"; r.style.opacity = .5;
+      tmr = setInterval(() => {
+        if (!$("#timer")) return clearInterval(tmr);
+        $("#timer").textContent = s > 0 ? `(in ${s--}s)` : "";
+        if (s < 0) { clearInterval(tmr); r.style.pointerEvents = ""; r.style.opacity = 1; }
+      }, 1000);
+    };
+
+    async function send(){
+      err(); const n = $("#ph").value.replace(/\D/g, "").slice(-10);
+      if (!/^[6-9]\d{9}$/.test(n)) return err("Enter a valid 10-digit mobile number.");
+      $("#send").disabled = true; $("#send").textContent = "Sending…";
+      const j = await call("otp", { phone: n });
+      $("#send").disabled = false; $("#send").textContent = "Send OTP";
+      if (!j.ok) {
+        err(j.error === "wait" ? "A code was just sent — please wait 30 seconds before asking for another."
+          : j.error === "rate_limited" ? "Too many codes asked for. Please try again in an hour."
+          : j.error === "sms_failed" ? "We couldn't send the SMS right now. Please try again in a minute."
+          : "Something went wrong. Please try again.");
+        if (j.error === "sms_failed" || j.error === "rate_limited") $("#out").innerHTML = fallback();
+        return;
+      }
+      if (j.devCode) PP_TOAST("Preview mode — your OTP is " + j.devCode);
+      phone = n; $("#shownum").textContent = "+91 " + n;
+      $("#step1").hidden = true; $("#step2").hidden = false; $("#otp").value = ""; $("#otp").focus(); countdown(30);
+    }
+
+    async function verify(){
+      err(); const code = $("#otp").value.replace(/\D/g, "");
+      if (!/^\d{6}$/.test(code)) return err("Enter the 6-digit code.");
+      $("#ver").disabled = true; $("#ver").textContent = "Checking…";
+      const j = await call("verify", { phone, code });
+      $("#ver").disabled = false; $("#ver").textContent = "Verify & continue";
+      if (!j.ok) return err(j.error === "wrong_code" ? `That code isn't right${j.left > 0 ? ` — ${j.left} tries left` : ""}.`
+        : j.error === "expired" || j.error === "too_many" ? "That code has expired. Tap Resend OTP."
+        : "Couldn't check the code. Please try again.");
+      clearInterval(tmr);
+      if (window.PP_TRACK) PP_TRACK("login", { method: "otp" });
+      PP_store.set("pp_addr", Object.assign({}, PP_store.get("pp_addr", {}), { phone }));   // so checkout fills it even before /me answers
+      $("#h1").textContent = "Mobile confirmed ✔";
+      go();
+    }
+
+    $("#cf").onsubmit = e => { e.preventDefault(); $("#step1").hidden ? verify() : send(); };
+    $("#send").onclick = e => { e.preventDefault(); send(); };
+    $("#ver").onclick = e => { e.preventDefault(); verify(); };
+    $("#resend").onclick = e => { e.preventDefault(); $("#step1").hidden = false; $("#step2").hidden = true; send(); };
+    $("#chg").onclick = e => { e.preventDefault(); err(); $("#step1").hidden = false; $("#step2").hidden = true; $("#ph").focus(); };
+    $("#otp").oninput = e => { e.target.value = e.target.value.replace(/\D/g, ""); if (e.target.value.length === 6) verify(); };
+    $("#ph").oninput = e => { e.target.value = e.target.value.replace(/\D/g, ""); };
+  }
+
+  /* Never strand a buyer on this page: if accounts are off, or the bag is empty,
+     or they are already verified, go straight on to checkout. */
+  if (!A) return go();
+  if (!PP_CART.count()) return go();
+  box.innerHTML = `<p style="color:var(--muted)">One moment…</p>`;
+  call("config").then(j => {
+    if (!j || !j.ok) return go();
+    if (j.loggedIn) return go();          // already verified — nothing to ask
+    if (!j.sms && !j.google) return go(); // OTP not switched on yet
+    form(j);
+  }).catch(go);
+})();
+</script>
+</body>
+</html>

@@ -370,7 +370,7 @@ window.PP_CATEGORIES.forEach(c => { if (!c.img) { const p = window.PP_PRODUCTS.f
 /* Clean, SEO-friendly URLs (no .html). Old .html URLs 301-redirect here — see tools/build.mjs → seo/redirects.map.
    Category page: /<category slug>   Product: /<category slug>/<product id>   Room: /room/<room slug> */
 window.PP_PAGES = { home: "/", shop: "/shop", custom: "/custom-photo-frames", gifts: "/gifts", about: "/about", contact: "/contact",
-  shipping: "/shipping", returns: "/returns", privacy: "/privacy", terms: "/terms", track: "/track", account: "/account", cart: "/cart", sitemap: "/sitemap" };
+  shipping: "/shipping", returns: "/returns", privacy: "/privacy", terms: "/terms", track: "/track", account: "/account", cart: "/cart", confirm: "/confirm", sitemap: "/sitemap" };
 
 /* Collections = tag-based landing pages (own URL, own text) */
 window.PP_COLLECTIONS = [

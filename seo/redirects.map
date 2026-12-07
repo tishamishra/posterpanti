@@ -25,6 +25,8 @@
 ~^/account\.html\?(?<q>.*)$ https://posterpanti.com/account?$q;
 /cart.html https://posterpanti.com/cart;
 ~^/cart\.html\?(?<q>.*)$ https://posterpanti.com/cart?$q;
+/confirm.html https://posterpanti.com/confirm;
+~^/confirm\.html\?(?<q>.*)$ https://posterpanti.com/confirm?$q;
 /sitemap.html https://posterpanti.com/sitemap;
 ~^/sitemap\.html\?(?<q>.*)$ https://posterpanti.com/sitemap?$q;
 /custom-photo-frames.html https://posterpanti.com/custom-photo-frames;

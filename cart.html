@@ -16,7 +16,7 @@
   <h1 class="display" style="font-size:clamp(48px,6vw,88px);margin-top:10px">Your bag.</h1>
   <div id="cartWrap"></div>
 </main>
-<script src="assets/js/data.js?v=66203313"></script>
+<script src="assets/js/data.js?v=c54e6e7a"></script>
 <script src="assets/js/app.js?v=3e0dadd6"></script>
 <script>
 (function(){
@@ -311,6 +311,15 @@
       }
       const me = j.me, fill = a => { ["name","addr","city","pin"].forEach(k => $("#" + k).value = a[k]); $("#state").value = a.state; };
       if (!$("#phone").value) $("#phone").value = me.phone;
+      // a confirmed number is shown as such — and it means no OTP step later at cash on delivery
+      if (me.phone) {
+        const note = ($("#phone").closest(".field") || {}).querySelector ? $("#phone").closest(".field").querySelector("small") : null;
+        const markPhone = () => { if (!note) return;
+          note.innerHTML = $("#phone").value.replace(/\D/g, "").slice(-10) === me.phone
+            ? `<span style="color:#0a7a2f;font-weight:700">&#10004; Verified</span> &middot; no code needed at payment.`
+            : "For delivery updates. If you leave items in your bag, we may send one reminder."; };
+        markPhone(); $("#phone").addEventListener("input", markPhone);
+      }
       if (!$("#email").value && me.email) $("#email").value = me.email;
       if (!$("#name").value && me.name) $("#name").value = me.name;
       if (!me.addresses.length) return;

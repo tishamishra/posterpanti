@@ -120,7 +120,15 @@
       document.querySelector(".qty").onclick = e => { const b = e.target.closest("[data-d]"); if (b) { qty = Math.max(1, Math.min(20, qty + Number(b.dataset.d))); $("#qty").textContent = qty; upd(); } };
       const add = () => PP_CART.add({ id: p.id, name: p.name, img: curImg(), variant: variant ? { id: variant.id, label: variant.label } : undefined, size: SZ.id, finish: fin, qty, price: PP_price(p) });
       $("#add").onclick = add;
-      $("#buyNow").onclick = () => { add(); location.href = "/cart"; };
+      /* Buy it now: confirm the mobile first, then checkout with it filled in.
+         Only detour via /confirm when OTP login is actually on and they aren't verified yet —
+         otherwise go straight to the bag, so no one pays for a pointless redirect.
+         /confirm keeps its own guards as a safety net. */
+      $("#buyNow").onclick = () => {
+        add();
+        const gate = window.PP_ACCOUNT && PP_ACCOUNT.enabled && !PP_ACCOUNT.loggedIn;
+        location.href = gate ? PP_PAGES.confirm + "?next=" + encodeURIComponent(PP_PAGES.cart) : PP_PAGES.cart;
+      };
     }
     // delivery estimate by pincode (remembers the last pincode)
     if ($("#pinf")) {

@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /cart
+Disallow: /confirm
 Disallow: /product.html
 Disallow: /tools/
 

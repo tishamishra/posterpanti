@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
-<link rel="stylesheet" href="assets/css/style.css?v=09316234">
+<link rel="stylesheet" href="assets/css/style.css?v=2bb1e83e">
 </head>
 <body data-page="account">
 <main>
@@ -23,7 +23,7 @@
   <section class="section"><div class="wrap" id="acct" style="max-width:1280px"></div></section>
 </main>
 <script src="assets/js/data.js?v=c54e6e7a"></script>
-<script src="assets/js/app.js?v=0517c0fb"></script>
+<script src="assets/js/app.js?v=da38704a"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s), C = PP_CONFIG, esc = PP_esc, money = PP_money, A = C.accountApi, box = $("#acct");
@@ -350,7 +350,7 @@
   }
 
   if (!A) return login({});
-  Promise.all([call("config"), call("me")]).then(([c, m]) => { CFG = c.ok ? c : {}; if (m.ok) { ME = m.me; dash(); } else login(CFG); }).catch(() => login({}));
+  Promise.all([window.PP_ACCOUNT_READY || call("config"), call("me")]).then(([c, m]) => { CFG = c && c.ok ? c : {}; if (m.ok) { ME = m.me; dash(); } else login(CFG); }).catch(() => login({}));
 })();
 </script>
 </body>

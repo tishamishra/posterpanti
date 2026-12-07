@@ -937,3 +937,37 @@ textarea.input{resize:vertical;min-height:100px}
 /* account page: log out sits under the sidebar on a desktop, at the very bottom on a phone */
 .acct-out{grid-column:1;grid-row:2;width:100%;font:inherit;font-weight:700;font-size:14.5px;color:var(--muted);background:#fff;border:2px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer}
 .acct-out:hover{border-color:#b4301b;color:#b4301b;background:#fff5f3}
+
+/* ---------- /confirm: one job per page ---------- */
+/* Nav, search, bag and the whole marketing footer are exits. At a verification step they cost
+   sales, so the checkout pages keep a logo, a lock and a way to reach a human. */
+body[data-page="confirm"] .topbar,
+body[data-page="confirm"] .header .nav,
+body[data-page="confirm"] .header .search,
+body[data-page="confirm"] .header .acctdd,
+body[data-page="confirm"] .header .burger,
+body[data-page="confirm"] #bagBtn,
+body[data-page="confirm"] .marquee,
+body[data-page="confirm"] .newsband,
+body[data-page="confirm"] .footer .top,
+body[data-page="confirm"] .footer .wordmark{display:none}
+body[data-page="confirm"] .header .wrap{height:64px;gap:14px}
+body[data-page="confirm"] .header .logo{margin-right:auto}
+body[data-page="confirm"] .header .logo img{height:40px;width:auto}
+body[data-page="confirm"] .footer{padding-top:0;min-height:0}
+body[data-page="confirm"] .footer .bottom{margin-top:0;border-top:0;padding-top:18px}
+.ckbadge{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:#0a5a22;white-space:nowrap}
+.ckbadge svg{width:15px;height:15px}
+.ckhelp{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;font-weight:700;color:var(--ink);text-decoration:underline;white-space:nowrap}
+.ckhelp svg{width:17px;height:17px;color:#1faa53}
+@media (max-width:560px){.ckbadge{display:none}}
+
+/* The code landed: the boxes go green for a beat so it reads as done, not as a jump. */
+.otpcells.ok .otpcell{border-color:#0a7a2f;background:#eafbe7;color:#0a5a22}
+.otpcell.full{animation:ckpop .18s ease-out}
+@keyframes ckpop{from{transform:scale(.86)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.otpcell.full{animation:none}}
+/* short page, tall screen: keep the footer at the bottom instead of leaving white below it */
+body[data-page="confirm"]{display:flex;flex-direction:column;min-height:100vh}
+body[data-page="confirm"] .ckpage{flex:1 0 auto}
+.cksub b{white-space:nowrap}

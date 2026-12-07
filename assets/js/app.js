@@ -189,7 +189,12 @@
       c.onpaste = e => { e.preventDefault(); spread(String((e.clipboardData || {}).getData ? e.clipboardData.getData("text") : "").replace(/\D/g, ""), i); };
       c.onfocus = () => c.select();
     });
-    return { code, clear: () => cells.forEach(c => { c.value = ""; c.classList.remove("full"); }), focus: () => cells[0].focus() };
+    return {
+      code, focus: () => cells[0].focus(),
+      clear: () => { box.classList.remove("ok", "bad"); cells.forEach(c => { c.value = ""; c.classList.remove("full"); }); },
+      fill: d => spread(String(d || "").replace(/\D/g, "").slice(0, 6), 0),   // SMS autofill / demo code — also fires onFull
+      ok: () => { box.classList.add("ok"); cells.forEach(c => c.blur()); }
+    };
   };
 
   /* ---------- toast ---------- */
@@ -286,14 +291,22 @@
   document.body.insertAdjacentHTML("afterbegin", header);
   document.body.insertAdjacentHTML("beforeend", footer);
   /* show the account link only when OTP login is switched on */
-  if (!C.accountApi) $$(".acct-link").forEach(a => a.hidden = true);
-  else fetch(C.accountApi + "/config").then(r => r.json()).then(j => {
+  /* One /config call per page load. /confirm and /account wait on this promise instead of
+     asking a second time. Resolves to the config, or null if it could not be reached. */
+  if (!C.accountApi) { $$(".acct-link").forEach(a => a.hidden = true); window.PP_ACCOUNT_READY = Promise.resolve(null); }
+  else window.PP_ACCOUNT_READY = fetch(C.accountApi + "/config", { credentials: "same-origin" }).then(r => r.json()).then(j => {
+    if (!j || !j.ok) return null;
     if (j.loggedIn) {
       $$(".acct-link").forEach(a => { a.classList.add("in"); a.title = "My account"; a.setAttribute("aria-label", "My account"); });
       $$(".acct-txt").forEach(t => t.textContent = "My account");
       if ($("#mOut")) $("#mOut").hidden = false;
     }
-    window.PP_ACCOUNT = j; document.dispatchEvent(new CustomEvent("account:ready", { detail: j })); }).catch(() => {});
+    /* Which login doors are open changes only when the owner edits .env, so /confirm can draw
+       its form from the last answer and stop showing a spinner. loggedIn is never cached. */
+    store.set("pp_doors", { sms: !!j.sms, email: !!j.email, google: j.google || "", t: Date.now() });
+    window.PP_ACCOUNT = j; document.dispatchEvent(new CustomEvent("account:ready", { detail: j }));
+    return j;
+  }).catch(() => null);
   const navMatch = () => $$("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === page));
   navMatch(); window.addEventListener("hashchange", navMatch);
 

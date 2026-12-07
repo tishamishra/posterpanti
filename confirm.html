@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
-<link rel="stylesheet" href="assets/css/style.css?v=09316234">
+<link rel="stylesheet" href="assets/css/style.css?v=2bb1e83e">
 </head>
 <body data-page="confirm">
 <main class="ckpage">
@@ -22,11 +22,11 @@
   </div>
 </main>
 <script src="assets/js/data.js?v=c54e6e7a"></script>
-<script src="assets/js/app.js?v=0517c0fb"></script>
+<script src="assets/js/app.js?v=da38704a"></script>
 <script>
 (function(){
-  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const C = PP_CONFIG, esc = PP_esc, money = PP_money, A = C.accountApi, box = $("#box"), I = PP_ICONS;
+  const $ = s => document.querySelector(s);
+  const C = PP_CONFIG, esc = PP_esc, money = PP_money, A = C.accountApi, box = $("#box"), I = PP_ICONS, store = PP_store;
 
   /* Where to go once the number is confirmed. Same-site paths only — never trust ?next= blindly. */
   const NEXT = (() => {
@@ -44,6 +44,21 @@
 
   const pretty = n => "+91 " + n.slice(0, 5) + " " + n.slice(5);
   const caret = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>';
+  const tick = (n, d) => { if (window.PP_TRACK) PP_TRACK(n, d || {}); };
+
+  /* A code already in flight. A reload or a Back must not cost the buyer a second SMS. */
+  const SENT = "pp_otp_sent", LIFE = 6e5, COOL = 30e3;
+  const pending = () => { const s = store.get(SENT, null); return s && s.at && Date.now() - s.at < LIFE && /^[6-9]\d{9}$/.test(s.phone || "") ? s : null; };
+
+  /* Checkout chrome: no nav, no search, no bag — this page has one job. Plus a way to reach a human,
+     because a buyer stuck on an OTP will leave rather than hunt for the contact page. */
+  function slim(){
+    const w = document.querySelector(".header .wrap"); if (!w || $("#ckhelp")) return;
+    w.insertAdjacentHTML("beforeend",
+      `<span class="ckbadge">${I.shield} 100% secure</span>` +
+      (C.whatsapp ? `<a class="ckhelp" id="ckhelp" href="https://wa.me/${esc(C.whatsapp)}" target="_blank" rel="noopener">${I.whatsapp} Need help?</a>`
+                  : `<span id="ckhelp" hidden></span>`));
+  }
 
   /* The bag, so this reads as a step inside checkout rather than a detour.
      Collapsed on a phone (the summary is one tap away), open on a wide screen. */
@@ -77,7 +92,7 @@
         <div id="sms"${cfg.sms ? "" : " hidden"}>
           <label class="sr" for="ph">Mobile number</label>
           <div class="phonebox" id="pbox"><span class="cc">&#127470;&#127475; +91</span>
-            <input id="ph" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="98765 43210"></div>
+            <input id="ph" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210"></div>
           <button class="btn btn-blue btn-block" id="send" style="margin-top:16px">Continue ${I.arrow}</button>
         </div>
       </div>
@@ -85,7 +100,7 @@
         <button type="button" class="ckback" id="chg">&larr; Change number</button>
         <h1 class="ckh">Verify your number</h1>
         <p class="cksub">Enter the 6-digit code we sent to <b id="shownum"></b>.</p>
-        <div id="demohint"></div>
+        <div id="hint"></div>
         <div class="otpcells" id="cells"></div>
         <button class="btn btn-blue btn-block" id="ver" style="margin-top:18px">Verify &amp; continue ${I.arrow}</button>
         <p class="ckresend">Didn't get the code? <a href="#" id="resend">Resend</a> <span id="timer"></span></p>
@@ -102,44 +117,89 @@
 
     const sum = $("#sum"); if (sum) sum.open = matchMedia("(min-width:861px)").matches;
     if (cfg.google) PP_GOOGLE_BUTTON($("#gbtn"), cfg, () => go(), () => err("Google sign-in didn't work. Please use your mobile number."));
-    const saved = PP_store.get("pp_addr", {}); if (saved.phone) $("#ph").value = saved.phone;
+    const saved = store.get("pp_addr", {}); if (saved.phone) $("#ph").value = saved.phone;
 
-    let phone = "", tmr;
+    let phone = "", tmr = 0, abort = null;
     const err = m => {
       $("#err").textContent = m || "";
       $("#pbox").classList.toggle("bad", !!m && !$("#step1").hidden);
       $("#cells").classList.toggle("bad", !!m && $("#step1").hidden);
     };
-    const countdown = s => {
-      clearInterval(tmr); const r = $("#resend"); r.classList.add("off");
-      tmr = setInterval(() => {
+
+    /* Driven off a timestamp, not a counter: phones throttle timers in a backgrounded tab,
+       and a counter would then lie about how long is left. */
+    const countdown = until => {
+      clearInterval(tmr); const r = $("#resend");
+      const paint = () => {
         if (!$("#timer")) return clearInterval(tmr);
-        $("#timer").textContent = s > 0 ? `(wait ${s--}s)` : "";
-        if (s < 0) { clearInterval(tmr); r.classList.remove("off"); }
-      }, 1000);
+        const s = Math.ceil((until - Date.now()) / 1000);
+        $("#timer").textContent = s > 0 ? `(wait ${s}s)` : "";
+        r.classList.toggle("off", s > 0);
+        if (s <= 0) clearInterval(tmr);
+      };
+      paint(); tmr = setInterval(paint, 500);
     };
 
     const cells = PP_OTP_CELLS($("#cells"), () => verify());   // shared with the account login (app.js)
 
-    async function send(){
-      err(); const n = $("#ph").value.replace(/\D/g, "").slice(-10);
-      if (!/^[6-9]\d{9}$/.test(n)) return err("Enter a valid 10-digit mobile number.");
-      $("#send").disabled = true; $("#send").textContent = "Sending…";
-      const j = await call("otp", { phone: n });
-      $("#send").disabled = false; $("#send").innerHTML = "Continue " + I.arrow;
+    /* Android Chrome can read the code out of the SMS itself — the buyer types nothing at all.
+       It only fires if the SMS body ends with a line like:  @posterpanti.com #123456
+       so that line has to be in the DLT template when the real SMS key goes in. */
+    const stopOtp = () => { try { if (abort) abort.abort(); } catch (e) {} abort = null; };
+    const webOtp = () => {
+      if (!("OTPCredential" in window) || !window.isSecureContext) return;
+      stopOtp(); abort = new AbortController();
+      navigator.credentials.get({ otp: { transport: ["sms"] }, signal: abort.signal })
+        .then(c => { if (c && c.code) { tick("otp_autofill"); cells.fill(c.code); } }).catch(() => {});
+    };
+
+    const toStep2 = () => {
+      $("#shownum").textContent = pretty(phone);
+      $("#step1").hidden = true; $("#step2").hidden = false;
+      cells.focus(); webOtp();
+    };
+    const toStep1 = () => {
+      err(); stopOtp(); clearInterval(tmr); cells.clear();
+      $("#step2").hidden = true; $("#step1").hidden = false; $("#ph").focus();
+    };
+
+    let sending = false;
+    async function send(again){
+      if (sending) return; err();
+      const n = $("#ph").value.replace(/\D/g, "").slice(-10);
+      if (!/^[6-9]\d{9}$/.test(n)) { if (again) { toStep1(); } else $("#ph").focus(); return err("Enter a valid 10-digit mobile number."); }
+      sending = true;
+      if (again) $("#resend").classList.add("off");
+      else { $("#send").disabled = true; $("#send").textContent = "Sending…"; }
+      let j;
+      try { j = await call("otp", { phone: n }); }
+      catch (e) { j = { ok: false, error: "offline" }; }   // a dead network must never leave the button stuck
+      sending = false;
+      if (!again) { $("#send").disabled = false; $("#send").innerHTML = "Continue " + I.arrow; }
       if (!j.ok) {
+        tick("otp_failed", {});
         err(j.error === "wait" ? "A code was just sent — please wait 30 seconds before asking for another."
           : j.error === "rate_limited" ? "Too many codes asked for. Please try again in an hour."
           : j.error === "sms_failed" ? "We couldn't send the SMS right now. Please try again in a minute."
+          : j.error === "offline" ? "You look offline. Check your connection and try again."
           : "Something went wrong. Please try again.");
         if (j.error === "sms_failed" || j.error === "rate_limited") $("#out").innerHTML = fallback();
+        if (again) countdown(Date.now() + COOL);
         return;
       }
+      phone = n; tick("otp_sent");
+      store.set(SENT, { phone: n, at: Date.now(), demo: j.demo ? (j.demoCode || "") : "" });
       if (j.devCode) PP_TOAST("Preview mode — your OTP is " + j.devCode);
-      if (j.demo) $("#demohint").innerHTML = `<p class="notice" style="margin:0 0 14px;font-size:14px"><b>Demo mode</b> — no real SMS is sent yet. Enter <b>${esc(j.demoCode || "")}</b> to continue.</p>`;
-      phone = n; $("#shownum").textContent = pretty(n);
-      $("#step1").hidden = true; $("#step2").hidden = false;
-      cells.clear(); cells.focus(); countdown(30);
+      hint(j.demo ? (j.demoCode || "") : "", false);
+      cells.clear(); if (again) cells.focus(); else toStep2();
+      countdown(Date.now() + COOL);
+    }
+
+    /* One place for the line above the boxes: the demo code, or a reminder on a reload. */
+    function hint(demoCode, resumed){
+      $("#hint").innerHTML = demoCode
+        ? `<p class="notice" style="margin:0 0 14px;font-size:14px"><b>Demo mode</b> — no real SMS is sent yet. Enter <b>${esc(demoCode)}</b> to continue.</p>`
+        : resumed ? `<p class="notice" style="margin:0 0 14px;font-size:14px">Your code is already on its way — enter it below, or ask for a new one.</p>` : "";
     }
 
     let busy = false;
@@ -148,41 +208,59 @@
       const c = cells.code();
       if (!/^\d{6}$/.test(c)) return err("Enter the 6-digit code.");
       busy = true; $("#ver").disabled = true; $("#ver").textContent = "Checking…";
-      const j = await call("verify", { phone, code: c });
+      let j;
+      try { j = await call("verify", { phone, code: c }); }
+      catch (e) { j = { ok: false, error: "offline" }; }
       busy = false; $("#ver").disabled = false; $("#ver").innerHTML = "Verify &amp; continue " + I.arrow;
       if (!j.ok) {
-        cells.clear(); cells.focus();
+        cells.clear(); cells.focus(); tick("otp_wrong", {});
         return err(j.error === "wrong_code" ? `That code isn't right${j.left > 0 ? ` — ${j.left} tries left` : ""}.`
           : j.error === "expired" || j.error === "too_many" ? "That code has expired. Tap Resend."
+          : j.error === "offline" ? "You look offline. Check your connection and try again."
           : "Couldn't check the code. Please try again.");
       }
-      clearInterval(tmr);
-      if (window.PP_TRACK) PP_TRACK("login", { method: "otp" });
-      PP_store.set("pp_addr", Object.assign({}, PP_store.get("pp_addr", {}), { phone }));   // so checkout fills it even before /me answers
-      $("#ver").textContent = "Confirmed ✔";
-      go();
+      clearInterval(tmr); stopOtp(); store.set(SENT, null);
+      tick("login", { method: "otp" });
+      store.set("pp_addr", Object.assign({}, store.get("pp_addr", {}), { phone }));   // so checkout fills it even before /me answers
+      cells.ok(); $("#ver").disabled = true; $("#ver").textContent = "Confirmed ✔";
+      setTimeout(go, 320);   // let the green land, so it reads as done rather than as a jump
     }
 
     $("#cf").onsubmit = e => { e.preventDefault(); $("#step1").hidden ? verify() : send(); };
     $("#send").onclick = e => { e.preventDefault(); send(); };
     $("#ver").onclick = e => { e.preventDefault(); verify(); };
-    $("#resend").onclick = e => { e.preventDefault(); if ($("#resend").classList.contains("off")) return; $("#step1").hidden = false; $("#step2").hidden = true; send(); };
-    $("#chg").onclick = () => { err(); clearCells(); $("#step1").hidden = false; $("#step2").hidden = true; $("#ph").focus(); };
-    $("#ph").oninput = e => { e.target.value = e.target.value.replace(/\D/g, ""); err(); };
-    if (!saved.phone) $("#ph").focus();
+    $("#resend").onclick = e => { e.preventDefault(); if (!$("#resend").classList.contains("off")) send(true); };
+    $("#chg").onclick = toStep1;
+    /* slice(-10) so a pasted "+91 98765 43210" or a typed leading 0 still lands as the right number. */
+    $("#ph").oninput = e => { e.target.value = e.target.value.replace(/\D/g, "").slice(-10); err(); };
+
+    const p = cfg.sms ? pending() : null;
+    if (p) { phone = p.phone; $("#ph").value = p.phone; hint(p.demo || "", true); toStep2(); countdown(p.at + COOL); }
+    else if (!saved.phone) $("#ph").focus();
+    return () => $("#step2").hidden;   // true while the buyer has not been sent a code yet
   }
 
   /* Never strand a buyer on this page: if accounts are off, or the bag is empty,
      or they are already verified, go straight on to checkout. */
   if (!A) return go();
   if (!PP_CART.count()) return go();
-  box.innerHTML = `<div class="ckcard"><p style="margin:0;color:var(--muted)">One moment…</p></div>`;
-  call("config").then(j => {
-    if (!j || !j.ok) return go();
-    if (j.loggedIn) return go();          // already verified — nothing to ask
-    if (!j.sms && !j.google) return go(); // OTP not switched on yet
-    form(j);
-  }).catch(go);
+  slim();
+
+  /* Draw the form at once from the doors we saw last time, so there is no spinner and the buyer
+     can start typing while /config is still in the air. loggedIn is never cached — always checked. */
+  const cached = (() => { const d = store.get("pp_doors", null); return d && Date.now() - d.t < 6048e5 ? d : null; })();
+  let drawn = cached || { sms: true, google: "" }, onStep1 = form(drawn);
+
+  (window.PP_ACCOUNT_READY || call("config").then(j => (j && j.ok ? j : null)).catch(() => null)).then(j => {
+    if (!j) return go();                    // API unreachable — checkout can still take an online payment
+    if (j.loggedIn) return go();            // already verified — nothing to ask
+    if (!j.sms && !j.google) return go();   // OTP not switched on yet
+    const same = !!j.sms === !!drawn.sms && (j.google || "") === (drawn.google || "");
+    if (same || !onStep1()) return;         // guessed right, or they are already past step 1
+    const typed = $("#ph") ? $("#ph").value : "";
+    drawn = j; onStep1 = form(j);
+    if (typed && $("#ph")) $("#ph").value = typed;
+  });
 })();
 </script>
 </body>

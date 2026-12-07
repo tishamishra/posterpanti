@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
-<link rel="stylesheet" href="assets/css/style.css?v=69dd8eed">
+<link rel="stylesheet" href="assets/css/style.css?v=89832361">
 </head>
 <body data-page="account">
 <main>
@@ -20,7 +20,7 @@
       <p id="sub">Log in with your mobile number or email — a 6-digit code, no password to remember.</p>
     </div>
   </section>
-  <section class="section"><div class="wrap" id="acct" style="max-width:1120px"></div></section>
+  <section class="section"><div class="wrap" id="acct" style="max-width:1280px"></div></section>
 </main>
 <script src="assets/js/data.js?v=c54e6e7a"></script>
 <script src="assets/js/app.js?v=a524b33d"></script>
@@ -208,10 +208,15 @@
     const seen = new Set(), picks = [];
     for (const o of list) for (const i of o.items) { const p = prod(i); if (p && !seen.has(p.id)) { seen.add(p.id); picks.push(p); } }
     if (!picks.length) return "";
-    return `<section class="apanel"><h3>Order it again</h3><div class="again">${picks.slice(0, 6).map(p => `<div class="ag">
-      <a href="${PP_URL(p.id)}"><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"></a>
-      <a href="${PP_URL(p.id)}"><b>${esc(p.name)}</b></a><span>${money(PP_price(p))}</span>
-      <button type="button" data-ag="${esc(p.id)}">Add to bag</button></div>`).join("")}</div></section>`;
+    const few = picks.length <= 2;   // one or two tiles in a wide column look abandoned; rows fill it
+    const picked = picks.slice(0, 6);
+    return `<section class="apanel"><h3>Order it again</h3><div class="${few ? "againrows" : "again"}">${picked.map(p => few
+      ? `<div class="agr"><a href="${PP_URL(p.id)}"><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"></a>
+          <div><a href="${PP_URL(p.id)}"><b>${esc(p.name)}</b></a><span>A4 framed \u00b7 ${money(PP_price(p))}</span></div>
+          <button type="button" data-ag="${esc(p.id)}">Add to bag</button></div>`
+      : `<div class="ag"><a href="${PP_URL(p.id)}"><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"></a>
+          <a href="${PP_URL(p.id)}"><b>${esc(p.name)}</b></a><span>${money(PP_price(p))}</span>
+          <button type="button" data-ag="${esc(p.id)}">Add to bag</button></div>`).join("")}</div></section>`;
   }
   const addOne = id => { const p = PP_byId(id); if (p) PP_CART.add({ id: p.id, name: p.name, img: p.img, size: PP_AV_SIZES[0].id, finish: (p.finishes || [PP_AV_FIN[0].id])[0], price: PP_price(p) }); };
   function wireAdds(p){
@@ -259,13 +264,23 @@
     const nudge = !ME.phone && CFG.sms ? `<div class="nudge"><b>Add your mobile number</b>
       <p>It links orders placed with that number, fills checkout in for you, and saves you the code at cash on delivery.</p>
       <button type="button" class="btn btn-ink btn-sm" data-go="profile">Add it — takes 20 seconds</button></div>` : "";
-    p.innerHTML = nudge + mailHint()
-      + (last ? `<section class="apanel"><div class="ahead"><h3>Latest order</h3>${ORDERS.length > 1 ? `<button type="button" data-go="orders">See all ${ORDERS.length}</button>` : ""}</div>${ocard(last)}</section>`
-              : `<section class="apanel"><h3>Your orders</h3>${noOrders()}</section>`)
-      + againStrip(ORDERS)
-      + `<section class="apanel"><div class="ahead"><h3>Delivery address</h3>${addr ? `<button type="button" data-go="addresses">Manage</button>` : ""}</div>
-         ${addr ? `<div class="addrc"><b>${esc(addr.name)}</b><br>${esc(addr.addr)}<br>${esc(addr.city)}, ${esc(addr.state)} - ${esc(addr.pin)}</div>`
-                : `<p style="color:var(--muted);margin:0">Nothing saved yet. The address on your next order is kept here and offered at checkout.</p>`}</section>`;
+    p.innerHTML = nudge + mailHint() + `<div class="ovgrid">
+      <div>
+        <section class="apanel"><div class="ahead"><h3>${last ? "Latest order" : "Your orders"}</h3>${ORDERS.length > 1
+          ? `<button type="button" data-go="orders">See all ${ORDERS.length}</button>` : ""}</div>${last ? ocard(last) : noOrders()}</section>
+        ${againStrip(ORDERS)}
+      </div>
+      <div>
+        <section class="apanel"><div class="ahead"><h3>Delivery address</h3>${addr ? `<button type="button" data-go="addresses">Manage</button>` : ""}</div>
+          ${addr ? `<div class="addrc"><b>${esc(addr.name)}</b><br>${esc(addr.addr)}<br>${esc(addr.city)}, ${esc(addr.state)} - ${esc(addr.pin)}</div>`
+                 : `<p class="amuted">Nothing saved yet. The address on your next order is kept here and offered at checkout.</p>`}</section>
+        <section class="apanel"><h3>Need a hand?</h3><div class="helpcard">
+          <a href="/track">Track an order</a>
+          <a href="/shipping">Shipping &amp; delivery</a>
+          <a href="/returns">Returns &amp; refunds</a>
+          <a href="https://wa.me/${esc(C.whatsapp)}" target="_blank" rel="noopener">WhatsApp us</a>
+          <a href="/contact">Contact the team</a></div></section>
+      </div></div>`;
     wireAdds(p);
   }
 
@@ -280,8 +295,8 @@
     p.innerHTML = `<section class="apanel"><h3>Saved addresses</h3>${list.length
       ? list.map((a, n) => `<div class="addrc">${n === 0 ? `<span class="adef">Used last</span>` : ""}<b>${esc(a.name)}</b><br>${esc(a.addr)}<br>${esc(a.city)}, ${esc(a.state)} - ${esc(a.pin)}
         ${a.id ? `<button type="button" class="adel" data-del="${a.id}">Remove</button>` : ""}</div>`).join("")
-        + `<p style="color:var(--muted);font-size:14px;margin:12px 0 0">Addresses are saved automatically when you place an order, and offered at checkout.</p>`
-      : `<p style="color:var(--muted);margin:0">No saved addresses yet. The address from your next order will be saved here and offered at checkout.</p>`}</section>`;
+        + `<p class="amuted" style="font-size:14px;margin:12px 0 0">Addresses are saved automatically when you place an order, and offered at checkout.</p>`
+      : `<p class="amuted">No saved addresses yet. The address from your next order will be saved here and offered at checkout.</p>`}</section>`;
     p.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
       if (!confirm("Remove this address?")) return;
       const j = await call("address/delete", { id: +b.dataset.del });
@@ -291,7 +306,7 @@
 
   function profile(){
     const p = $("#pane");
-    p.innerHTML = `<section class="apanel"><h3>Your details</h3><form id="pf" style="max-width:460px">
+    p.innerHTML = `<section class="apanel"><h3>Your details</h3><form class="formcard" id="pf">
       <div class="field"><label>Mobile number</label>${ME.phone
         ? `<input class="input" value="+91 ${esc(ME.phone)}" disabled><small style="color:#0a7a2f;font-weight:700">&#10004; Verified</small>`
         : CFG.sms ? `<div id="lnk"><div style="display:flex;gap:8px"><input class="input" id="lph" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel-national"><button type="button" class="btn btn-ink btn-sm" id="lsend">Send code</button></div>

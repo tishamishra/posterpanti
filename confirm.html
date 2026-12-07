@@ -112,6 +112,7 @@
         return;
       }
       if (j.devCode) PP_TOAST("Preview mode — your OTP is " + j.devCode);
+      if (j.demo) $("#out").innerHTML = `<p class="notice" style="margin:12px 0 0;font-size:14px"><b>Demo mode</b> — no real SMS is sent yet. Enter <b>${esc(j.demoCode || "")}</b> to continue.</p>`;
       phone = n; $("#shownum").textContent = "+91 " + n;
       $("#step1").hidden = true; $("#step2").hidden = false; $("#otp").value = ""; $("#otp").focus(); countdown(30);
     }

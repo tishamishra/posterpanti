@@ -92,6 +92,7 @@
       $("#send").disabled = false; $("#send").textContent = "Send OTP";
       if (!j.ok) return err(j.error === "wait" ? "Please wait 30 seconds before asking for another OTP." : j.error === "rate_limited" ? "Too many OTP requests. Please try again in an hour." : j.error === "sms_failed" ? "We couldn't send the SMS right now. Please try again in a minute." : "Something went wrong. Please try again.");
       if (j.devCode) PP_TOAST("Preview mode — your OTP is " + j.devCode);
+      if (j.demo) PP_TOAST("Demo mode — your OTP is " + j.demoCode);
       phone = n; $("#shownum").textContent = "+91 " + n; $("#step1").hidden = true; $("#step2").hidden = false; $("#otp").value = ""; $("#otp").focus(); countdown(30);
     }
     $("#lf").onsubmit = e => { e.preventDefault(); $("#step1").hidden ? $("#ver").click() : send(); };
@@ -160,6 +161,7 @@
         $("#lsend").disabled = true; const j = await call("otp", { phone: n }); $("#lsend").disabled = false;
         if (!j.ok) return e2(j.error === "wait" ? "Please wait 30 seconds." : j.error === "rate_limited" ? "Too many tries. Try again in an hour." : "Couldn't send the code. Try again.");
         if (j.devCode) PP_TOAST("Preview mode — your OTP is " + j.devCode);
+        if (j.demo) PP_TOAST("Demo mode — your OTP is " + j.demoCode);
         lp = n; $("#lstep2").hidden = false; $("#lstep2").style.display = "flex"; $("#lotp").focus(); };
       $("#lver").onclick = async () => { e2(); const j = await call("verify", { phone: lp, code: $("#lotp").value.trim() });
         if (!j.ok) return e2(j.error === "wrong_code" ? "That code isn't right." : j.error === "expired" ? "Code expired — ask for a new one." : "Couldn't verify. Try again.");

@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
-<link rel="stylesheet" href="assets/css/style.css?v=89832361">
+<link rel="stylesheet" href="assets/css/style.css?v=09316234">
 </head>
 <body data-page="account">
 <main>
@@ -23,7 +23,7 @@
   <section class="section"><div class="wrap" id="acct" style="max-width:1280px"></div></section>
 </main>
 <script src="assets/js/data.js?v=c54e6e7a"></script>
-<script src="assets/js/app.js?v=a524b33d"></script>
+<script src="assets/js/app.js?v=0517c0fb"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s), C = PP_CONFIG, esc = PP_esc, money = PP_money, A = C.accountApi, box = $("#acct");
@@ -33,7 +33,9 @@
   };
   const STAT = { placed: "Order placed", confirmed: "Confirmed", printing: "Printing & framing", dispatched: "On its way", delivered: "Delivered", cancelled: "Cancelled" };
   const when = t => new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-  let ME = null, tab = "home", ORDERS = null;
+  const TABS = ["home", "orders", "addresses", "profile"];
+  const fromHash = (location.hash || "").replace(/^#/, "");
+  let ME = null, tab = TABS.includes(fromHash) ? fromHash : "home", ORDERS = null;
 
   /* ---------- login ---------- */
   const PERKS = [["📦", "All your orders in one place", "See every order you've placed with your number, and where it is right now."],
@@ -244,13 +246,17 @@
     box.innerHTML = `<div class="acct-head">
         <span class="ava">${esc(((ME.name || ME.email || "P").trim()[0] || "P").toUpperCase())}</span>
         <div class="idchips">${ME.phone ? `<span>${PP_ICONS.user}+91 ${esc(ME.phone)}</span>` : ""}${ME.email ? `<span>${PP_ICONS.mail}${esc(ME.email)}</span>` : ""}</div>
-        <button type="button" id="out">Log out</button>
       </div>
       <div class="acct-body">
         <nav class="acct-nav" aria-label="Account">${NAV.map(([k, l, n]) => `<button data-t="${k}" class="${tab === k ? "on" : ""}">${l}${n ? `<i>${n}</i>` : ""}</button>`).join("")}</nav>
         <div id="pane"></div>
+        <button type="button" class="acct-out" id="out">Log out</button>
       </div>`;
-    box.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; dash(); });
+    box.querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
+      tab = b.dataset.t;
+      try { history.replaceState(null, "", tab === "home" ? location.pathname : "#" + tab); } catch (e) {}
+      dash();
+    });
     $("#out").onclick = async () => {
       await call("logout", {}); ME = null; ORDERS = null; tab = "home"; PP_TOAST("Logged out");
       $("#sub").textContent = "Log in with your mobile number or email — a 6-digit code, no password to remember.";

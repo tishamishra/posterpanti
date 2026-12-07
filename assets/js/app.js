@@ -226,7 +226,15 @@
     <a href="/" class="logo" aria-label="PosterPanti home"><img src="assets/img/logo.webp" alt="PosterPanti" width="190" height="52"></a>
     <nav class="nav" aria-label="Main">${navItems.map(n => n[2] === "shop" ? `<div class="nav-dd"><a href="${n[0]}" data-nav="${n[2]}" aria-haspopup="true">${n[1]}<svg class="caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>${mega}</div>` : `<a href="${n[0]}" data-nav="${n[2]}">${n[1]}</a>`).join("")}</nav>
     <div class="search" role="search">${I.search}<label class="sr" for="q">Search</label><input id="q" type="search" placeholder="Search framed art, gifts, vibes..." autocomplete="off"><div class="search-results" id="sr"></div></div>
-    <a class="icon-btn acct-link" href="/account" aria-label="Log in or create account" title="Log in / My account">${I.user}<i class="acct-dot"></i></a>
+    <div class="acctdd" id="acctDD"><a class="icon-btn acct-link" href="/account" aria-label="Log in or create account" title="Log in / My account" aria-haspopup="true" aria-expanded="false">${I.user}<i class="acct-dot"></i></a>
+      <div class="acctmenu" id="acctMenu" hidden>
+        <div class="am-who" id="amWho">My account</div>
+        <a href="/account#orders">My orders</a>
+        <a href="/account#addresses">Saved addresses</a>
+        <a href="/account#profile">Profile</a>
+        <a href="/track">Track an order</a>
+        <button type="button" id="amOut">Log out</button>
+      </div></div>
     <button class="icon-btn" id="bagBtn" aria-label="Open bag">${I.bag}<span class="badge cart-count">0</span></button>
   </div></header>
   <div class="mnav" id="mnav"><div class="scrim"></div><div class="panel">
@@ -236,6 +244,7 @@
     <a class="big acct-link" href="/account"><span class="acct-txt">Log in / Sign up</span></a>
     <a class="big" href="/track">Track order</a>
     <a class="big" href="/contact">Contact</a>
+    <button type="button" class="big mout" id="mOut" hidden>Log out</button>
     <div class="search" style="width:100%;margin-top:18px">${I.search}<input id="q2" type="search" placeholder="Search framed art..." aria-label="Search"></div>
   </div></div>`;
   const footer = `
@@ -279,7 +288,11 @@
   /* show the account link only when OTP login is switched on */
   if (!C.accountApi) $$(".acct-link").forEach(a => a.hidden = true);
   else fetch(C.accountApi + "/config").then(r => r.json()).then(j => {
-    if (j.loggedIn) { $$(".acct-link").forEach(a => { a.classList.add("in"); a.title = "My account"; a.setAttribute("aria-label", "My account"); }); $$(".acct-txt").forEach(t => t.textContent = "My account"); }
+    if (j.loggedIn) {
+      $$(".acct-link").forEach(a => { a.classList.add("in"); a.title = "My account"; a.setAttribute("aria-label", "My account"); });
+      $$(".acct-txt").forEach(t => t.textContent = "My account");
+      if ($("#mOut")) $("#mOut").hidden = false;
+    }
     window.PP_ACCOUNT = j; document.dispatchEvent(new CustomEvent("account:ready", { detail: j })); }).catch(() => {});
   const navMatch = () => $$("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === page));
   navMatch(); window.addEventListener("hashchange", navMatch);
@@ -320,6 +333,32 @@
     document.dispatchEvent(new CustomEvent("offer:ready", { detail: o }));
   }).catch(() => {});
 
+  /* Logging out should never mean hunting for the right page first: once logged in, the header
+     icon opens a small menu on every page. Logged out it stays a plain link to /account. */
+  const logout = async after => {
+    try { await fetch(C.accountApi + "/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-PP": "1" }, body: "{}" }); } catch (e) {}
+    after();
+  };
+  const afterLogout = () => { if (/^\/account/.test(location.pathname)) location.href = "/"; else location.reload(); };
+  const dd = $("#acctDD"), ddMenu = $("#acctMenu");
+  const closeAcctMenu = () => { if (ddMenu && !ddMenu.hidden) { ddMenu.hidden = true; $(".acct-link", dd).setAttribute("aria-expanded", "false"); } };
+  if (dd && ddMenu) {
+    let whoLoaded = false;
+    $(".acct-link", dd).addEventListener("click", e => {
+      if (!(window.PP_ACCOUNT && PP_ACCOUNT.loggedIn)) return;   // not logged in — just follow the link
+      e.preventDefault();
+      ddMenu.hidden = !ddMenu.hidden;
+      $(".acct-link", dd).setAttribute("aria-expanded", String(!ddMenu.hidden));
+      if (ddMenu.hidden || whoLoaded) return;
+      whoLoaded = true;   // only when the menu is actually opened: no extra request on every page
+      fetch(C.accountApi + "/me", { credentials: "same-origin" }).then(r => r.json())
+        .then(j => { if (j.ok) $("#amWho").textContent = j.me.phone ? "+91 " + j.me.phone : (j.me.email || "My account"); }).catch(() => {});
+    });
+    document.addEventListener("click", e => { if (!dd.contains(e.target)) closeAcctMenu(); });
+    $("#amOut").onclick = () => logout(afterLogout);
+  }
+  if ($("#mOut")) $("#mOut").onclick = () => logout(afterLogout);
+
   // drawer
   function openDrawer() { $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden", "false"); $("#toast").classList.remove("show"); }
   function closeDrawer() { $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden", "true"); }
@@ -337,7 +376,7 @@
   $("#burger").onclick = () => $("#mnav").classList.add("open");
   $$("#mnav .scrim, #mnav .close").forEach(b => b.onclick = () => $("#mnav").classList.remove("open"));
   $$("#mnav a").forEach(a => a.addEventListener("click", () => $("#mnav").classList.remove("open")));
-  document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDrawer(); $("#mnav").classList.remove("open"); $("#sr").classList.remove("open"); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDrawer(); closeAcctMenu(); $("#mnav").classList.remove("open"); $("#sr").classList.remove("open"); } });
 
   // newsletter
   $("#newsForm").addEventListener("submit", async e => {

@@ -836,7 +836,9 @@ textarea.input{resize:vertical;min-height:100px}
 .idchips svg{width:15px;height:15px;flex:none;color:var(--muted)}
 .acct-head #out{margin-left:auto;font:inherit;font-weight:700;font-size:14px;border:2px solid var(--ink);background:#fff;border-radius:999px;padding:7px 16px;cursor:pointer;white-space:nowrap}
 .acct-head #out:hover{background:var(--ink);color:#fff}
-.acct-body{display:grid;grid-template-columns:230px minmax(0,1fr);gap:34px;align-items:start}
+.acct-body{display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:34px;row-gap:16px;align-items:start}
+.acct-nav{grid-column:1;grid-row:1}
+.acct-body #pane{grid-column:2;grid-row:1/span 2}
 .acct-nav{display:flex;flex-direction:column;gap:4px;position:sticky;top:96px}
 .acct-nav button{display:flex;align-items:center;gap:8px;width:100%;font:inherit;font-weight:700;font-size:15px;text-align:left;border:0;background:none;border-radius:12px;padding:11px 14px;cursor:pointer;color:var(--muted)}
 .acct-nav button:hover{background:var(--cream);color:var(--ink)}
@@ -894,7 +896,9 @@ textarea.input{resize:vertical;min-height:100px}
 .adel{position:absolute;top:12px;right:14px;font:inherit;font-size:13px;font-weight:700;border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer}
 @media (max-width:1080px){.ovgrid{grid-template-columns:minmax(0,1fr);gap:0}}
 @media (max-width:860px){
-  .acct-body{grid-template-columns:minmax(0,1fr);gap:16px}
+  .acct-body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:16px}
+  .acct-body #pane{grid-column:1;grid-row:2}
+  .acct-out{grid-row:3;margin-top:6px}
   .acct-body .ocard{padding:16px 18px}
   .apanel{margin-bottom:22px}
   .acct-nav{flex-direction:row;position:static;overflow-x:auto;gap:6px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
@@ -918,3 +922,18 @@ textarea.input{resize:vertical;min-height:100px}
 .agr button{flex:none;font:inherit;font-weight:800;font-size:13.5px;border:2px solid var(--ink);background:#fff;border-radius:999px;padding:8px 18px;cursor:pointer}
 .agr button:hover{background:var(--ink);color:#fff}
 @media (max-width:420px){.agr{gap:10px;padding:10px 12px}.agr button{padding:7px 13px;font-size:12.5px}}
+
+/* header account menu: log out (and the account tabs) reachable from any page */
+.acctdd{position:relative;display:flex;align-items:center}
+.acctmenu{position:absolute;top:calc(100% + 10px);right:0;z-index:80;min-width:234px;display:grid;background:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.16);padding:6px}
+.acctmenu[hidden]{display:none}
+.am-who{padding:9px 14px 10px;margin-bottom:4px;border-bottom:1px solid var(--line);font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acctmenu a,.acctmenu button{font:inherit;font-weight:600;font-size:15px;text-align:left;border:0;background:none;border-radius:10px;padding:10px 14px;cursor:pointer;white-space:nowrap}
+.acctmenu a:hover,.acctmenu button:hover{background:var(--cream)}
+.acctmenu #amOut{margin-top:4px;padding-top:12px;border-top:1px solid var(--line);border-radius:0;font-weight:700;color:#b4301b}
+.acctmenu #amOut:hover{background:#fff5f3}
+.mnav .panel .mout{font-family:var(--display);font-size:38px;text-transform:uppercase;line-height:1.15;text-align:left;border:0;background:none;padding:0;cursor:pointer;color:var(--ink);margin-top:6px}
+.mnav .panel .mout[hidden]{display:none}
+/* account page: log out sits under the sidebar on a desktop, at the very bottom on a phone */
+.acct-out{grid-column:1;grid-row:2;width:100%;font:inherit;font-weight:700;font-size:14.5px;color:var(--muted);background:#fff;border:2px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer}
+.acct-out:hover{border-color:#b4301b;color:#b4301b;background:#fff5f3}

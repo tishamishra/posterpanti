@@ -827,3 +827,69 @@ textarea.input{resize:vertical;min-height:100px}
 .lgtabs button{flex:1;font:inherit;font-weight:700;font-size:14.5px;border:0;background:none;border-radius:999px;padding:9px 6px;cursor:pointer;color:var(--muted)}
 .lgtabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .phonebox.mail input{font-size:17px;font-weight:600;letter-spacing:0;padding:0 16px}
+
+/* ---- account area ---- */
+.acct-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:2px solid var(--ink);border-radius:var(--r-lg);box-shadow:6px 6px 0 var(--ink);padding:16px 20px;margin-bottom:22px}
+.acct-head .ava{width:46px;height:46px;flex:none;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:21px}
+.idchips{display:flex;gap:8px;flex-wrap:wrap;min-width:0}
+.idchips span{display:inline-flex;align-items:center;gap:6px;background:var(--cream);border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.idchips svg{width:15px;height:15px;flex:none;color:var(--muted)}
+.acct-head #out{margin-left:auto;font:inherit;font-weight:700;font-size:14px;border:2px solid var(--ink);background:#fff;border-radius:999px;padding:7px 16px;cursor:pointer;white-space:nowrap}
+.acct-head #out:hover{background:var(--ink);color:#fff}
+.acct-body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}
+.acct-nav{display:flex;flex-direction:column;gap:4px;position:sticky;top:96px}
+.acct-nav button{display:flex;align-items:center;gap:8px;width:100%;font:inherit;font-weight:700;font-size:15px;text-align:left;border:0;background:none;border-radius:12px;padding:11px 14px;cursor:pointer;color:var(--muted)}
+.acct-nav button:hover{background:var(--cream);color:var(--ink)}
+.acct-nav button.on{background:var(--ink);color:#fff}
+.acct-nav button i{margin-left:auto;font-style:normal;font-size:12px;font-weight:800;background:rgba(0,0,0,.1);border-radius:999px;padding:1px 8px}
+.acct-nav button.on i{background:rgba(255,255,255,.25)}
+.apanel{background:#fff;border:2px solid var(--ink);border-radius:var(--r-lg);padding:20px;margin-bottom:20px}
+.apanel>h3,.ahead h3{margin:0 0 14px;font-size:18px}
+.ahead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ahead button{font:inherit;font-weight:700;font-size:14px;border:0;background:none;color:var(--blue);text-decoration:underline;cursor:pointer;padding:0}
+.nudge{background:#fff6d6;border:2px dashed #c98a00;border-radius:var(--r);padding:16px 18px;margin-bottom:20px}
+.nudge b{font-size:16px}.nudge p{margin:6px 0 12px;font-size:14.5px;color:var(--muted)}
+/* order card */
+.oitems{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:12px 0}
+.oth{position:relative;width:42px;height:53px;flex:none;border-radius:7px;overflow:hidden;border:1px solid var(--line);background:var(--cream);display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--muted)}
+.oth img{width:100%;height:100%;object-fit:cover}
+.oth[data-q]::after{content:attr(data-q);position:absolute;right:0;bottom:0;background:var(--ink);color:#fff;font-size:10px;font-weight:800;padding:1px 4px;border-radius:5px 0 0 0}
+.oth.more{background:var(--ink);color:#fff;border-color:var(--ink)}
+.onames{flex:1;min-width:120px;font-size:13.5px;color:var(--muted);line-height:1.4}
+.otrack{display:flex;list-style:none;margin:16px 0 4px;padding:0;counter-reset:s}
+.otrack li{flex:1;min-width:0;position:relative;text-align:center;font-size:10.5px;font-weight:700;color:#bdb6ae;line-height:1.25}
+.otrack li::before{content:"";position:absolute;top:7px;left:-50%;width:100%;height:2px;background:#e6e1da}
+.otrack li:first-child::before{display:none}
+.otrack li i{position:relative;z-index:1;display:block;width:16px;height:16px;margin:0 auto 6px;border-radius:50%;background:#fff;border:2px solid #e6e1da}
+.otrack li.done,.otrack li.now{color:var(--ink)}
+.otrack li.done i{background:#0a7a2f;border-color:#0a7a2f}
+.otrack li.done::before,.otrack li.now::before{background:#0a7a2f}
+.otrack li.now i{background:var(--blue);border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,70,232,.16)}
+.otrack-x{margin:14px 0 4px;font-size:14px;font-weight:700;color:#b4301b}
+.oawb{margin:12px 0 0;font-size:14px}
+.orow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+/* order it again */
+.again{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.ag img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.ag b{display:block;margin:8px 0 2px;font-size:14px;line-height:1.3}
+.ag span{font-size:13.5px;color:var(--muted);font-weight:700}
+.ag button{width:100%;margin-top:8px;font:inherit;font-weight:800;font-size:13.5px;border:2px solid var(--ink);background:#fff;border-radius:999px;padding:7px 0;cursor:pointer}
+.ag button:hover{background:var(--ink);color:#fff}
+/* addresses */
+.addrc{position:relative;border:2px solid var(--ink);border-radius:14px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.5}
+.addrc:last-of-type{margin-bottom:0}
+.adef{display:inline-block;background:var(--lime);border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.adel{position:absolute;top:12px;right:14px;font:inherit;font-size:13px;font-weight:700;border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer}
+@media (max-width:860px){
+  .acct-body{grid-template-columns:minmax(0,1fr);gap:16px}
+  .acct-nav{flex-direction:row;position:static;overflow-x:auto;gap:6px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .acct-nav button{width:auto;flex:none;border-radius:999px;padding:9px 16px;background:var(--cream)}
+  .acct-nav button i{margin-left:6px}
+  .acct-head{padding:14px 16px;gap:12px;flex-wrap:nowrap}
+  .acct-head .ava{width:40px;height:40px;font-size:18px}
+  .idchips{flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:4px}
+  .idchips span{font-size:12.5px;padding:3px 10px}
+  .acct-head #out{padding:6px 13px;font-size:13px}
+  .apanel{padding:16px}
+  .otrack li{font-size:9.5px}
+}

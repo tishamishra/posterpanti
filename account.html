@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
-<link rel="stylesheet" href="assets/css/style.css?v=2dbb24fc">
+<link rel="stylesheet" href="assets/css/style.css?v=69dd8eed">
 </head>
 <body data-page="account">
 <main>
@@ -20,7 +20,7 @@
       <p id="sub">Log in with your mobile number or email — a 6-digit code, no password to remember.</p>
     </div>
   </section>
-  <section class="section"><div class="wrap" id="acct" style="max-width:900px"></div></section>
+  <section class="section"><div class="wrap" id="acct" style="max-width:1120px"></div></section>
 </main>
 <script src="assets/js/data.js?v=c54e6e7a"></script>
 <script src="assets/js/app.js?v=a524b33d"></script>
@@ -33,7 +33,7 @@
   };
   const STAT = { placed: "Order placed", confirmed: "Confirmed", printing: "Printing & framing", dispatched: "On its way", delivered: "Delivered", cancelled: "Cancelled" };
   const when = t => new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-  let ME = null, tab = "orders";
+  let ME = null, tab = "home", ORDERS = null;
 
   /* ---------- login ---------- */
   const PERKS = [["📦", "All your orders in one place", "See every order you've placed with your number, and where it is right now."],
@@ -174,68 +174,157 @@
   }
 
   /* ---------- dashboard ---------- */
-  function dash(){
-    $("#hi").textContent = ME.name ? `Hi, ${ME.name.split(" ")[0]}.` : "Hi there.";
-    const via = ME.google ? "Logged in with Google · " + ME.email
-      : ME.mail ? "Logged in as " + ME.email
-      : "Logged in as +91 " + ME.phone;
-    $("#sub").textContent = via + ((ME.google || ME.mail) && ME.phone ? " · +91 " + ME.phone : "");
-    box.innerHTML = `<div class="acct-tabs">${[["orders", "My orders"], ["addresses", "Saved addresses"], ["profile", "Profile"]].map(([k, l]) => `<button data-t="${k}" class="${tab === k ? "on" : ""}">${l}</button>`).join("")}
-      <button id="out" style="margin-left:auto">Log out</button></div><div id="pane"></div>`;
-    box.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; dash(); });
-    $("#out").onclick = async () => { await call("logout", {}); ME = null; PP_TOAST("Logged out"); $("#sub").textContent = "Log in with your mobile number or email — a 6-digit code, no password to remember."; document.querySelectorAll(".acct-link").forEach(a => a.classList.remove("in")); login(); };
-    ({ orders, addresses, profile })[tab]();
+  const FLOW = ["placed", "confirmed", "printing", "dispatched", "delivered"];
+  const SHORT = { placed: "Placed", confirmed: "Confirmed", printing: "Printing", dispatched: "On its way", delivered: "Delivered" };
+  const prod = i => (!i.custom && i.id && PP_byId(i.id)) || null;
+
+  /* Where the order is, at a glance. A cancelled order has no progress to show. */
+  function otrack(o){
+    if (o.status === "cancelled") return `<p class="otrack-x">This order was cancelled.</p>`;
+    const at = Math.max(0, FLOW.indexOf(o.status));
+    return `<ol class="otrack" aria-label="Order progress">${FLOW.map((k, i) =>
+      `<li class="${i < at ? "done" : i === at ? "now" : ""}"><i></i><span>${SHORT[k]}</span></li>`).join("")}</ol>`;
   }
-  async function orders(){
-    const p = $("#pane"); p.innerHTML = `<p style="color:var(--muted)">Loading your orders…</p>`;
-    const j = await call("orders"); if (j.status === 401) return login();
-    const hint = !ME.phone && ME.email ? `<div class="notice" style="margin:0 0 16px">Showing orders placed with <b>${esc(ME.email)}</b>. Ordered with a different email? ${CFG.sms ? `<a href="#" id="addph" style="text-decoration:underline">Add your mobile number</a> to see those too.` : `<a href="/track" style="text-decoration:underline">Track it with your order ID</a>.`}</div>` : "";
-    if (!j.orders.length) { p.innerHTML = hint + `<div class="empty" style="margin:10px 0 40px"><b style="font-size:20px">No orders yet.</b><p style="color:var(--muted)">Your wall is waiting.</p><a class="btn btn-blue" href="/shop">Shop framed art</a></div>`; return; }
-    p.innerHTML = hint + j.orders.map(o => `<div class="ocard"><div class="top"><div><b>${esc(o.id)}</b> <span class="ostat ${esc(o.status)}">${esc(STAT[o.status] || o.status)}</span><br><small style="color:var(--muted)">${when(o.created_at)} · ${o.pay === "online" ? "Paid online" : o.pay === "cod" ? "Cash on delivery" : ""}</small></div><b>${money(o.total)}</b></div>
-      <ul style="margin:10px 0;padding-left:18px">${o.items.map(i => `<li>${esc(i.name)} <small style="color:var(--muted)">× ${i.qty}</small></li>`).join("")}</ul>
-      ${o.awb ? `<p style="margin:0 0 10px;font-size:14px">${esc(o.courier || "Courier")} · Tracking no. <b>${esc(o.awb)}</b>${o.eta ? " · Expected " + esc(o.eta) : ""}</p>` : ""}
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-outline btn-sm" href="/track?order=${encodeURIComponent(o.id)}&phone=${encodeURIComponent(o.phone)}">Track</a>${o.invoice ? `<a class="btn btn-outline btn-sm" href="/api/invoice?order=${encodeURIComponent(o.id)}&phone=${encodeURIComponent(o.phone)}" target="_blank" rel="noopener">Invoice</a>` : ""}
-      ${o.items.some(i => !i.custom && PP_byId(i.id)) ? `<button class="btn btn-blue btn-sm" data-again="${esc(o.id)}">Buy again</button>` : ""}</div></div>`).join("");
-    if ($("#addph")) $("#addph").onclick = e => { e.preventDefault(); tab = "profile"; dash(); };
+  /* Pictures, not a bullet list: people recognise the print long before they read its name. */
+  function oitems(o){
+    const cell = i => { const p = prod(i);
+      return `<span class="oth"${i.qty > 1 ? ` data-q="&times;${i.qty}"` : ""}>${p
+        ? `<img src="${esc(p.img)}" alt="${esc(i.name)}" loading="lazy">`
+        : `<b>${esc((i.name || "?").trim().slice(0, 2).toUpperCase())}</b>`}</span>`; };
+    return `<div class="oitems">${o.items.slice(0, 5).map(cell).join("")}${o.items.length > 5 ? `<span class="oth more">+${o.items.length - 5}</span>` : ""}
+      <span class="onames">${esc(o.items.map(i => i.name + (i.qty > 1 ? ` × ${i.qty}` : "")).join(", "))}</span></div>`;
+  }
+  const ocard = o => `<div class="ocard">
+    <div class="top"><div><b>${esc(o.id)}</b> <span class="ostat ${esc(o.status)}">${esc(STAT[o.status] || o.status)}</span><br>
+      <small style="color:var(--muted)">${when(o.created_at)}${o.pay ? " · " + (o.pay === "online" ? "Paid online" : "Cash on delivery") : ""}</small></div><b>${money(o.total)}</b></div>
+    ${oitems(o)}${otrack(o)}
+    ${o.awb ? `<p class="oawb">${esc(o.courier || "Courier")} · Tracking no. <b>${esc(o.awb)}</b>${o.eta ? " · Expected " + esc(o.eta) : ""}</p>` : ""}
+    <div class="orow"><a class="btn btn-outline btn-sm" href="/track?order=${encodeURIComponent(o.id)}&phone=${encodeURIComponent(o.phone)}">Track</a>${o.invoice
+      ? `<a class="btn btn-outline btn-sm" href="/api/invoice?order=${encodeURIComponent(o.id)}&phone=${encodeURIComponent(o.phone)}" target="_blank" rel="noopener">Invoice</a>` : ""}${o.items.some(prod)
+      ? `<button class="btn btn-blue btn-sm" data-again="${esc(o.id)}">Buy again</button>` : ""}</div></div>`;
+
+  /* One tap back to a print they already chose once — the best-converting row on this page. */
+  function againStrip(list){
+    const seen = new Set(), picks = [];
+    for (const o of list) for (const i of o.items) { const p = prod(i); if (p && !seen.has(p.id)) { seen.add(p.id); picks.push(p); } }
+    if (!picks.length) return "";
+    return `<section class="apanel"><h3>Order it again</h3><div class="again">${picks.slice(0, 6).map(p => `<div class="ag">
+      <a href="${PP_URL(p.id)}"><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"></a>
+      <a href="${PP_URL(p.id)}"><b>${esc(p.name)}</b></a><span>${money(PP_price(p))}</span>
+      <button type="button" data-ag="${esc(p.id)}">Add to bag</button></div>`).join("")}</div></section>`;
+  }
+  const addOne = id => { const p = PP_byId(id); if (p) PP_CART.add({ id: p.id, name: p.name, img: p.img, size: PP_AV_SIZES[0].id, finish: (p.finishes || [PP_AV_FIN[0].id])[0], price: PP_price(p) }); };
+  function wireAdds(p){
+    p.querySelectorAll("[data-ag]").forEach(b => b.onclick = () => addOne(b.dataset.ag));
     p.querySelectorAll("[data-again]").forEach(b => b.onclick = () => {
-      const o = j.orders.find(x => x.id === b.dataset.again);
-      o.items.filter(i => !i.custom).forEach(i => { const pr = PP_byId(i.id); if (pr) PP_CART.add({ id: pr.id, name: pr.name, img: pr.img, size: PP_AV_SIZES[0].id, finish: PP_AV_FIN[0].id, qty: i.qty, price: PP_price(pr) }); });
+      const o = ORDERS.find(x => x.id === b.dataset.again); if (!o) return;
+      o.items.filter(prod).forEach(i => { const pr = prod(i); PP_CART.add({ id: pr.id, name: pr.name, img: pr.img, size: PP_AV_SIZES[0].id, finish: (pr.finishes || [PP_AV_FIN[0].id])[0], qty: i.qty, price: PP_price(pr) }, true); });
+      PP_OPEN_BAG();   // added quietly above, then opened once — not once per item
+    });
+    p.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { tab = b.dataset.go; dash(); });
+  }
+  const noOrders = () => `<div class="empty"><b style="font-size:20px">No orders yet.</b><p style="color:var(--muted)">Your wall is waiting.</p><a class="btn btn-blue" href="/shop">Shop framed art</a></div>`;
+  /* Logged in by email or Google with no mobile yet: orders are matched by address only. */
+  const mailHint = () => !ME.phone && ME.email
+    ? `<div class="notice" style="margin:0 0 16px">Showing orders placed with <b>${esc(ME.email)}</b>. Ordered with a different email? ${CFG.sms
+      ? `<a href="#" data-go="profile" style="text-decoration:underline">Add your mobile number</a> to see those too.`
+      : `<a href="/track" style="text-decoration:underline">Track it with your order ID</a>.`}</div>` : "";
+
+  async function dash(){
+    if (ORDERS === null) { const j = await call("orders"); if (j.status === 401) return login(); ORDERS = j.ok ? j.orders : []; }
+    const via = ME.google ? "Logged in with Google" : ME.mail ? "Logged in with email" : "Logged in with your mobile";
+    $("#hi").textContent = ME.name ? `Hi, ${ME.name.split(" ")[0]}.` : "Hi there.";
+    $("#sub").textContent = via + " · " + (ME.phone ? "+91 " + ME.phone : ME.email || "");
+    const NAV = [["home", "Overview", ""], ["orders", "Orders", ORDERS.length || ""], ["addresses", "Addresses", (ME.addresses || []).length || ""], ["profile", "Profile", ""]];
+    box.innerHTML = `<div class="acct-head">
+        <span class="ava">${esc(((ME.name || ME.email || "P").trim()[0] || "P").toUpperCase())}</span>
+        <div class="idchips">${ME.phone ? `<span>${PP_ICONS.user}+91 ${esc(ME.phone)}</span>` : ""}${ME.email ? `<span>${PP_ICONS.mail}${esc(ME.email)}</span>` : ""}</div>
+        <button type="button" id="out">Log out</button>
+      </div>
+      <div class="acct-body">
+        <nav class="acct-nav" aria-label="Account">${NAV.map(([k, l, n]) => `<button data-t="${k}" class="${tab === k ? "on" : ""}">${l}${n ? `<i>${n}</i>` : ""}</button>`).join("")}</nav>
+        <div id="pane"></div>
+      </div>`;
+    box.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; dash(); });
+    $("#out").onclick = async () => {
+      await call("logout", {}); ME = null; ORDERS = null; tab = "home"; PP_TOAST("Logged out");
+      $("#sub").textContent = "Log in with your mobile number or email — a 6-digit code, no password to remember.";
+      document.querySelectorAll(".acct-link").forEach(a => a.classList.remove("in")); login();
+    };
+    ({ home, orders, addresses, profile })[tab]();
+  }
+
+  function home(){
+    const p = $("#pane"), last = ORDERS[0], addr = (ME.addresses || [])[0];
+    const nudge = !ME.phone && CFG.sms ? `<div class="nudge"><b>Add your mobile number</b>
+      <p>It links orders placed with that number, fills checkout in for you, and saves you the code at cash on delivery.</p>
+      <button type="button" class="btn btn-ink btn-sm" data-go="profile">Add it — takes 20 seconds</button></div>` : "";
+    p.innerHTML = nudge + mailHint()
+      + (last ? `<section class="apanel"><div class="ahead"><h3>Latest order</h3>${ORDERS.length > 1 ? `<button type="button" data-go="orders">See all ${ORDERS.length}</button>` : ""}</div>${ocard(last)}</section>`
+              : `<section class="apanel"><h3>Your orders</h3>${noOrders()}</section>`)
+      + againStrip(ORDERS)
+      + `<section class="apanel"><div class="ahead"><h3>Delivery address</h3>${addr ? `<button type="button" data-go="addresses">Manage</button>` : ""}</div>
+         ${addr ? `<div class="addrc"><b>${esc(addr.name)}</b><br>${esc(addr.addr)}<br>${esc(addr.city)}, ${esc(addr.state)} - ${esc(addr.pin)}</div>`
+                : `<p style="color:var(--muted);margin:0">Nothing saved yet. The address on your next order is kept here and offered at checkout.</p>`}</section>`;
+    wireAdds(p);
+  }
+
+  function orders(){
+    const p = $("#pane");
+    p.innerHTML = mailHint() + (ORDERS.length ? ORDERS.map(ocard).join("") : noOrders());
+    wireAdds(p);
+  }
+
+  function addresses(){
+    const p = $("#pane"), list = ME.addresses || [];
+    p.innerHTML = `<section class="apanel"><h3>Saved addresses</h3>${list.length
+      ? list.map((a, n) => `<div class="addrc">${n === 0 ? `<span class="adef">Used last</span>` : ""}<b>${esc(a.name)}</b><br>${esc(a.addr)}<br>${esc(a.city)}, ${esc(a.state)} - ${esc(a.pin)}
+        ${a.id ? `<button type="button" class="adel" data-del="${a.id}">Remove</button>` : ""}</div>`).join("")
+        + `<p style="color:var(--muted);font-size:14px;margin:12px 0 0">Addresses are saved automatically when you place an order, and offered at checkout.</p>`
+      : `<p style="color:var(--muted);margin:0">No saved addresses yet. The address from your next order will be saved here and offered at checkout.</p>`}</section>`;
+    p.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+      if (!confirm("Remove this address?")) return;
+      const j = await call("address/delete", { id: +b.dataset.del });
+      if (j.ok) { ME = j.me; dash(); }
     });
   }
-  function addresses(){
-    const p = $("#pane");
-    p.innerHTML = ME.addresses.length ? ME.addresses.map(a => `<div class="ocard"><div class="top"><div><b>${esc(a.name)}</b><br>${esc(a.addr)}<br>${esc(a.city)}, ${esc(a.state)} - ${esc(a.pin)}</div>
-      ${a.id ? `<button class="btn btn-outline btn-sm" data-del="${a.id}">Remove</button>` : ""}</div></div>`).join("") + `<p style="color:var(--muted);font-size:14px">Addresses are saved automatically when you place an order, and offered at checkout.</p>`
-      : `<p style="color:var(--muted)">No saved addresses yet. The address from your next order will be saved here and offered at checkout.</p>`;
-    p.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!confirm("Remove this address?")) return; const j = await call("address/delete", { id: +b.dataset.del }); if (j.ok) { ME = j.me; addresses(); } });
-  }
+
   function profile(){
     const p = $("#pane");
-    p.innerHTML = `<form class="panelbox" id="pf" style="max-width:480px"><h3>Your details</h3>
-      <div class="field"><label>Mobile number</label>${ME.phone ? `<input class="input" value="+91 ${esc(ME.phone)}" disabled>` : CFG.sms ? `<div id="lnk"><div style="display:flex;gap:8px"><input class="input" id="lph" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel-national"><button type="button" class="btn btn-ink btn-sm" id="lsend">Verify</button></div>
-        <div id="lstep2" style="display:none;gap:8px;margin-top:8px"><input class="input otp-input" id="lotp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code"><button type="button" class="btn btn-blue btn-sm" id="lver">Confirm</button></div>
-        <small style="color:var(--muted)">One-time check. Links orders placed with this number and skips the cash-on-delivery code.</small><p id="lerr2" style="color:#b4301b;font-weight:600;margin:6px 0 0"></p></div>` : `<input class="input" value="Not added" disabled>`}</div>
+    p.innerHTML = `<section class="apanel"><h3>Your details</h3><form id="pf" style="max-width:460px">
+      <div class="field"><label>Mobile number</label>${ME.phone
+        ? `<input class="input" value="+91 ${esc(ME.phone)}" disabled><small style="color:#0a7a2f;font-weight:700">&#10004; Verified</small>`
+        : CFG.sms ? `<div id="lnk"><div style="display:flex;gap:8px"><input class="input" id="lph" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel-national"><button type="button" class="btn btn-ink btn-sm" id="lsend">Send code</button></div>
+          <div id="lstep2" style="display:none;gap:8px;margin-top:8px"><input class="input otp-input" id="lotp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code"><button type="button" class="btn btn-blue btn-sm" id="lver">Confirm</button></div>
+          <small style="color:var(--muted)">One-time check. Links orders placed with this number and skips the cash-on-delivery code.</small><p id="lerr2" style="color:#b4301b;font-weight:600;margin:6px 0 0"></p></div>`
+        : `<input class="input" value="Not added" disabled>`}</div>
       <div class="field"><label for="pn">Name</label><input class="input" id="pn" value="${esc(ME.name || "")}" maxlength="80" autocomplete="name"></div>
-      <div class="field"><label for="pe">Email (for order updates)</label><input class="input" id="pe" type="email" value="${esc(ME.email || "")}" maxlength="120" autocomplete="email"${ME.google || ME.mail ? " disabled" : ""}>${ME.google ? `<small style="color:var(--muted)">Your Google email.</small>` : ME.mail ? `<small style="color:var(--muted)">The address you log in with.</small>` : ""}</div>
-      <p id="perr" style="color:#b4301b;font-weight:600"></p><button class="btn btn-blue">Save</button></form>`;
+      <div class="field"><label for="pe">Email (for order updates)</label><input class="input" id="pe" type="email" value="${esc(ME.email || "")}" maxlength="120" autocomplete="email"${ME.google || ME.mail ? " disabled" : ""}>${ME.google
+        ? `<small style="color:var(--muted)">Your Google email.</small>` : ME.mail ? `<small style="color:var(--muted)">The address you log in with.</small>` : ""}</div>
+      <p id="perr" style="color:#b4301b;font-weight:600"></p><button class="btn btn-blue">Save</button></form></section>`;
     if ($("#lsend")) {
       let lp = "";
       const e2 = m => $("#lerr2").textContent = m || "";
-      $("#lsend").onclick = async () => { e2(); const n = $("#lph").value.replace(/\D/g, "").slice(-10);
+      $("#lsend").onclick = async () => {
+        e2(); const n = $("#lph").value.replace(/\D/g, "").slice(-10);
         if (!/^[6-9]\d{9}$/.test(n)) return e2("Enter a valid 10-digit mobile number.");
         $("#lsend").disabled = true; const j = await call("otp", { phone: n }); $("#lsend").disabled = false;
         if (!j.ok) return e2(j.error === "wait" ? "Please wait 30 seconds." : j.error === "rate_limited" ? "Too many tries. Try again in an hour." : "Couldn't send the code. Try again.");
         if (j.devCode) PP_TOAST("Preview mode — your OTP is " + j.devCode);
         if (j.demo) PP_TOAST("Demo mode — your OTP is " + j.demoCode);
-        lp = n; $("#lstep2").hidden = false; $("#lstep2").style.display = "flex"; $("#lotp").focus(); };
-      $("#lver").onclick = async () => { e2(); const j = await call("verify", { phone: lp, code: $("#lotp").value.trim() });
+        lp = n; $("#lstep2").style.display = "flex"; $("#lotp").focus();
+      };
+      $("#lver").onclick = async () => {
+        e2(); const j = await call("verify", { phone: lp, code: $("#lotp").value.trim() });
         if (!j.ok) return e2(j.error === "wrong_code" ? "That code isn't right." : j.error === "expired" ? "Code expired — ask for a new one." : "Couldn't verify. Try again.");
-        ME = j.me; PP_TOAST("Mobile verified ✔"); dash(); };
+        ME = j.me; ORDERS = null; PP_TOAST("Mobile verified ✔"); tab = "home"; dash();   // the number can pull in older orders
+      };
     }
     $("#pf").onsubmit = async e => {
-      e.preventDefault(); const j = await call("profile", { name: $("#pn").value, email: $("#pe").value });
+      e.preventDefault();
+      const j = await call("profile", { name: $("#pn").value, email: $("#pe").value });
       if (!j.ok) { $("#perr").textContent = j.error === "bad_email" ? "That email doesn't look right." : j.error === "email_taken" ? "That email already has its own login here. Log in with it instead." : "Couldn't save."; return; }
-      ME = j.me; PP_TOAST("Saved"); $("#hi").textContent = ME.name ? `Hi, ${ME.name.split(" ")[0]}.` : "Hi there.";
+      ME = j.me; PP_TOAST("Saved"); dash();
     };
   }
 

@@ -180,7 +180,7 @@
       <span id="otpTo">Sending a 6-digit code to +91 ${esc(d.phone)}…</span>
       <div style="display:flex;gap:8px;margin:10px 0 4px"><input class="input" id="otpIn" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code" style="flex:1;min-width:0"><button type="button" class="btn btn-blue btn-sm" id="otpGo">Verify &amp; place order</button></div>
       <small id="otpMsg" style="display:block;min-height:1.2em"></small><button type="button" class="btn btn-outline btn-sm" id="otpRe" style="margin-top:6px" disabled>Resend code</button>
-      <small style="display:block;margin-top:8px;color:var(--muted)">Wrong number? Fix it above and press Place order again. Or pay online — no code needed.</small></div>`;
+      <small style="display:block;margin-top:8px;color:var(--muted)">Wrong number? Fix it above and press Place order again. This step is only for cash on delivery.</small></div>`;
     $("#otpBox").scrollIntoView({ block: "center", behavior: "smooth" });
     let timer;
     const sendCode = async () => {
@@ -311,12 +311,13 @@
       }
       const me = j.me, fill = a => { ["name","addr","city","pin"].forEach(k => $("#" + k).value = a[k]); $("#state").value = a.state; };
       if (!$("#phone").value) $("#phone").value = me.phone;
-      // a confirmed number is shown as such — and it means no OTP step later at cash on delivery
+      /* A confirmed number is shown as such. Nothing is promised about payment:
+         an online payment still goes through the bank's own OTP. */
       if (me.phone) {
         const note = ($("#phone").closest(".field") || {}).querySelector ? $("#phone").closest(".field").querySelector("small") : null;
         const markPhone = () => { if (!note) return;
           note.innerHTML = $("#phone").value.replace(/\D/g, "").slice(-10) === me.phone
-            ? `<span style="color:#0a7a2f;font-weight:700">&#10004; Verified</span> &middot; no code needed at payment.`
+            ? `<span style="color:#0a7a2f;font-weight:700">&#10004; Verified</span>`
             : "For delivery updates. If you leave items in your bag, we may send one reminder."; };
         markPhone(); $("#phone").addEventListener("input", markPhone);
       }

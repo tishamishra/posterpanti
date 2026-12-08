@@ -971,3 +971,43 @@ body[data-page="confirm"] .footer .bottom{margin-top:0;border-top:0;padding-top:
 body[data-page="confirm"]{display:flex;flex-direction:column;min-height:100vh}
 body[data-page="confirm"] .ckpage{flex:1 0 auto}
 .cksub b{white-space:nowrap}
+
+/* ---------- /account: the login split ---------- */
+/* On the login view the card IS the page, so the yellow hero would only say the heading twice. */
+body.lgonly .phero{display:none}
+body.lgonly .section{padding-top:clamp(20px,3.5vw,44px)}
+.lgwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#fff;border:2px solid var(--ink);border-radius:var(--r-lg);box-shadow:6px 6px 0 var(--ink);overflow:hidden;max-width:1120px;margin:0 auto}
+.lgform{padding:clamp(26px,3.4vw,46px);display:flex;flex-direction:column;justify-content:center;min-width:0}
+.lgh{font-family:var(--body);font-weight:800;font-size:clamp(27px,3.4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0}
+.lgsub{margin:12px 0 24px;color:var(--muted);font-size:16.5px;line-height:1.5}
+.lgsub b{color:var(--ink);white-space:nowrap}
+.lglabel{display:block;font-weight:800;font-size:15px;margin:0 0 9px}
+.lgform .ckterms{margin-top:18px}
+/* underline tabs: the open door is the one wearing the brand colour */
+.lgtabs{display:flex;gap:0;background:none;border-radius:0;padding:0;margin:0 0 22px;border-bottom:2px solid var(--line)}
+.lgtabs button{flex:1;font:inherit;font-weight:800;font-size:16px;border:0;border-bottom:3px solid transparent;border-radius:10px 10px 0 0;background:none;padding:13px 6px;margin-bottom:-2px;cursor:pointer;color:var(--ink);transition:background .15s,color .15s}
+.lgtabs button:hover{background:var(--cream)}
+.lgtabs button.on{color:var(--blue);background:#eef3ff;border-bottom-color:var(--blue);box-shadow:none}
+.lgside{display:flex;flex-direction:column;border-left:2px solid var(--ink);background:#eef0fa;min-width:0}
+.lgpic{flex:1 1 auto;min-height:230px;overflow:hidden}
+.lgpic img{width:100%;height:100%;object-fit:cover;display:block}
+.lgperks{padding:clamp(20px,2.3vw,30px)}
+.lgperks h3{font-family:var(--body);font-weight:800;font-size:clamp(20px,2.3vw,27px);letter-spacing:-.01em;margin:0}
+.lgpk{display:grid;grid-template-columns:1fr 1fr;margin-top:12px}
+.lgpk div{display:flex;align-items:center;gap:13px;padding:17px 14px 17px 0;font-weight:700;font-size:15.5px;line-height:1.25}
+.lgpk div:nth-child(-n+2){border-bottom:1px solid rgba(14,11,12,.13)}
+.lgpk div:nth-child(odd){border-right:1px solid rgba(14,11,12,.13)}
+.lgpk div:nth-child(even){padding-left:16px}
+.lgpk svg{width:27px;height:27px;color:var(--blue);flex:none}
+@media (max-width:860px){
+  .lgwrap{grid-template-columns:minmax(0,1fr)}
+  .lgside{border-left:0;border-top:2px solid var(--ink)}
+  .lgpic{flex:none;height:150px;min-height:0}
+  .lgpk{grid-template-columns:1fr}
+  .lgpk div{padding:14px 0}
+  .lgpk div:nth-child(odd){border-right:0}
+  .lgpk div:nth-child(-n+3){border-bottom:1px solid rgba(14,11,12,.13)}
+  .lgpk div:nth-child(even){padding-left:0}
+}
+/* a long placeholder must not get clipped on a narrow phone — the typed number stays big */
+.phonebox input::placeholder{font-size:16.5px;font-weight:600;letter-spacing:0;opacity:.62}

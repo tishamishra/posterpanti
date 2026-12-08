@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0046E8">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/fonts.css?v=9fc52a29">
-<link rel="stylesheet" href="assets/css/style.css?v=2bb1e83e">
+<link rel="stylesheet" href="assets/css/style.css?v=ec8e7a87">
 </head>
 <body data-page="account">
 <main>
@@ -38,18 +38,27 @@
   let ME = null, tab = TABS.includes(fromHash) ? fromHash : "home", ORDERS = null;
 
   /* ---------- login ---------- */
-  const PERKS = [["📦", "All your orders in one place", "See every order you've placed with your number, and where it is right now."],
-    ["🧾", "Invoices, ready to download", "Grab the invoice for any order whenever you need it."],
-    ["📍", "Saved addresses", "Your address is filled in for you at checkout — no retyping."],
-    ["🔁", "Buy again in one tap", "Loved a print? Re-order it, or the same one for a friend."]];
-  const perks = () => `<aside class="acct-perks"><h3>Why have an account?</h3>${PERKS.map(p => `<div><span>${p[0]}</span><p><b>${p[1]}</b><br>${p[2]}</p></div>`).join("")}</aside>`;
+  const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const PERKS = [
+    [svg('<path d="M3 7.6 12 3l9 4.6v8.8L12 21l-9-4.6z"/><path d="m3 7.6 9 4.6 9-4.6M12 12.2V21"/>'), "Track your orders"],
+    [svg('<path d="M6.4 2.8h7l4.2 4.2v14H6.4z"/><path d="M13.4 2.8V7h4.2M9.4 12h5.2M9.4 16h5.2"/>'), "Download invoices"],
+    [svg('<path d="M12 21s6.8-5.6 6.8-10.8A6.8 6.8 0 0 0 5.2 10.2C5.2 15.4 12 21 12 21z"/><circle cx="12" cy="10.2" r="2.5"/>'), "Save your addresses"],
+    [svg('<path d="M20.2 11A8.2 8.2 0 0 0 6 5.4L3.2 8.2"/><path d="M3.2 3.6v4.6h4.6"/><path d="M3.8 13A8.2 8.2 0 0 0 18 18.6l2.8-2.8"/><path d="M20.8 20.4v-4.6h-4.6"/>'), "Buy again"]];
+  /* The picture is the product — a login page with nothing on it gives a first-time visitor
+     no reason to finish. cat-framed.webp is already cached from the shop pages. */
+  const side = () => `<aside class="lgside">
+    <div class="lgpic"><img src="assets/img/cat-framed.webp" alt="A framed PosterPanti print on a wall" width="1200" height="660" fetchpriority="low"></div>
+    <div class="lgperks"><h3>Your PosterPanti account</h3>
+      <div class="lgpk">${PERKS.map(p => `<div>${p[0]}<span>${p[1]}</span></div>`).join("")}</div>
+    </div></aside>`;
   let CFG = {};
   function login(cfg){
     if (typeof cfg === "object" && cfg) CFG = cfg;
+    document.body.classList.add("lgonly");   // the split card is the hero here
     $("#hi").textContent = "Your account.";
     if (!CFG.sms && !CFG.google && !CFG.email) {
       $("#sub").textContent = "Mobile-number login is switching on very soon. Till then, find any order below.";
-      box.innerHTML = `<div class="acct-grid"><form class="panelbox" id="tf" novalidate>
+      box.innerHTML = `<div class="lgwrap"><form class="lgform" id="tf" novalidate>
         <span class="soon">Login coming soon</span>
         <h3>Find your order</h3>
         <p style="margin:-4px 0 14px;color:var(--muted)">Use the order ID from your confirmation message and the mobile number you ordered with.</p>
@@ -57,7 +66,7 @@
         <div class="field"><label for="tph">Mobile number</label><input class="input" id="tph" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel-national"></div>
         <button class="btn btn-blue btn-block">Show my order</button><p id="terr" style="color:#b4301b;font-weight:600;margin:12px 0 0"></p>
         <p style="font-size:14px;margin:14px 0 0">Lost your order ID? <a href="https://wa.me/${C.whatsapp}" target="_blank" rel="noopener" style="text-decoration:underline">WhatsApp us</a> and we'll find it.</p>
-      </form>${perks()}</div>`;
+      </form>${side()}</div>`;
       const saved = PP_store.get("pp_addr", {}), last = (PP_store.get("pp_orders", [])[0]) || {};
       if (last.id) $("#toid").value = last.id; if (last.phone || saved.phone) $("#tph").value = last.phone || saved.phone;
       $("#tf").onsubmit = e => { e.preventDefault(); const id = $("#toid").value.trim().toUpperCase(), ph = $("#tph").value.replace(/\D/g, "").slice(-10);
@@ -83,22 +92,21 @@
     };
 
     function paint(){
-      box.innerHTML = `<div class="acct-grid"><form class="ckcard" id="lf" novalidate>
-        <span class="cklock">${PP_ICONS.shield} No password needed</span>
+      box.innerHTML = `<div class="lgwrap"><form class="lgform" id="lf" novalidate>
         <div id="step1">
-          <h1 class="ckh">Log in or sign up</h1>
-          <p class="cksub">We send you a 6-digit code &mdash; that is the whole login. New here? Your account is made for you.</p>
+          <h1 class="lgh">Log in or sign up</h1>
+          <p class="lgsub">We'll send you a 6-digit code. No password needed.<br>New here? We'll make your account.</p>
           ${CFG.google ? `<div class="gbtn" id="gbtn"></div><div class="or"><span>or</span></div>` : ""}
           ${tabs.length > 1 ? `<div class="lgtabs">${tabs.map(t => `<button type="button" data-ch="${t}" class="${t === ch ? "on" : ""}">${t === "sms" ? "Mobile" : "Email"}</button>`).join("")}</div>` : ""}
           ${ch === "sms"
-            ? `<label class="sr" for="ph">Mobile number</label><div class="phonebox" id="pbox"><span class="cc">&#127470;&#127475; +91</span><input id="ph" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="98765 43210"></div>`
-            : `<label class="sr" for="em">Email address</label><div class="phonebox mail" id="pbox"><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com"></div>`}
-          <button class="btn btn-blue btn-block" id="send" style="margin-top:16px">Continue</button>
+            ? `<label class="lglabel" for="ph">Mobile number</label><div class="phonebox" id="pbox"><span class="cc">&#127470;&#127475; +91</span><input id="ph" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210"></div>`
+            : `<label class="lglabel" for="em">Email address</label><div class="phonebox mail" id="pbox"><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com"></div>`}
+          <button class="btn btn-blue btn-block" id="send" style="margin-top:18px">Send login code ${PP_ICONS.arrow}</button>
         </div>
         <div id="step2" hidden>
           <button type="button" class="ckback" id="chg">&larr; Change ${ch === "sms" ? "number" : "email"}</button>
-          <h1 class="ckh">Enter the code</h1>
-          <p class="cksub">6-digit code sent to <b id="shownum"></b>.</p>
+          <h1 class="lgh">Enter the code</h1>
+          <p class="lgsub">6-digit code sent to <b id="shownum"></b>.</p>
           <div id="demohint"></div>
           <div class="otpcells" id="cells"></div>
           <button class="btn btn-blue btn-block" id="ver" style="margin-top:18px">Verify &amp; log in</button>
@@ -106,7 +114,7 @@
         </div>
         <p class="ckerr" id="lerr" role="alert"></p>
         <p class="ckterms">By continuing you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
-      </form>${perks()}</div>`;
+      </form>${side()}</div>`;
 
       if (CFG.google) PP_GOOGLE_BUTTON($("#gbtn"), CFG, m => { ME = m; dash(); }, () => err("Google login didn't work. Please try again."));
       box.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => { ch = b.dataset.ch; PP_store.set("pp_login_ch", ch); paint(); });
@@ -119,7 +127,7 @@
       $("#ver").onclick = e => { e.preventDefault(); verify(); };
       $("#resend").onclick = e => { e.preventDefault(); if (!$("#resend").classList.contains("off")) { step(1); send(); } };
       $("#chg").onclick = () => { err(); cells.clear(); step(1); ($("#ph") || $("#em")).focus(); };
-      if ($("#ph")) $("#ph").oninput = e => { e.target.value = e.target.value.replace(/\D/g, ""); err(); };
+      if ($("#ph")) $("#ph").oninput = e => { e.target.value = e.target.value.replace(/\D/g, "").slice(-10); err(); };
       if ($("#em")) $("#em").oninput = () => err();
     }
 
@@ -238,6 +246,7 @@
       : `<a href="/track" style="text-decoration:underline">Track it with your order ID</a>.`}</div>` : "";
 
   async function dash(){
+    document.body.classList.remove("lgonly");   // the dashboard keeps the page hero
     if (ORDERS === null) { const j = await call("orders"); if (j.status === 401) return login(); ORDERS = j.ok ? j.orders : []; }
     const via = ME.google ? "Logged in with Google" : ME.mail ? "Logged in with email" : "Logged in with your mobile";
     $("#hi").textContent = ME.name ? `Hi, ${ME.name.split(" ")[0]}.` : "Hi there.";

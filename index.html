@@ -78,7 +78,7 @@
   <!-- FRESH DROPS -->
   <section class="section">
     <div class="wrap">
-      <div class="sec-head"><div><h2 class="display">Fresh on the wall.</h2><p class="sec-sub">New drops and crowd favourites — tap any design to see it up close.</p></div><a class="link" href="/shop">View all <span data-i="arrow"></span></a></div>
+      <div class="sec-head"><div><h2 class="display">Fresh on the wall.</h2><p class="sec-sub" id="freshSub">New drops and crowd favourites — tap any design to see it up close.</p></div><a class="link" href="/shop">View all <span data-i="arrow"></span></a></div>
       <div class="chips" id="freshTabs" style="margin-bottom:24px" role="tablist" aria-label="Filter prints">
         <button class="chip on" data-t="">All prints</button><button class="chip" data-t="funny">Funny</button><button class="chip" data-t="desi">Desi vibes</button><button class="chip" data-t="abstract">Abstract</button><button class="chip" data-t="statement">Statement</button>
       </div>
@@ -201,8 +201,8 @@
   </section>
 </main>
 
-<script src="assets/js/data.js?v=c54e6e7a"></script>
-<script src="assets/js/app.js?v=da38704a"></script>
+<script src="assets/js/data.js?v=caf317e4"></script>
+<script src="assets/js/app.js?v=dabcca73"></script>
 <script src="assets/js/reviews.js?v=61975286"></script>
 <script>
 (function(){
@@ -219,15 +219,22 @@
       <div class="img">${pic ? `<img src="${pic.img}" alt="${r.name} wall art" loading="lazy">` : ""}</div>
       <div class="lbl">${r.name}<span class="arrow-circle">${I.arrow}</span></div>
     </a>`; }).join("");
-  const fresh = ["bad-decisions-good-company","chai-break","social-battery-low","golden-hour","main-character-energy","another-year-of-us","good-people-good-chai","sunset-state-of-mind"];
+  /* Newest designs first, read straight from the catalogue. Publish a poster in /ops and this grid,
+     the line above it and the "New" badges all move on their own - there is no hand-written list here. */
   const freshEl = document.getElementById("fresh"), tabs = document.getElementById("freshTabs");
+  const newFirst = (a, b) => PP_ADDED(b) - PP_ADDED(a) || a.seq - b.seq;
   const showFresh = t => {
-    const list = t ? PP_PRODUCTS.filter(p => t === "desi" ? p.tags.includes("desi") : p.cat === t).slice(0, 8) : [...PP_PRODUCTS.filter(p => p.top).map(p => p.id), ...fresh].slice(0, 8).map(PP_byId);
+    const list = (t ? PP_PRODUCTS.filter(p => t === "desi" ? p.tags.includes("desi") : p.cat === t).sort(newFirst) : PP_NEWEST()).slice(0, 8);
     freshEl.innerHTML = list.map(PP_CARD).join("");
     tabs.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.t === t));
   };
   tabs.onclick = e => { const b = e.target.closest("[data-t]"); if (b) showFresh(b.dataset.t); };
   showFresh("");
+  /* Say what just landed, in plain words, and only when something actually did. */
+  const freshSub = document.getElementById("freshSub"), wk = PP_NEW_COUNT(7), mo = PP_NEW_COUNT(30);
+  const dropLine = (n, when) => `${n} new design${n > 1 ? "s" : ""} went up ${when} \u2014 tap any one to see it up close.`;
+  if (freshSub && wk) freshSub.textContent = dropLine(wk, "this week");
+  else if (freshSub && mo) freshSub.textContent = dropLine(mo, "this month");
   document.getElementById("faqHome").innerHTML = PP_FAQ.slice(0, 6).map((f, i) => `<details class="acc" ${i === 0 ? "open" : ""}><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join("");
   document.querySelectorAll("#faqHome details").forEach(d => d.addEventListener("toggle", () => { if (d.open) document.querySelectorAll("#faqHome details").forEach(o => o !== d && (o.open = false)); }));
   document.getElementById("desi").innerHTML = PP_PRODUCTS.filter(p => p.tags.includes("desi")).map(PP_CARD).join("");

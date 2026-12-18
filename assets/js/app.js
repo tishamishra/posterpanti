@@ -142,7 +142,7 @@
 
   /* ---------- product card ---------- */
   function card(p) {
-    const t = p.tags.includes("new") ? '<span class="tag new">New</span>' : p.tags.includes("desi") ? '<span class="tag desi">Desi</span>' : p.custom ? '<span class="tag">Personalised</span>' : "";
+    const t = PP_IS_NEW(p) ? '<span class="tag new">New</span>' : p.tags.includes("desi") ? '<span class="tag desi">Desi</span>' : p.custom ? '<span class="tag">Personalised</span>' : "";
     return `<article class="pcard">
       <div class="phw"><a href="${purl(p.id)}" class="ph">${t}<img src="${p.img}" alt="${esc(p.name)} — A4 framed art" loading="lazy"></a>
       <button class="quick" data-quick="${p.id}" aria-label="Add ${esc(p.name)} to bag">${p.custom ? I.arrow : I.plus}<span>${p.custom ? "Personalise" : "Quick add"}</span></button></div>

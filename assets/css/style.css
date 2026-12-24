@@ -42,8 +42,10 @@ button{cursor:pointer}
 .topbar{background:var(--blue);color:#fff;text-align:center;font-weight:500;font-size:15px;height:36px;display:flex;align-items:center;justify-content:center;gap:16px;overflow:hidden}
 .topbar svg{width:14px;height:14px}
 .topbar .msgs{position:relative;height:36px;min-width:280px}
-.topbar .msgs span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(10px);transition:.4s;white-space:nowrap}
-.topbar .msgs span.on{opacity:1;transform:none}
+.topbar .msgs span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s;white-space:nowrap}
+/* The messages sit on top of each other, so the one leaving has to be gone before the next
+   arrives - crossfading them shows both at once and reads as broken text. */
+.topbar .msgs span.on{opacity:1;transform:none;transition-delay:.25s}
 .header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
 .header .wrap{display:flex;align-items:center;gap:28px;height:78px}
 .logo img{height:52px;width:auto}
@@ -126,6 +128,7 @@ button{cursor:pointer}
 .pcard{position:relative;display:flex;flex-direction:column;gap:12px}
 .pcard .phw{position:relative}
 .pcard .ph{position:relative;display:block;aspect-ratio:4/5;border-radius:var(--r);overflow:hidden;background:var(--cream)}
+.pcard .ph.set{border:2px solid var(--ink)}
 .pcard .ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
 .pcard:hover .ph img{transform:scale(1.045)}
 .pcard .tag{position:absolute;top:12px;left:12px;background:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:4px 10px;letter-spacing:.04em;text-transform:uppercase}
@@ -488,10 +491,14 @@ textarea.input{height:auto;padding:12px 14px;min-height:96px;resize:vertical}
 .includes .promise{background:#fff}
 .includes svg{width:42px;height:42px;margin-bottom:14px}
 .gwall{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
-.gwall-art{background:#E6DEFF;border-radius:var(--r-lg);padding:clamp(36px,5vw,70px) clamp(16px,3vw,40px);display:flex;justify-content:center;gap:4%;position:relative;overflow:hidden}
-.gwall-art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:#cdbff5}
-.gw-frame{width:28%;aspect-ratio:4/5;background:#141414;padding:2.2%;transform:rotate(var(--r));box-shadow:10px 14px 18px rgba(0,0,0,.25);z-index:1;overflow:hidden}
-.gw-frame img{width:100%;height:100%;object-fit:cover}
+/* Gallery wall: frame yahan CSS se banta hai, aur andar sirf design jaati hai (a-*.webp).
+   p-*.webp me frame pehle se hota hai — wo daalne par frame ke andar frame dikhta tha. */
+.gwall-art{background:#E6DEFF;background:radial-gradient(70% 58% at 50% 20%,rgba(255,255,255,.85),rgba(255,255,255,0) 68%),linear-gradient(#F2EDFF 0%,#E3D9FC 46%,#D3C5F6 100%);border-radius:var(--r-lg);padding:clamp(26px,3.6vw,50px) clamp(16px,3vw,40px) clamp(26px,3.4vw,46px);display:flex;justify-content:center;align-items:flex-end;gap:3%;position:relative;overflow:hidden}
+/* farsh: deewar se saaf jod + halki dhalaan, warna poora panel flat paint lagta hai */
+.gwall-art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;background:#cdbff5;background:linear-gradient(#C3B1EE 0%,#D9CCF7 55%,#E4DAFA 100%);box-shadow:inset 0 1px 0 rgba(20,11,12,.2)}
+.gw-frame{width:30%;background:#141414;padding:2.2%;transform:rotate(var(--r));box-shadow:0 1px 0 rgba(255,255,255,.16) inset,14px 20px 30px rgba(20,11,12,.22),3px 7px 9px rgba(20,11,12,.3);z-index:1}
+/* A4 anupat: hamari saari art 210x297 ki hai, isliye yahan kuch katta nahi */
+.gw-frame img{width:100%;aspect-ratio:210/297;object-fit:cover;display:block}
 .mini-steps{margin:0 0 26px;padding-left:20px;display:grid;gap:10px;font-size:16px}
 .waitlist{background:var(--blue);color:#fff}
 .waitlist .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center}
@@ -522,11 +529,17 @@ textarea.input{height:auto;padding:12px 14px;min-height:96px;resize:vertical}
 .spot-art>div{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:5%}
 .mini-frame{aspect-ratio:4/5;background:#141414;padding:2.4%;box-shadow:8px 10px 14px rgba(0,0,0,.25);overflow:hidden}
 .mini-frame img{width:100%;height:100%;object-fit:cover}
-.shelf{background:linear-gradient(#FFE9B0 78%,#c79a62 78%,#b4874f 84%,#F6DDA0 84%);padding-bottom:16%;align-items:flex-end}
+/* "Where it looks good" ke teen khaane. Pehle ye flat CSS gradient the aur plant
+   bhi CSS se bana tha - malik ne 24 Dec 2026 ko kaha "bade gandey lagte hain",
+   aur asli kamre ki teen photo di. Satah (desk/wainscot/sofa) ki line naap kar
+   padding rakhi hai, taaki frame hawa me na lage:
+   desk 74%, sofa 79%. Photo 900x675 (4:3) - .spot-art bhi 4/3, to crop nahi hota. */
+/* Chaudai JS (spotFrame) se inline aati hai, isliye yahan width mat likhna -
+   inline style CSS se jeet jaati hai. Yahan sirf jagah aur satah ki oonchai. */
+.shelf{background:url(/assets/img/spot-desk.webp?v=1) center/cover no-repeat;align-items:flex-end;justify-content:flex-start!important;padding:0 0 18% 12%}
 .shelf .mini-frame{transform:rotate(-3deg);margin-bottom:-1%}
-.shelf .plant{width:16%;aspect-ratio:1/1.3;background:radial-gradient(circle at 50% 30%,#2f8f4e 45%,transparent 46%),linear-gradient(transparent 55%,#fff 55%);border-radius:0 0 30% 30%}
-.wallsolo{background:linear-gradient(#B8E3FF 80%,#8fc8ee 80%);align-items:center!important}
-.wall3{background:linear-gradient(#FFC9DE 72%,#0046E8 72%,#0046E8 100%);align-items:center!important;padding-bottom:12%}
+.wallsolo{background:url(/assets/img/spot-wall.webp?v=1) center/cover no-repeat;align-items:center!important;padding:0 10% 16% 0}
+.wall3{background:url(/assets/img/spot-sofa.webp?v=1) center/cover no-repeat;align-items:flex-end!important;padding:0 0 27%}
 
 /* ---------- policies ---------- */
 .policy{display:grid;grid-template-columns:260px minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
@@ -621,6 +634,8 @@ textarea.input{height:auto;padding:12px 14px;min-height:96px;resize:vertical}
   .gallery{grid-template-columns:1fr}
   .thumbs{flex-direction:row;order:2;height:auto;min-height:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;gap:8px}
   .thumbs button{width:64px}
+  /* chaudi photo: unchai wahi, chaudai photo ke hisaab se (JS aspect-ratio deta hai) */
+  .thumbs button.wide{width:auto;height:80px}
   .thumbs.more-end{-webkit-mask-image:linear-gradient(to right,#000 85%,transparent);mask-image:linear-gradient(to right,#000 85%,transparent)}
   .thumbs.more-start.more-end{-webkit-mask-image:linear-gradient(to right,transparent,#000 10%,#000 85%,transparent);mask-image:linear-gradient(to right,transparent,#000 10%,#000 85%,transparent)}
   .thumbs.more-start:not(.more-end){-webkit-mask-image:linear-gradient(to right,transparent,#000 10%);mask-image:linear-gradient(to right,transparent,#000 10%)}
@@ -700,7 +715,7 @@ textarea.input{resize:vertical;min-height:100px}
 .pincheck p{margin:8px 0 0;font-size:14px}.pincheck p:empty{display:none}
 
 /* ---- account entry, offer, secure checkout ---- */
-.acct-dot{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#0a9a3c;border:2px solid #fff;display:none}
+.acct-dot{position:absolute;top:-2px;right:-3px;width:9px;height:9px;border-radius:50%;background:#0a9a3c;border:2px solid #fff;display:none}
 .acct-link.in .acct-dot{display:block}
 .acct-grid{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:28px;align-items:start}
 .acct-grid .panelbox h3{margin-top:0}
@@ -893,6 +908,10 @@ textarea.input{resize:vertical;min-height:100px}
 .addrc{position:relative;border:2px solid var(--ink);border-radius:14px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.5}
 .addrc:last-of-type{margin-bottom:0}
 .adef{display:inline-block;background:var(--lime);border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+/* Cancel is offered, not pushed: a quiet link at the end of the row, never competing with Buy again. */
+.ocx{margin-left:auto;font:inherit;font-size:13.5px;font-weight:700;border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0 2px}
+.ocx:hover:not(:disabled){color:#b4301b}
+.ocx:disabled{opacity:.55;cursor:default;text-decoration:none}
 .adel{position:absolute;top:12px;right:14px;font:inherit;font-size:13px;font-weight:700;border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer}
 @media (max-width:1080px){.ovgrid{grid-template-columns:minmax(0,1fr);gap:0}}
 @media (max-width:860px){
@@ -924,14 +943,39 @@ textarea.input{resize:vertical;min-height:100px}
 @media (max-width:420px){.agr{gap:10px;padding:10px 12px}.agr button{padding:7px 13px;font-size:12.5px}}
 
 /* header account menu: log out (and the account tabs) reachable from any page */
+/* The header's 28px gap sits between every child, so the account icon and the bag used to float
+   ~46px apart and read as unrelated. They are one cluster now, spaced on their own. */
+.hdr-actions{display:flex;align-items:center;gap:6px}
+/* An icon alone never said "log in". The pill says it in words, the way Flipkart and Razorpay do. */
+.acct-link{display:flex;align-items:center;gap:8px;height:44px;padding:0 15px 0 11px;border:1.5px solid #cfc9c2;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap;transition:background .15s,border-color .15s}
+.acct-link:hover,.acct-link[aria-expanded="true"]{background:var(--cream);border-color:var(--ink)}
+.acct-ico{position:relative;display:grid;place-items:center}
+.acct-ico svg{width:24px;height:24px}
 .acctdd{position:relative;display:flex;align-items:center}
 .acctmenu{position:absolute;top:calc(100% + 10px);right:0;z-index:80;min-width:234px;display:grid;background:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.16);padding:6px}
 .acctmenu[hidden]{display:none}
+/* The links used to be grid children of .acctmenu itself; inside the two halves they need
+   their own grid, or inline links sit side by side on one row. */
+.acctmenu .am-out,.acctmenu .am-in{display:grid}
+.acctmenu .am-in[hidden],.acctmenu .am-out[hidden]{display:none}
 .am-who{padding:9px 14px 10px;margin-bottom:4px;border-bottom:1px solid var(--line);font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acctmenu a,.acctmenu button{font:inherit;font-weight:600;font-size:15px;text-align:left;border:0;background:none;border-radius:10px;padding:10px 14px;cursor:pointer;white-space:nowrap}
 .acctmenu a:hover,.acctmenu button:hover{background:var(--cream)}
 .acctmenu #amOut{margin-top:4px;padding-top:12px;border-top:1px solid var(--line);border-radius:0;font-weight:700;color:#b4301b}
 .acctmenu #amOut:hover{background:#fff5f3}
+/* There is no separate sign-up on this site — one code makes the account — so the menu offers one
+   button and says so, instead of a Login/Sign up pair that would both land on the same screen. */
+.acctmenu .am-cta{display:block;text-align:center;background:var(--blue);color:#fff;font-weight:800;padding:12px 14px;margin:2px 0 2px;border-radius:999px}
+.acctmenu .am-cta:hover{background:var(--blue);filter:brightness(.93)}
+.am-note{margin:0 0 6px;padding:8px 14px 11px;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.45;color:var(--muted);white-space:normal}
+/* Measured: burger 44 + logo 153 + pill 101 + bag 44 + gaps 24 + padding needs ~398px, so the
+   worded pill does not fit a phone. Phones get the icon alone — the drawer carries
+   "Log in / Sign up" in full there — and the label returns where there is real room. */
+@media (max-width:480px){
+  .acct-label{display:none}
+  .acct-link{padding:0;width:44px;justify-content:center;border-color:transparent}
+  .acct-link:hover,.acct-link[aria-expanded="true"]{border-color:transparent}
+}
 .mnav .panel .mout{font-family:var(--display);font-size:38px;text-transform:uppercase;line-height:1.15;text-align:left;border:0;background:none;padding:0;cursor:pointer;color:var(--ink);margin-top:6px}
 .mnav .panel .mout[hidden]{display:none}
 /* account page: log out sits under the sidebar on a desktop, at the very bottom on a phone */
@@ -1011,3 +1055,25 @@ body.lgonly .section{padding-top:clamp(20px,3.5vw,44px)}
 }
 /* a long placeholder must not get clipped on a narrow phone — the typed number stays big */
 .phonebox input::placeholder{font-size:16.5px;font-weight:600;letter-spacing:0;opacity:.62}
+
+/* Chips on a phone. All three states were measured on 23 Dec 2026, at 358px with the shop's
+   22 chips, because the first two each looked fine in code and were not:
+     one line + sideways scroll — only 3 chips visible, 19 hidden behind a 2508px swipe;
+     every chip wrapped       — 592px, almost a whole screen before the first product;
+     smaller chips, wrapped   — 432px, still half a screen.
+   So: smaller chips, three rows open, and the rest one tap away (the button is added by
+   app.js, since 21 pages carry this strip). Hiding filters behind a swipe is what the
+   scrolling line really did — don't go back to it. */
+@media (max-width:900px){
+  .chips{flex-wrap:wrap;gap:8px;width:100%;min-width:0;overflow:hidden;max-height:124px}
+  .chips.pp-all{max-height:none}
+  /* 36 + 8 + 36 + 8 + 36 = the 124px above: change one and change the other. */
+  .chips>.chip{flex:0 0 auto;height:36px;padding:0 13px;font-size:13.5px;gap:6px;white-space:nowrap}
+}
+/* Desktop shows every chip already, so the toggle only exists on a phone. */
+.chipmore{display:none}
+@media (max-width:900px){
+  .chipmore{display:inline-flex;align-items:center;margin-top:10px;height:34px;padding:0 14px;
+            border-radius:999px;border:1.5px dashed var(--ink);background:transparent;
+            font-family:inherit;font-weight:700;font-size:13px;color:var(--ink);cursor:pointer}
+}

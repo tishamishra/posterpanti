@@ -32,8 +32,13 @@
     const pickV = () => V ? (V.find(v => v.id === location.hash.slice(1)) || V[0]) : null;
     let variant = pickV();
     const curImg = () => variant ? variant.img : (BF(fin).img || p.img);
+    /* Set ki apni flat art nahi hoti - uski img me teen frame hote hain. Size view usi ko A4 frame ke
+       andar daal deta tha: frame ke andar frame, aur lagta tha poora set hi ek A4 hai. Yahan sawaal
+       yahi hota hai ki EK print kitna bada hai, isliye set ke pehle print ki art lete hain. */
+    const scaleArt = () => { if (p.set) { const m = PP_PRODUCTS.find(x => x.sku === p.set[0]); if (m && m.art) return m.art; }
+      return p.art || curImg(); };
     const szImg = () => V ? null : (BF(fin).sizeImg || p.sizeImg || null);   // real photo with a person, made in ops (else the drawn size view)
-    const thumbsHtml = () => (V ? V.map(v => `<button data-vt="${v.id}" aria-label="${esc(v.label)}"><img src="${v.img}" alt=""></button>`).join("") : `<button class="on" data-v="main" aria-label="Product photo"><img src="${curImg()}" alt=""></button>` + G.map((g, i) => `<button data-v="g${i}" aria-label="Room view ${i + 1}"><img src="${g}" alt="" loading="lazy"></button>`).join("")) + (szImg() ? `<button data-v="scale" aria-label="Size view" style="position:relative"><img src="${szImg()}" alt="" loading="lazy"><span style="position:absolute;left:0;right:0;bottom:0;background:rgba(14,11,12,.78);color:#fff;font-family:Anton;font-size:11px;letter-spacing:.04em;padding:2px 0">SIZE</span></button>`
+    const thumbsHtml = () => (V ? V.map(v => `<button data-vt="${v.id}" aria-label="${esc(v.label)}"><img src="${v.img}" alt=""></button>`).join("") : `<button class="on" data-v="main" aria-label="Product photo"><img src="${curImg()}" alt=""></button>` + G.map((g, i) => `<button data-v="g${i}" aria-label="Room view ${i + 1}"><img src="${g}" alt="" loading="lazy"></button>`).join("")) + (p.set ? "" : szImg() ? `<button data-v="scale" aria-label="Size view" style="position:relative"><img src="${szImg()}" alt="" loading="lazy"><span style="position:absolute;left:0;right:0;bottom:0;background:rgba(14,11,12,.78);color:#fff;font-family:Anton;font-size:11px;letter-spacing:.04em;padding:2px 0">SIZE</span></button>`
       : `<button data-v="scale" aria-label="Size view" style="background:#F6E7B9;display:grid;place-items:center;font-family:Anton;font-size:13px;line-height:1.1">SIZE<br>VIEW</button>`);
     const varBlock = V ? `<div class="opt"><div class="opt-h">Colour <span id="varTxt"></span></div><div class="opts" id="vars">${V.map(v => `<button class="opt-btn swatch-btn" data-v="${v.id}"><i style="background:${v.swatch}"></i><b style="font-size:15px">${esc(v.label)}</b></button>`).join("")}</div></div>` : "";
     const finBlock = fins.length > 1
@@ -75,6 +80,17 @@
       </div>`;
 
     // thumb strip: fade where more photos are hidden, keep the chosen photo's thumb in view (scrolls the strip only, never the page)
+    /* Set ke mockup chaude (landscape) hain, baaki photos 4:5. CSS me .main-img 4:5 cover hai,
+       to chaudi photo beech se kat jaati - sirf beech wala frame dikhta. Isliye viewer ko photo ke
+       apne naap par dhaal dete hain. 4:5 photo par kuch badlta nahi (0.8 = 4/5). */
+    const fitThumbs = () => document.querySelectorAll("#thumbs button img").forEach(im => {
+      const b = im.parentElement, set = () => { if (im.naturalWidth > im.naturalHeight) {
+        b.classList.add("wide"); b.style.aspectRatio = im.naturalWidth + " / " + im.naturalHeight; } };
+      im.complete ? set() : im.addEventListener("load", set, { once: true }); });
+    const fitMain = () => { const box = $("#mainImg"), im = box && box.querySelector("img");
+      if (!im) { box.style.aspectRatio = ""; return; }   /* size view SVG hai - CSS wala 4:5 wapas */
+      const set = () => { if (im.naturalWidth) box.style.aspectRatio = im.naturalWidth + " / " + im.naturalHeight; };
+      im.complete ? set() : im.addEventListener("load", set, { once: true }); };
     const tb = () => $("#thumbs"), vert = () => getComputedStyle(tb()).flexDirection === "column";
     const fades = () => { const t = tb(); if (!t) return; const v = vert(), pos = v ? t.scrollTop : t.scrollLeft, len = v ? t.scrollHeight - t.clientHeight : t.scrollWidth - t.clientWidth;
       t.classList.toggle("more-start", pos > 4); t.classList.toggle("more-end", pos < len - 4); };
@@ -86,13 +102,14 @@
       $("#price").textContent = money(PP_price(p) * (p.custom ? 1 : qty));
       if ($("#fins")) { document.querySelectorAll("#fins .opt-btn").forEach(b => b.classList.toggle("on", b.dataset.f === fin)); $("#finTxt").textContent = fins.find(f => f.id === fin).label; }
       const gi = /^g(\d+)$/.test(view) ? +view.slice(1) : -1;
-      $("#mainImg").innerHTML = view === "main" ? `<img src="${curImg()}" alt="${esc(p.name)}${variant ? " in " + esc(variant.label) : ""} — A4 framed art">` : gi >= 0 ? `<img src="${G[gi]}" alt="${esc(p.name)} — framed art on a wall, room view ${gi + 1}">` : szImg() ? `<img src="${szImg()}" alt="${esc(p.name)} — A4 frame shown to scale on a wall next to a person">` : scaleSVG(p.art || curImg());
+      $("#mainImg").innerHTML = view === "main" ? `<img src="${curImg()}" alt="${esc(p.name)}${variant ? " in " + esc(variant.label) : ""} — A4 framed art">` : gi >= 0 ? `<img src="${G[gi]}" alt="${esc(p.name)} — framed art on a wall, room view ${gi + 1}">` : szImg() ? `<img src="${szImg()}" alt="${esc(p.name)} — A4 frame shown to scale on a wall next to a person">` : scaleSVG(scaleArt());
+      fitMain(); fitThumbs();
       document.querySelectorAll(".thumbs button").forEach(b => b.classList.toggle("on", b.dataset.v === view || (view === "main" && variant && b.dataset.vt === variant.id)));
       keepThumb();
       if (V) { document.querySelectorAll("#vars .opt-btn").forEach(b => b.classList.toggle("on", b.dataset.v === variant.id)); $("#varTxt").textContent = variant.label; }
     };
     if ($("#fins")) $("#fins").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; fin = b.dataset.f;
-      if (p.byFinish && !V) { G = BF(fin).gallery || p.gallery || []; if (/^g\d+$/.test(view) && +view.slice(1) >= G.length) view = "main"; $("#thumbs").innerHTML = thumbsHtml();
+      if (p.byFinish && !V) { G = BF(fin).gallery || p.gallery || []; if (/^g\d+$/.test(view) && +view.slice(1) >= G.length) view = "main"; $("#thumbs").innerHTML = thumbsHtml(); fitThumbs();
         try { history.replaceState(null, "", location.pathname + location.search + (fin === fins[0].id ? "" : "#" + fin)); } catch (err) {} }
       upd(); };
     const setVariant = id => {
@@ -152,24 +169,71 @@
     // includes
     $("#includes").innerHTML = PP_INCLUDES.map(([ic, t, d]) => `<div class="promise">${I[ic]}<b>${t}</b><span>${d}</span></div>`).join("");
 
-    // complete the wall: this + 2 from other categories (non-custom)
-    const pool = PP_PRODUCTS.filter(x => !x.custom && x.id !== p.id);
-    const pick = [p.custom ? pool[0] : p, ...pool.filter(x => x.cat !== p.cat).slice(0, 1), ...pool.filter(x => x.cat === p.cat).slice(0, 1)];
-    while (pick.length < 3) pick.push(pool.find(x => !pick.includes(x)));
-    const total = pick.reduce((a, x) => a + PP_price(x), 0);
-    $("#setbox").innerHTML = `<div class="set-items">${pick.map((x, i) => `${i ? '<span class="plus">+</span>' : ""}<a href="${PP_URL(x.id)}" class="set-item"><img src="${x.img}" alt="${esc(x.name)}" loading="lazy"><b>${esc(x.name)}</b><span>${money(PP_price(x))}</span></a>`).join("")}</div>
-      <div class="set-buy"><small>Set of 3 · A4 framed</small><div class="t">${money(total)}</div>${total >= C.freeShippingAbove ? '<span class="price-pill" style="margin:6px 0 14px">Ships free</span>' : ""}<button class="btn btn-blue btn-block" id="addSet">Add all 3 to bag</button></div>`;
-    $("#addSet").onclick = () => pick.forEach(x => PP_CART.add({ id: x.id, name: x.name, img: x.img, size: SZ.id, finish: (x.finishes || [PP_AV_FIN[0].id])[0], price: PP_price(x) }));
+    /* ---------- Set box ---------- Teen haalat:
+       1. Ye khud ek SET hai        -> andar kaun se print hain wo dikhao, ek daam, bag me ek hi cheez.
+       2. Ye kisi set ka hissa hai  -> us set ki taraf bhejo, bachat dikha ke.
+       3. Aam product               -> "complete the wall": ye + 2 aur, apne-apne daam par.
+       Pehle teeno haalat me ek hi code chalta tha, jo har page par ek hi filler poster uthata tha
+       (dusri category ka PEHLA product) aur usse "Set of 3" keh ke poora daam maangta tha. */
+    const SETS = PP_PRODUCTS.filter(x => x.set), bySku = s => PP_PRODUCTS.find(x => x.sku === s);
+    const sum = list => list.reduce((a, x) => a + PP_price(x), 0);
+    const sec = $("#setbox").closest("section"), head = sec && sec.querySelector(".sec-head");
+    const setHead = (eye, h2, sub) => { if (!head) return;
+      const e = head.querySelector(".eyebrow"), t = head.querySelector("h2"), s = head.querySelector(".sec-sub");
+      if (e) e.textContent = eye; if (t) t.textContent = h2; if (s) s.textContent = sub; };
+    const tiles = (list, hereId) => `<div class="set-items">${list.map((x, i) =>
+      `${i ? '<span class="plus">+</span>' : ""}<a href="${PP_URL(x.id)}" class="set-item"${x.id === hereId ? ' aria-current="page"' : ""}><img src="${x.img}" alt="${esc(x.name)}" loading="lazy"><b>${esc(x.name)}</b><span>${x.id === hereId ? "you are here" : money(PP_price(x))}</span></a>`).join("")}</div>`;
+    const buyBox = (label, amount, was, btn) => `<div class="set-buy"><small>${label}</small><div class="t">${money(amount)}</div>${
+      was > amount ? `<div class="small" style="margin:4px 0 0;color:var(--muted)"><s>${money(was)}</s> &middot; you save ${money(was - amount)}</div>` : ""}${
+      amount >= C.freeShippingAbove ? '<span class="price-pill" style="margin:6px 0 0">Ships free</span>' : ""}<button class="btn btn-blue btn-block" id="addSet" style="margin-top:14px">${btn}</button></div>`;
+    const inSet = SETS.find(s => s.id !== p.id && s.set.includes(p.sku));
+    let trio = [];                                 /* niche spot3 aur "you may also like" isi par tike hain */
+    /* Grahak ne jo frame chuna hai wahi bag me jaye. Pehle hamesha pehla (black) jaata tha,
+       isliye oak chun kar set daalne par black pahunchta tha. Agar us product me wo frame
+       nahi hai to uska apna pehla frame. */
+    const addOne = x => { const fl = x.finishes || [PP_AV_FIN[0].id], use = fl.includes(fin) ? fin : fl[0];
+      const bf = x.byFinish && x.byFinish[use];
+      PP_CART.add({ id: x.id, name: x.name, img: (bf && bf.img) || x.img, size: SZ.id, finish: use, price: PP_price(x) }); };
+
+    if (p.set) {                                   /* 1. ye khud set hai */
+      const mem = p.set.map(bySku).filter(Boolean), alone = sum(mem);
+      setHead("What's in the set", `${mem.length} prints, one wall.`,
+        "All of them arrive framed in one box. Every print is also sold on its own, if you only want one.");
+      trio = mem;
+      $("#setbox").innerHTML = tiles(mem) + buyBox(`Set of ${mem.length} &middot; A4 framed`, PP_price(p), alone, "Add the set to bag");
+      $("#addSet").onclick = () => addOne(p);
+    } else if (inSet) {                            /* 2. ye kisi set ka hissa hai */
+      const mem = inSet.set.map(bySku).filter(Boolean), alone = sum(mem);
+      setHead("Part of a set", "This one comes as a set of 3.",
+        "These three were made to hang together. Take all three and they cost less than buying them one by one.");
+      trio = mem;
+      $("#setbox").innerHTML = tiles(mem, p.id) + buyBox(`Set of ${mem.length} &middot; A4 framed`, PP_price(inSet), alone, "Add the set to bag");
+      $("#addSet").onclick = () => addOne(inSet);
+    } else {                                       /* 3. aam product */
+      const pool = PP_PRODUCTS.filter(x => !x.custom && !x.set && x.id !== p.id);
+      const seed = Math.max(0, PP_PRODUCTS.findIndex(x => x.id === p.id));
+      const one = (arr, n) => arr.length ? arr[(seed * 7 + n * 13) % arr.length] : null;   /* har page par alag, par hamesha wahi */
+      const same = pool.filter(x => x.cat === p.cat), other = pool.filter(x => x.cat !== p.cat);
+      const pick = [p.custom ? pool[0] : p, one(other, 1), one(same, 2)].filter(Boolean);
+      while (pick.length < 3) { const x = pool.find(y => !pick.includes(y)); if (!x) break; pick.push(x); }
+      trio = pick;
+      const total = sum(pick);
+      setHead("Complete the wall", "Better in threes.", "These go well together. Add all three in one tap - or swap any piece from the shop.");
+      $("#setbox").innerHTML = tiles(pick) + buyBox(`All ${pick.length} &middot; A4 framed`, total, 0, `Add all ${pick.length} to bag`);
+      $("#addSet").onclick = () => pick.forEach(addOne);
+    }
 
     // spots
-    $("#spot1").innerHTML = `<div class="shelf">${spotFrame(p.art || p.img, "38%")}<div class="plant"></div></div>`;
-    $("#spot2").innerHTML = `<div class="wallsolo">${spotFrame(p.art || p.img, "34%")}</div>`;
-    $("#spot3").innerHTML = `<div class="wall3">${pick.map(x => spotFrame(x.art || x.img, "24%")).join("")}</div>`;
+    /* 24 Dec 2026: flat CSS background ki jagah asli kamre ki photo. Plant bhi
+       hata diya - wo CSS se banaya hua nakli plant tha, ab photo me asli hai. */
+    $("#spot1").innerHTML = `<div class="shelf">${spotFrame(p.art || p.img, "30%")}</div>`;
+    $("#spot2").innerHTML = `<div class="wallsolo">${spotFrame(p.art || p.img, "28%")}</div>`;
+    $("#spot3").innerHTML = `<div class="wall3">${trio.map(x => spotFrame(x.art || x.img, "20%")).join("")}</div>`;
 
     // product FAQ
     $("#pfaq").innerHTML = PP_PRODUCT_FAQ(p).map((f, i) => `<details class="acc" ${i === 0 ? "open" : ""}><summary>${PP_esc(f[0])}</summary><p>${PP_esc(f[1])}</p></details>`).join("");
 
-    const rel = PP_PRODUCTS.filter(x => x.id !== p.id && x.cat === p.cat).concat(PP_PRODUCTS.filter(x => x.cat !== p.cat && x.tags.includes("gift"))).filter(x => !pick.includes(x)).slice(0, 4);
+    const rel = PP_PRODUCTS.filter(x => x.id !== p.id && x.cat === p.cat).concat(PP_PRODUCTS.filter(x => x.cat !== p.cat && x.tags.includes("gift"))).filter(x => !trio.includes(x)).slice(0, 4);
     $("#related").innerHTML = rel.map(PP_CARD).join("");
     const rec = PP_RECENT.get(p.id);
     $("#recentWrap").style.display = rec.length ? "" : "none";

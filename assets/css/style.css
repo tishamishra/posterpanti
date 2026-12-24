@@ -536,9 +536,13 @@ textarea.input{height:auto;padding:12px 14px;min-height:96px;resize:vertical}
    desk 74%, sofa 79%. Photo 900x675 (4:3) - .spot-art bhi 4/3, to crop nahi hota. */
 /* Chaudai JS (spotFrame) se inline aati hai, isliye yahan width mat likhna -
    inline style CSS se jeet jaati hai. Yahan sirf jagah aur satah ki oonchai. */
-.shelf{background:url(/assets/img/spot-desk.webp?v=1) center/cover no-repeat;align-items:flex-end;justify-content:flex-start!important;padding:0 0 18% 12%}
-.shelf .mini-frame{transform:rotate(-3deg);margin-bottom:-1%}
-.wallsolo{background:url(/assets/img/spot-wall.webp?v=1) center/cover no-repeat;align-items:center!important;padding:0 10% 16% 0}
+.shelf{background:url(/assets/img/spot-desk.webp?v=1) center/cover no-repeat;align-items:flex-end;justify-content:flex-start!important;padding:0 0 18% 17%}
+/* Frame SEEDHA. Pehle yahan rotate(-3deg) tha - "casual" dikhane ke liye - par malik ne
+   24 Dec 2026 ko kaha bilkul unnatural lagta hai, aur sahi kaha: deewar se tiki tasveer
+   tedhi nahi hoti. Sirf -1% neeche, taaki mez ko chhuti lage, hawa me na ho.
+   Kabhi dobara rotate mat jodna. */
+.shelf .mini-frame{margin-bottom:-1%}
+.wallsolo{background:url(/assets/img/spot-wall.webp?v=1) center/cover no-repeat;align-items:center!important;padding:0 10% 12% 0}
 .wall3{background:url(/assets/img/spot-sofa.webp?v=1) center/cover no-repeat;align-items:flex-end!important;padding:0 0 27%}
 
 /* ---------- policies ---------- */
